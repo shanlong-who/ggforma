@@ -43,12 +43,12 @@ build_articles <- function(site) {
     markup <- paste(as.character(xml2::xml_children(body)), collapse = "\n")
     write_shell(site, paste0("zh/articles/", slug, ".html"), "zh", titles[i], markup, "articles")
   }
-  descriptions <- c("从已有的 ggplot 图形开始，绘制环形图和马赛克图，切换语言并导出成品。",
-    "阅读矩形面积和残差，选择条件模型，比较多个分类变量。",
+  descriptions <- c("从已有的 ggplot 图形开始，绘制环形图和马赛克图，切换标签语言并导出图片。",
+    "从图块大小看人数，从残差颜色看哪些组合比预期更常见。",
     "使用原始观测或汇总频数，绘制环形图和同一面板中的多个饼图。",
     "在标题、标注和文本框中使用富文本与行内公式。",
     "创建本地词典，保留类别标识，检查字形、双向文本与地区格式。",
-    "选择适合报告、期刊或演示的主题，为类别固定颜色映射。",
+    "选择适合报告、期刊或演示的主题，让同一类别在不同图中使用同一种颜色。",
     "检查设备、字体和导出的 PNG、SVG、PDF，排查屏幕与文件的差异。")
   items <- sprintf('<li><a href="%s.html">%s</a><p>%s</p></li>', guides, titles, descriptions)
   body <- paste(c("<h1>使用教程</h1><ol>", items, "</ol>"), collapse = "\n")

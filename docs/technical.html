@@ -20,7 +20,7 @@
 <meta name="description" content="Create multidimensional mosaic plots and Cartesian pie and ring charts. Measure and draw styled multilingual text and mathematical annotations with the grid graphics system. Localize chart labels using contextual dictionaries, regional number and date formats and local fonts. Separate category identities, statistical layout and visual design.">
 <meta property="og:description" content="Create multidimensional mosaic plots and Cartesian pie and ring charts. Measure and draw styled multilingual text and mathematical annotations with the grid graphics system. Localize chart labels using contextual dictionaries, regional number and date formats and local fonts. Separate category identities, statistical layout and visual design.">
 <meta property="og:image" content="/logo.png">
-<link rel="alternate" hreflang="en" href="technical.html"><link rel="alternate" hreflang="zh-CN" href="zh/technical.html"></head>
+<link rel="alternate" hreflang="en" href="technical.html"><link rel="alternate" hreflang="zh-CN" href="zh/technical.html"><link rel="stylesheet" href="forma-title.css"></head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -67,8 +67,8 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="ggforma-">ggforma <a class="anchor" aria-label="anchor" href="#ggforma-"></a>
-</h1>
+<div class="forma-title-row"><h1 id="ggforma-">ggforma <a class="anchor" aria-label="anchor" href="#ggforma-"></a>
+</h1><img class="forma-title-logo" src="logo.png" width="104" height="104" alt=""></div>
 </div>
 <p><strong>Professional Graphics and Typography for ggplot2</strong></p>
 <p>ggforma helps R users draw statistical charts, combine styled text with equations, and display labels in a reader’s language. It works with ordinary ggplot2 plots and uses local fonts and graphics devices. Mosaic and Pie charts retain the original data identifiers when the displayed language changes.</p>
@@ -76,16 +76,21 @@
 <img src="reference/figures/overview.png" alt="Three ggforma examples: a signed residual Mosaic, a donut showing frequencies, and styled text with a vector equation."><div class="figcaption">Three ggforma examples: a signed residual Mosaic, a donut showing frequencies, and styled text with a vector equation.</div>
 </div>
 <div class="section level2">
-<h2 id="install-the-local-release-candidate">Install the local release candidate<a class="anchor" aria-label="anchor" href="#install-the-local-release-candidate"></a>
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>With the declared R dependencies installed, use the local source archive in R. Version 0.1.0 is a release candidate awaiting maintainer review. R 4.3.0 and ggplot2 4.0.0 are the minimum supported versions.</p>
+<p>ggforma requires R 4.3.0 or later. Version 0.1.0 has been submitted to CRAN. You can install it from GitHub now.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ggforma_0.1.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># Run the next line once if remotes is not installed</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/remotes/man/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"shanlong-who/ggforma"</span><span class="op">)</span></span></code></pre></div>
+<p>Once ggforma is available on CRAN, install it with:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ggforma"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="start-with-an-ordinary-ggplot">Start with an ordinary ggplot<a class="anchor" aria-label="anchor" href="#start-with-an-ordinary-ggplot"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">ggforma</span><span class="op">)</span></span>
 <span></span>
@@ -100,7 +105,7 @@
 <h2 id="mosaic-and-pie">Mosaic and Pie<a class="anchor" aria-label="anchor" href="#mosaic-and-pie"></a>
 </h2>
 <p><code><a href="reference/ggmosaic.html">ggmosaic()</a></code> divides a contingency table into areas. With zero gaps each tile’s area equals its observed share. Model residuals add a signed measure of departure from the expected counts. <code><a href="reference/ggpie.html">ggpie()</a></code> accepts raw rows or a frequency column. A named palette or fixed scale limits preserve the same category colours across views.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eyes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/marginSums.html" class="external-link">marginSums</a></span><span class="op">(</span><span class="va">HairEyeColor</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Hair"</span>, <span class="st">"Eye"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/ggmosaic.html">ggmosaic</a></span><span class="op">(</span><span class="va">eyes</span>, shade <span class="op">=</span> <span class="st">"hcl"</span>, cuts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span>, labeling <span class="op">=</span> <span class="st">"border"</span>, label <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
@@ -112,7 +117,7 @@
 <h2 id="text-equations-and-language">Text, equations and language<a class="anchor" aria-label="anchor" href="#text-equations-and-language"></a>
 </h2>
 <p>Opt in to inline plotmath with <code>format = "mixed"</code>. The renderer measures each equation on the drawing device and places it on the paragraph baseline. Markdown remains the default for styled labels without inline equations.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"**Fuel economy** and $hat(beta)$"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu"><a href="reference/element_markup.html">element_markup</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"mixed"</span><span class="op">)</span><span class="op">)</span></span>
@@ -126,10 +131,10 @@
 <div class="section level2">
 <h2 id="scope-and-acknowledgements">Scope and acknowledgements<a class="anchor" aria-label="anchor" href="#scope-and-acknowledgements"></a>
 </h2>
-<p>The package uses a documented subset of Markdown, inline HTML/CSS and plotmath. Complex scripts require suitable installed fonts. Glyph searchability and font embedding vary by device and document reader. Native-reader review and macOS/Linux verification remain outstanding. The optional ggplotly conversion exposes a smaller set of layout and typography controls.</p>
+<p>The package uses a documented subset of Markdown, inline HTML/CSS and plotmath. Complex scripts require suitable installed fonts. Glyph searchability and font embedding vary by device and document reader. The source package passed checks on Windows, Linux and macOS. Native-reader review of the language samples is pending. The optional ggplotly conversion exposes a smaller set of layout and typography controls.</p>
 <p>The MIT-licensed package builds on ggplot2, grid, systemfonts and textshaping and uses vcd’s public conditional simulation interface for optional calibrated shading. vcd informed the Mosaic design. ggtext and ggtypst informed the review of rich text and mathematical graphics. Included Unicode locale data have separate attribution and terms in the installed COPYRIGHTS and UNICODE-LICENSE files. The maintainer supplied the double-cat logo.</p>
 <p>Open the <strong>Getting started</strong> vignette locally, followed by the articles on Mosaic, Pie, typography, multilingual visualization, themes and graphics devices.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette</a></span><span class="op">(</span><span class="st">"ggforma"</span>, package <span class="op">=</span> <span class="st">"ggforma"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

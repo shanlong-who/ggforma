@@ -1,35 +1,35 @@
 slug	anchor	zh
 ggforma	Getting started with ggforma	从一张 ggplot 图开始使用 ggforma
 ggforma	Start with an ordinary ggplot	为已有图形设置主题和配色
-ggforma	Use the same data	沿用平常在 ggplot2 中使用的数据、图层和标度。主题决定标题的大小和字重，以及网格、间距和图例的样式。颜色标度负责把数据映射为颜色。下面用因子水平为每个汽缸数固定一种颜色。
+ggforma	Use the same data	照常用 ggplot2 画图，再加上 ggforma 的主题和配色。主题控制标题、网格和图例的样式。下面这张图用颜色区分汽缸数，相同汽缸数的车用同一种颜色。
 ggforma	Choose panel	设置 `panel = "framed"` 可给分面加边框。期刊图可在实际栏宽下试用 `preset = "journal"`，幻灯片则在最终尺寸下试用 `preset = "presentation"`。使用深色背景时，主题和颜色标度都选 `mode = "dark"`。黑白印刷可用 `medium = "greyscale"`，并搭配不同点形、线型或直接标注，方便读者区分类别。
 ggforma	Make a ring and a Mosaic	绘制环形图和马赛克图
-ggforma	A chart has two kinds	统计模型通过稳定的类别标识计算；读者看到的则是相应语言的名称和数字格式。先用标识完成计算，再设置显示文字。即使两个类别的译名相同，它们依然是不同的类别。
+ggforma	A chart has two kinds	可以把分类代码留给 R，把中文名称留给读者。ggforma 按原始代码分组和计算，再换上标签。即使两个类别恰好同名，人数也会分开计算。
 ggforma	For several categorical dimensions	有多个分类维度时，可以用矩形划分展示构成。间距为零时，每个矩形的面积占比等于其观测频数占比。下图采用二维独立性模型，Pearson 残差的正负和大小分别表示偏差的方向和程度。
 ggforma	mosaic_layout(eye)$cells	`mosaic_layout(eye)$cells` 保存所有单元格的统计量，包括空间不足以放置标签的单元格。如果抽样设计中存在不可能出现的组合，应另行声明为结构性零值。对于调查抽样权重，使用描述性模式。
-ggforma	For a three-way table	三维列联表可通过一个维度指定分层。下例假设在各院系内，录取结果与性别条件独立。残差阈值描述观测频数与拟合频数的差距；要做正式推断，还需要合适的抽样模型和检验。
+ggforma	For a three-way table	下例按院系分组，分别比较男女申请者的录取情况。模型假定在同一院系内，录取结果与性别独立。颜色可以提示哪些组合偏离预期。要判断差异是否有统计学意义，还需考虑抽样方式并选择合适的检验。
 ggforma	Change the display language	切换显示语言
-ggforma	Keep a copy of the original	保留原图，再用本地词典指定新版本的显示文字。数值、百分比和日期可以分别使用不同的地区格式。下面的代码验证源图与译图中的频数、角度和颜色完全相同。
+ggforma	Keep a copy of the original	先保留原图，再用自己的词典做一个中文版。数字、百分比和日期可以分别选用不同地区的格式。下面的代码检查换语言前后，频数、扇区角度和颜色是否一致。
 ggforma	Use forma_dictionary()	发布前可用 [`forma_dictionary()`](../reference/forma_dictionary.html) 查看术语来源和审核状态。自定义词条可用 `write.csv()` 保存，读回后再交给 `forma_dictionary()` 验证。直接向 [`forma_translate()`](../reference/forma_translate.html) 传入字符串时，可将代码、公式和富文本标记指定为受保护内容。绘图使用内存中的词典。
 ggforma	Plain text, structured	普通文本、行内富文本和 plotmath 表达式各有用途。多文字系统标签可用 [`markup_grob()`](../reference/markup_grob.html) 配合支持定位字形的设备绘制。用 [`font_check()`](../reference/font_check.html) 查看系统实际选择的字体，然后按最终尺寸检查印刷图或屏幕图。
 ggforma	Put a formula in a title	在标题中加入数学公式
 ggforma	Use format	显式设为 `format = "mixed"` 后，可在一对美元符号中写 R 的 plotmath 表达式。默认 Markdown 模式按普通字符显示美元符号。位于数据坐标中的文字标注也可使用相同的混排方式。
 ggforma	Check the font and graphics device	检查字体和图形设备
-ggforma	font_check() returns	[`font_check()`](../reference/font_check.html) 针对塑形后的每个字形返回一行记录。文件路径和字族集合中的索引表明系统实际选用哪张字面；字形编号为零或 `missing` 为真时，要改用包含所需字形的已安装字体。请用真实标签测试。通用字体族在不同电脑上可能指向不同字体。对于中日异体字，应选择适合目标地区的本地字体。
+ggforma	font_check() returns	把图上实际要写的文字传给 [`font_check()`](../reference/font_check.html)。结果中每行对应一个字形，还列出了字体文件和它在字体集中的位置。如果字形编号是 0，或 `missing` 为真，请换一种含有该字的字体。同样选 `sans`，不同电脑也可能用到不同字体；中文和日文还要留意地区字形。
 ggforma	In Windows RStudio	在 Windows 的 RStudio 中先画一张普通图以打开 Plots 窗格，再调用 [`forma_device_info()`](../reference/forma_device_info.html)。若设备缺少定位字形能力，在 **Tools → Global Options → General → Graphics → Backend** 中选择 **AGG**，重新打开图形设备并重绘。如要沿用现有 IDE 设置，也可直接导出到下面的文件设备。
 ggforma	Export at a known size	按指定尺寸导出
 ggforma	This example writes	下例把三种格式写入 R 的临时目录。需要保留文件时，请改为自己的输出目录。PNG 分辨率以每英寸像素数指定，SVG 和 PDF 则指定物理尺寸。
 ggforma	Check the exported figure	按最终尺寸打开导出文件进行检查。Cairo SVG 可能把字符保存为轮廓路径，能否搜索或复制取决于文本的存储方式。同一个 plotmath 大型运算符在 PNG 和 PDF 上可能略有差别。Windows 多语言样例中，基础设备 `pdf()` 虽报告支持定位字形，部分阅读器仍出现了错误的笔画。
 ggforma	The ordinary plot	常规 ggplot 图、饼图和马赛克图的高级接口、本地词典以及本文列出的混排语法均可使用。复杂文字与设备组合的证据限于实际测试的样例。互动转换支持的文字和布局范围较小。多行对齐公式和纵向段落属于后续计划。
 mosaic-plots	Mosaic plots	马赛克图
-mosaic-plots	A Mosaic starts	输入可以是列联表，也可以是每行一条观测的数据框。每一层按下一个分类变量的水平继续切分上层矩形。间距为零时，末端矩形的面积占比恰好等于该单元格的频数占比。加入间距后，应结合分割位置或标注读数。小图块可能没有足够的物理空间显示标签。
+mosaic-plots	A Mosaic starts	可以直接传入列联表，也可以用每行一条记录的数据框。马赛克图先按第一个变量切分，再在每块里按下一个变量继续切分。没有间距时，图块面积与人数成正比。有间距时，请结合分割位置或图中的数值读图。图块太小，标签会自动隐藏。
 mosaic-plots	Model and residuals	模型与残差
 mosaic-plots	The Pearson residual	Pearson 残差等于观测频数减去期望频数，再除以期望频数的平方根。默认独立性模型根据表的边际频数计算期望值。正残差表示观测频数高于模型预期。`hcl` 色带同时区分正负和大小；固定分界 2 和 4 可用来描述偏差程度。若要在固定边际的零假设下校准色带，请先查看 [`mosaic_max_test()`](../reference/mosaic_max_test.html) 的适用条件，显式运行模拟，并将结果传给 `shade`。
 mosaic-plots	More than two variables	三个及更多分类变量
 mosaic-plots	Variable order controls	变量顺序决定先按哪一维分割。三维表可直接作图，条件公式可以让每个条件水平单独成图。解读时应留意模型针对全表还是各面板拟合。成对矩阵会复用同一套统计引擎，为每对变量生成一个面板。
 mosaic-plots	Use raw source IDs	分类变量请使用原始标识。汇总后的数据可把频数列作为权重。复杂抽样权重需要相应的方差估计和抽样模型。结构性零值代表不可能出现的组合；普通零频数也可能只是此次抽样中没有观察到该组合。
 pie-and-donut	Pie and donut charts	饼图与环形图
-pie-and-donut	Use ggpie()	当图形重点是展示总体构成时，可使用 [`ggpie()`](../reference/ggpie.html)。输入既可每行代表一条观测，也可提供汇总频数。用带名称的调色板把颜色绑定到稳定的类别标识。`hole` 控制圆心空白区域；标签可显示频数、百分比或自定义文字。
+pie-and-donut	Use ggpie()	想看各类占总数的多少，可以用 [`ggpie()`](../reference/ggpie.html)。每行一条记录时，指定分类列即可；如果人数已经汇总，还要指定频数列。`hole` 调节圆心留白，标签可写人数、百分比或自己的文字。给颜色加上类别名，同一类别就能在几张图里沿用同一种颜色。
 pie-and-donut	More than one centre	在同一面板中绘制多个饼图
 pie-and-donut	geom_pie() computes	[`geom_pie()`](../reference/geom_pie.html) 在每个面板内分别按圆心计算各自的构成。半径使用数据坐标单位，请用 `coord_fixed()` 让两轴单位具有相同的物理长度。[`stat_pie()`](../reference/geom_pie.html) 将同一批扇区统计量提供给其他几何图层。下例的文字图层直接使用统计变换生成的位置和百分比标签。
 pie-and-donut	A sector of zero	零权重扇区的角度为零；每个饼图都需要正的总权重。绘图前请核查缺失类别、负权重以及无穷大和缺失等非有限权重。标签较密时，可改看图例、设置 `min_fraction`，或使用 [`geom_pie_label()`](../reference/geom_pie_label.html) 按图形设备测量处理重叠。
@@ -46,7 +46,7 @@ multilingual	For a mixed-language label	请把实际的混合文字标签交给 
 multilingual	Arabic, Hebrew and mixed numbers	阿拉伯语、希伯来语以及文字与数字混排时，会在段落层面处理双向顺序。`text_direction` 设置段落的基本阅读方向，图形坐标轴方向由绘图者决定。已测试的阿拉伯文和天城文样例中，仅改变颜色可保留连写和字形簇。老挝语与泰语使用 ICU 词典寻找可换行位置。最终效果取决于字体、文字系统、版面宽度和设备。这些多语言样例仍待母语读者审核。
 multilingual	Dictionary authors	用户词典可以使用带上下文字段的数据框或带名称的向量。缺少译文时按指定规则回退；不同类别标识可以共享一个译名。内置的五语统计术语表覆盖有限，仍待专业人员复核。词典查询在本地完成。
 themes-and-palettes	Themes and palettes	主题与配色
-themes-and-palettes	Start with one theme	先根据输出场景选用同一个主题系统中的预设。`report` 使用 12 pt 的基础字号，`journal` 默认 10 pt 并配合较细的线条，`editorial` 采用 13 pt 并突出标题层级，`presentation` 为 18 pt，`dashboard` 为 10 pt 并提供紧凑的带框面板。请按最终展示尺寸选择。
+themes-and-palettes	Start with one theme	先想好图要用在哪儿。报告预设 `report` 的基础字号为 12 pt；期刊预设 `journal` 为 10 pt，线条也更细。`editorial` 用 13 pt，标题更醒目；投影演示可用 18 pt 的 `presentation`，仪表板可用 10 pt 的 `dashboard`。最后按实际刊登或投影的尺寸看一遍。
 themes-and-palettes	Print and faceted figures	印刷与分面图
 themes-and-palettes	Use a documented order	给类别标识设定明确的顺序。多张图展示的子集不同时，固定相同的 `limits` 可以保留类别与颜色的对应关系。点形或线型可作为第二种辨别线索。浅色背景的灰度印刷色板提供五个灰阶；浅色背景的分类彩色色板有九种颜色，其中黄色在白底上的对比较低。
 themes-and-palettes	Choose a sequential scale	具有自然次序的数值可以使用顺序色阶，围绕有意义中心的偏差可用发散色阶。`scale_fill_forma("diverging", midpoint = 0)` 显式设置零点。马赛克图的残差着色还包括带符号的分界和统计图例，请在构建图形时指定。应用完整主题会替换该图原有的主题设置；若只需微调已有的饼图或马赛克图，可使用 ggplot2 的 `theme()`。

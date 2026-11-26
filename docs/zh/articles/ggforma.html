@@ -1,6 +1,6 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从一张 ggplot 图开始使用 ggforma · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/ggforma.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/ggforma.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/ggforma.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><h1>从一张 ggplot 图开始使用 ggforma</h1>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从一张 ggplot 图开始使用 ggforma · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/ggforma.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/ggforma.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/ggforma.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>从一张 ggplot 图开始使用 ggforma</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div>
 <h2>为已有图形设置主题和配色</h2>
-<p>沿用平常在 ggplot2 中使用的数据、图层和标度。主题决定标题的大小和字重，以及网格、间距和图例的样式。颜色标度负责把数据映射为颜色。下面用因子水平为每个汽缸数固定一种颜色。</p>
+<p>照常用 ggplot2 画图，再加上 ggforma 的主题和配色。主题控制标题、网格和图例的样式。下面这张图用颜色区分汽缸数，相同汽缸数的车用同一种颜色。</p>
 <pre><code class="language-r">
 library(ggplot2)
 library(ggforma)
@@ -16,7 +16,7 @@ p.cars
 <p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-1-1.png" alt="汽车重量与每加仑行驶里程的散点图，颜色区分汽缸数。"></p>
 <p>设置 <code>panel = "framed"</code> 可给分面加边框。期刊图可在实际栏宽下试用 <code>preset = "journal"</code>，幻灯片则在最终尺寸下试用 <code>preset = "presentation"</code>。使用深色背景时，主题和颜色标度都选 <code>mode = "dark"</code>。黑白印刷可用 <code>medium = "greyscale"</code>，并搭配不同点形、线型或直接标注，方便读者区分类别。</p>
 <h2>绘制环形图和马赛克图</h2>
-<p>统计模型通过稳定的类别标识计算；读者看到的则是相应语言的名称和数字格式。先用标识完成计算，再设置显示文字。即使两个类别的译名相同，它们依然是不同的类别。</p>
+<p>可以把分类代码留给 R，把中文名称留给读者。ggforma 按原始代码分组和计算，再换上标签。即使两个类别恰好同名，人数也会分开计算。</p>
 <pre><code class="language-r">
 trips &lt;- data.frame(site = factor(c("N", "S")), visits = c(60, 40))
 dict &lt;- data.frame(variable = "site", id = c("N", "S"),
@@ -33,7 +33,7 @@ ggmosaic(eye, shade = "bands", hierarchy = TRUE) +
 </code></pre>
 <p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-3-1.png" alt="发色与眼睛颜色的马赛克图，以正负残差色带表示相对独立性模型的偏差。"></p>
 <p><code>mosaic_layout(eye)$cells</code> 保存所有单元格的统计量，包括空间不足以放置标签的单元格。如果抽样设计中存在不可能出现的组合，应另行声明为结构性零值。对于调查抽样权重，使用描述性模式。</p>
-<p>三维列联表可通过一个维度指定分层。下例假设在各院系内，录取结果与性别条件独立。残差阈值描述观测频数与拟合频数的差距；要做正式推断，还需要合适的抽样模型和检验。</p>
+<p>下例按院系分组，分别比较男女申请者的录取情况。模型假定在同一院系内，录取结果与性别独立。颜色可以提示哪些组合偏离预期。要判断差异是否有统计学意义，还需考虑抽样方式并选择合适的检验。</p>
 <pre><code class="language-r">
 model &lt;- mosaic_layout(UCBAdmissions, model = "conditional", given = "Dept",
                        residual = "standardized")
@@ -52,7 +52,7 @@ $deviance
 [1] 21.73551
 </code></pre>
 <h2>切换显示语言</h2>
-<p>保留原图，再用本地词典指定新版本的显示文字。数值、百分比和日期可以分别使用不同的地区格式。下面的代码验证源图与译图中的频数、角度和颜色完全相同。</p>
+<p>先保留原图，再用自己的词典做一个中文版。数字、百分比和日期可以分别选用不同地区的格式。下面的代码检查换语言前后，频数、扇区角度和颜色是否一致。</p>
 <pre><code class="language-r">
 p &lt;- ggpie(trips, "site", "visits", .legend = TRUE)
 cn &lt;- forma_dictionary(c(N = "北区", S = "南区"), "zh-CN", "site")
@@ -102,7 +102,7 @@ p.label
 </code></pre>
 <p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-7-1.png" alt="汽车散点图的标题和图中标注同时显示加粗文字与样本均值公式。"></p>
 <h2>检查字体和图形设备</h2>
-<p><a href="../reference/font_check.html"><code>font_check()</code></a> 针对塑形后的每个字形返回一行记录。文件路径和字族集合中的索引表明系统实际选用哪张字面；字形编号为零或 <code>missing</code> 为真时，要改用包含所需字形的已安装字体。请用真实标签测试。通用字体族在不同电脑上可能指向不同字体。对于中日异体字，应选择适合目标地区的本地字体。</p>
+<p>把图上实际要写的文字传给 <a href="../reference/font_check.html"><code>font_check()</code></a>。结果中每行对应一个字形，还列出了字体文件和它在字体集中的位置。如果字形编号是 0，或 <code>missing</code> 为真，请换一种含有该字的字体。同样选 <code>sans</code>，不同电脑也可能用到不同字体；中文和日文还要留意地区字形。</p>
 <pre><code class="language-r">
 coverage &lt;- font_check("ABC 2026", family = "sans")
 head(coverage[c("path", "index", "fallback", "missing")])

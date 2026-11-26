@@ -8,10 +8,10 @@ build_reference_zh <- function(site) {
   topics <- list(
     ggmosaic = topic(1, "绘制多维马赛克图",
       "把多个分类变量的组合画成矩形，可用面积展示频数，用颜色观察哪些组合偏离统计模型。",
-      "传入列联表，或给数据框指定分类变量和频数列。按条件分面时，每个面板独立计算。残差颜色的分界用于描述偏离程度。",
+      "可以直接传入列联表。使用数据框时，指定要比较的分类变量；如果数据已汇总，再指定频数列。按条件分面时，每个面板独立计算。残差颜色的分界用于描述偏离程度。",
       "返回标准 ggplot 图形，可继续添加标题、主题或图层。首个图层的数据含观测频数、期望频数、残差和矩形边界。"),
     mosaic_layout = topic(1, "获取马赛克图的布局与统计量",
-      "在单位正方形内逐层分割，得到每个单元格的位置和对应的模型结果。",
+      "想知道某个图块代表多少人、模型预期有多少人，可以用这个函数取出数据和图块坐标。",
       "用命名的多维频数表设置方向、层间距和模型。间距为零时，矩形面积等于所选频数的占比。零期望单元的残差记为缺失。",
       "返回列表。cells 保存单元格，nodes 保存分割层级，diagnostics 记录可计算的拟合诊断。"),
     mosaic_max_test = topic(1, "用模拟校准马赛克图的残差着色",
@@ -28,7 +28,7 @@ build_reference_zh <- function(site) {
       "返回 ggplot2 图层，提供 observed、expected、residual、proportion、矩形坐标及原始分类键。"),
     ggpie = topic(2, "绘制饼图或环形图",
       "比较各类别占总量的比例。可以直接用每行一条的观测，也可以提供已经汇总的权重。",
-      "指定分类列，汇总表再提供非负权重列。用 hole 设置内孔，label_position 选择内部或外部标签。每个分面单独计算总量。",
+      "指定分类列，汇总表再提供非负权重列。用 hole 调整圆心留白，用 label_position 把标签放在扇区内或圆环外。每个分面单独计算总量。",
       "返回标准 ggplot，默认使用等比例坐标。图例和标签的翻译在统计汇总之后进行。"),
     geom_pie = topic(2, "在同一面板绘制一个或多个饼图",
       "geom_pie() 绘制扇区，stat_pie() 在每个面板内按饼图标识或圆心计算各自的比例和角度。",
@@ -125,13 +125,13 @@ build_reference_zh <- function(site) {
     params <- xml2::xml_text(pairs, trim = TRUE)
     href <- paste0("../../reference/", id, ".html")
     nav <- paste0('<p><a href="index.html">函数索引</a> / ', group[t$group], '</p>')
-    body <- paste0(nav, "<h1>", t$title, "</h1><p><code>", identifier, "</code></p><p>",
+    body <- paste0("<h1>", t$title, "</h1>", nav, "<p><code>", identifier, "</code></p><p>",
                    t$purpose, "</p><h2>怎么用</h2><p>", t$use, "</p><h2>返回结果</h2><p>", t$value, "</p>",
                    if (length(usage)) paste0("<h2>调用方式</h2>", block(paste(usage, collapse = "\n"))) else "",
                    if (length(params)) paste0('<h2>参数</h2><p><code>', paste(esc(params), collapse = "</code>、<code>"),
                            '</code></p><p><a href="', href, '#arguments">逐项参数说明（英文）</a></p>') else "",
                    if (length(examples)) paste0("<h2>R 示例</h2>", block(paste(examples, collapse = "\n"))) else "",
-                   '<p><a href="', href, '">查看这篇完整英文帮助</a></p>')
+                   '<p><a href="', href, '">查看完整英文文档</a></p>')
     write_shell(site, paste0("zh/reference/", id, ".html"), "zh", t$title, body, active = "reference")
     entries[[id]] <- paste0('<li><a href="', id, '.html">', t$title, '</a> <code>', identifier, '</code></li>')
   }

@@ -15,15 +15,20 @@ equation.](reference/figures/overview.png)
 Three ggforma examples: a signed residual Mosaic, a donut showing
 frequencies, and styled text with a vector equation.
 
-## Install the local release candidate
+## Installation
 
-With the declared R dependencies installed, use the local source archive
-in R. Version 0.1.0 is a release candidate awaiting maintainer review. R
-4.3.0 and ggplot2 4.0.0 are the minimum supported versions.
+ggforma requires R 4.3.0 or later. Version 0.1.0 has been submitted to CRAN. You can install it from GitHub now.
 
-``` r
+```r
+# Run the next line once if remotes is not installed
+install.packages("remotes")
+remotes::install_github("shanlong-who/ggforma")
+```
 
-install.packages("ggforma_0.1.0.tar.gz", repos = NULL, type = "source")
+Once ggforma is available on CRAN, install it with:
+
+```r
+install.packages("ggforma")
 ```
 
 ## Start with an ordinary ggplot
@@ -91,7 +96,7 @@ backend for positioned glyphs.
 The package uses a documented subset of Markdown, inline HTML/CSS and
 plotmath. Complex scripts require suitable installed fonts. Glyph
 searchability and font embedding vary by device and document reader.
-Native-reader review and macOS/Linux verification remain outstanding.
+The source package passed checks on Windows, Linux and macOS. Native-reader review of the language samples is pending.
 The optional ggplotly conversion exposes a smaller set of layout and
 typography controls.
 

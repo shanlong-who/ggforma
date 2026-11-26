@@ -25,7 +25,7 @@ build_support_pages <- function(site) {
     title <- pick("Language support", "文字系统与语言支持")
     body <- paste0('<h1>', title, '</h1><p>',
       pick("These tests cover specific Windows fonts and short samples on R 4.6.2. V indicates verified for the sample, P partial evidence and U unverified. A dash means the feature was outside the sample. Fluent-reader review is pending for every row.",
-        "下表来自 Windows R 4.6.2 的指定字体和短文本测试。V 表示该样例已验证，P 为部分验证，U 为尚未验证，横线表示样例未涉及。各行均待母语读者审核。"),
+        "我们在 Windows 上用 R 4.6.2 测试了下表中的短句和字体。V 表示样例通过，P 表示只验证了一部分，U 表示尚未验证，横线表示该样例未涉及这一项。这些样例都还没有经过母语读者校读。"),
       '</p>', as.character(table), '<h2>', pick("Reading the evidence", "怎样理解这些结果"), '</h2><p>',
       pick("Font fallback, joining, bidirectional order and line breaking are tested separately. For CJK text, choose a regional font and inspect the final export. The five-language terminology dictionary and the ability to draw a writing system have different coverage. The package does not lay out vertical Mongolian.",
            "字体回退、连写、双向顺序和换行分别验证。中日韩文出版物还需选择适合地区的字体，检查最终导出文件。内置术语字典包含五种语言；绘图能呈现哪些文字则取决于本地字体和设备。当前不支持传统蒙古文竖排。"),
@@ -38,24 +38,25 @@ build_support_pages <- function(site) {
       root, 'language-evidence/language-sheet-2.png">', pick("Sample sheet 2", "样张二"), '</a></p>')
     write_shell(site, pick("languages.html", "zh/languages.html"), lang, title, body, "languages")
   }
-  body <- paste0('<h1>技术概览</h1><p>ggforma 是 ggplot2 的扩展包，提供马赛克图、饼图、富文本、数学公式和本地化排版。',
-    '切换分类的显示语言时，原始分类、计数和颜色映射保持一致。</p><h2>从本地候选包安装</h2>',
-    '<p>先安装所需依赖，再在 R 中将下列路径换成本地源码包的位置。Windows 的 R 4.3.0 需要从公开源码补齐部分依赖。</p>',
-    '<pre><code>install.packages(c("commonmark", "ggplot2", "rlang", "S7", "stringi",\n',
-    '                   "systemfonts", "textshaping", "xml2"))\n',
-    'install.packages("ggforma_0.1.0.tar.gz", repos = NULL, type = "source")\nlibrary(ggforma)</code></pre>',
-    '<h2>从一张图开始</h2><pre><code>eyes &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))\n',
+  body <- paste0('<h1>在 R 中使用 ggforma</h1><p>用 ggforma 可以画马赛克图和饼图，也可以给已有的 ggplot 图加上富文本标签和数学公式。',
+    '做中英文两版时，只需换掉标签，人数、比例和配色都能沿用。</p><h2 id="installation">安装</h2>',
+    '<p>需要 R 4.3.0 或更高版本。0.1.0 已提交 CRAN，目前可以从 GitHub 安装。</p>',
+    '<h3>从 GitHub 安装</h3><pre><code># 首次使用 remotes 时运行下一行\ninstall.packages("remotes")\n',
+    'remotes::install_github("shanlong-who/ggforma")</code></pre>',
+    '<h3>从 CRAN 安装</h3><p>等 0.1.0 在 CRAN 上架后，直接运行：</p>',
+    '<pre><code>install.packages("ggforma")</code></pre>',
+    '<h2>画第一张图</h2><pre><code>library(ggforma)\neyes &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))\n',
     'ggmosaic(eyes, shade = "hcl", cuts = c(2, 4), labeling = "border", label = NULL)</code></pre>',
-    '<p>色块表示实际人数与独立模型期望人数之间的偏离。这里的分界点用于描述残差大小。</p>',
+    '<p>如果发色与眼睛颜色无关，各种组合应该有多少人？图块面积表示实际人数，颜色表示这个人数比模型预期的多还是少。</p>',
     '<ul><li><a href="articles/ggforma.html">入门与基本用法</a></li><li><a href="articles/typography.html">文字与行内公式</a></li>',
     '<li><a href="articles/multilingual.html">翻译字典与本地字体</a></li><li><a href="articles/devices.html">导出 PNG、SVG 与 PDF</a></li>',
     '<li><a href="reference/index.html">按用途查找函数</a></li></ul>')
   write_shell(site, "zh/technical.html", "zh", "技术概览", body)
   write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma 0.1.0 候选版</h2>',
-    '<ul><li>马赛克、条件视图、成对矩阵以及笛卡尔坐标中的饼图和环形图。适用的频数表可选择固定边际模拟来校准残差设色。</li>',
-    '<li>富文本、矢量数学公式、主题元素、物理尺寸测量，以及显式启用的文字与公式混排。</li>',
-    '<li>本地字典、地区数字和日期格式、字体与设备诊断，以及出版用主题和配色。</li>',
-    '<li>七篇入门教程、可复现相册和本地函数手册。</li></ul>'))
+    '<ul><li>用马赛克图比较多个分类变量，也可以分组作图或逐对比较。用饼图和环形图展示各类所占的比例。</li>',
+    '<li>在标题、图例和标注中使用富文本，也可以把公式放进正文。</li>',
+    '<li>用自己的翻译词典切换标签，按地区习惯显示数字和日期。可选择报告或期刊配色，也能检查导出时实际使用的字体。</li>',
+    '<li>网站提供七篇教程，相册中的每幅图都附有 R 代码。</li></ul>'))
   write_shell(site, "zh/authors.html", "zh", "作者与引用", paste0('<h1>作者与引用</h1><p>作者与维护者：Shanlong Ding。</p>',
     '<p><a href="https://orcid.org/0000-0001-9048-6670">ORCID 0000-0001-9048-6670</a></p><h2>引用方式</h2>',
     '<p lang="en">Ding S (2026). <em>ggforma: Professional Graphics and Typography for ggplot2.</em> R package version 0.1.0.</p>',

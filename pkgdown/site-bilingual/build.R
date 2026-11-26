@@ -32,8 +32,7 @@ write_shell <- function(site, target, lang, title, body, active = "") {
     '<link rel="alternate" hreflang="en" href="', en.url, '"><link rel="alternate" hreflang="zh-CN" href="', zh.url, '">',
     '<link rel="icon" href="', root, 'favicon.ico"><link rel="stylesheet" href="', root, 'forma-site.css">',
     '</head><body><a class="skip" href="#main">', pick("Skip to content", "跳到正文"), '</a>',
-    '<header class="mast"><div class="mast-inner"><a class="brand" href="', local, 'index.html"><img src="', root,
-    'logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="', pick("Site navigation", "网站导航"), '">', items,
+    '<header class="mast"><div class="mast-inner"><a class="brand" href="', local, 'index.html">ggforma</a><nav aria-label="', pick("Site navigation", "网站导航"), '">', items,
     '</nav><a class="switch" data-language-switch href="', root, other, '" hreflang="', pick("zh-CN", "en"),
     '" lang="', pick("zh-CN", "en"), '">', pick("简体中文", "English"), '</a></div></header>',
     '<main id="main" class="', if (active == "home") "landing" else "reading", '">', paste(body, collapse = "\n"), '</main>',
@@ -44,6 +43,21 @@ write_shell <- function(site, target, lang, title, body, active = "") {
     '</a><a href="', local, 'LICENSE-text.html">', pick("Licence", "许可证"), '</a></nav></footer></body></html>')
   path <- file.path(site, target)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  writeLines(enc2utf8(text), path, useBytes = TRUE)
+}
+
+brand_page_title <- function(site, page) {
+  path <- file.path(site, page)
+  text <- paste(readLines(path, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  if (grepl('class="forma-title-row"', text, fixed = TRUE)) return(invisible())
+  heading <- regexpr("(?s)(?:<img [^>]*class=\"logo\"[^>]*>\\s*)?(<h1\\b[^>]*>.*?</h1>)", text, perl = TRUE)
+  if (heading < 0L) stop("Page has no title: ", page)
+  title <- sub("(?s)^.*?(<h1\\b.*)$", "\\1", regmatches(text, heading), perl = TRUE)
+  root <- root_prefix(page)
+  regmatches(text, heading) <- paste0('<div class="forma-title-row">', title,
+    '<img class="forma-title-logo" src="', root, 'logo.png" width="104" height="104" alt=""></div>')
+  text <- sub("</head>", paste0('<link rel="stylesheet" href="', root,
+    'forma-title.css"></head>'), text, fixed = TRUE)
   writeLines(enc2utf8(text), path, useBytes = TRUE)
 }
 
@@ -83,6 +97,9 @@ build_public_site <- function(site = "review/release-candidate/site") {
     unlist(lapply(c("articles", "reference"), function(dir)
       file.path(dir, list.files(file.path(site, dir), pattern = "[.]html$")))))
   for (page in originals) add_english_switch(site, page)
+  stopifnot(file.copy(file.path(assets, "title.css"), file.path(site, "forma-title.css"), overwrite = TRUE))
+  pages <- list.files(site, pattern = "[.]html$", recursive = TRUE)
+  for (page in pages) brand_page_title(site, page)
 }
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)

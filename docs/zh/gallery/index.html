@@ -1,9 +1,9 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>相册 · ggforma</title><link rel="alternate" hreflang="en" href="../../gallery/index.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/gallery/index.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html" aria-current="page">相册</a><a href="../../zh/articles/index.html">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../gallery/index.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><header><h1>相册</h1><p>这里收录了 18 个可复现的示例。每幅图均提供 R 脚本及 PNG、SVG 和 PDF 文件。PNG 由 ragg 以 144 dpi 绘制，SVG 和 PDF 使用 Cairo。示例使用本地字体，plotmath 公式还会使用图形设备的符号字体。</p></header><nav class="gallery-index" aria-label="相册分类"><a href="#mosaic">马赛克图</a> · <a href="#pie-charts">饼图与环形图</a> · <a href="#typography">文字与数学排版</a> · <a href="#languages">多语言图形</a> · <a href="#design">主题与配色</a></nav><section class="gallery-section" id="mosaic"><h2>马赛克图</h2><article class="gallery-example" id="mosaic-2d"><h3>发色与眼睛颜色</h3><p>每列的宽度表示一种发色所占的比例。在同一列内，可以沿高度比较不同眼睛颜色的构成。本图的图块间距为零，因此每块面积等于该组合在整张表中所占的比例。</p><a href="../../gallery/figures/mosaic-2d.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/mosaic-2d.png" alt="每列的宽度表示一种发色所占的比例。在同一列内，可以沿高度比较不同眼睛颜色的构成。本图的图块间距为零，因此每块面积等于该组合在整张表中所占的比例。"></a><p class="gallery-meta">英语 · Arial · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/mosaic-2d.png">PNG</a> · <a href="../../gallery/figures/mosaic-2d.svg">SVG</a> · <a href="../../gallery/figures/mosaic-2d.pdf">PDF</a> · <a href="../../gallery/code/mosaic-2d.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>相册 · ggforma</title><link rel="alternate" hreflang="en" href="../../gallery/index.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/gallery/index.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html" aria-current="page">相册</a><a href="../../zh/articles/index.html">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../gallery/index.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><header><div class="forma-title-row"><h1>相册</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div><p>这里收录了 18 个可复现的示例。每幅图均提供 R 脚本及 PNG、SVG 和 PDF 文件。PNG 由 ragg 以 144 dpi 绘制，SVG 和 PDF 使用 Cairo。示例使用本地字体，plotmath 公式还会使用图形设备的符号字体。</p></header><nav class="gallery-index" aria-label="相册分类"><a href="#mosaic">马赛克图</a> · <a href="#pie-charts">饼图与环形图</a> · <a href="#typography">文字与数学排版</a> · <a href="#languages">多语言图形</a> · <a href="#design">主题与配色</a></nav><section class="gallery-section" id="mosaic"><h2>马赛克图</h2><article class="gallery-example" id="mosaic-2d"><h3>发色与眼睛颜色</h3><p>列越宽，这种发色的人越多。同一列里，哪种眼睛颜色占得高，哪种就更常见。图块之间没有留白，每块的面积占比就是这组人占总人数的比例。</p><a href="../../gallery/figures/mosaic-2d.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/mosaic-2d.png" alt="列越宽，这种发色的人越多。同一列里，哪种眼睛颜色占得高，哪种就更常见。图块之间没有留白，每块的面积占比就是这组人占总人数的比例。"></a><p class="gallery-meta">英语 · Arial · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/mosaic-2d.png">PNG</a> · <a href="../../gallery/figures/mosaic-2d.svg">SVG</a> · <a href="../../gallery/figures/mosaic-2d.pdf">PDF</a> · <a href="../../gallery/code/mosaic-2d.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
 library(ggforma)
 
 counts &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
 ggmosaic(counts, shade = "category", category = "Eye", gap = 0, labeling = "border", label = NULL) +
-  labs(title = "Hair and eye colour", subtitle = "Area is proportional to the observed count")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded mosaic-2d.R script.
+  labs(title = "Hair and eye colour", subtitle = "Area is proportional to the observed count")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded mosaic-2d.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('mosaic-2d.', ext)
   switch(ext,
@@ -18,7 +18,7 @@ invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></
 library(ggforma)
 
 ggmosaic(HairEyeColor, shade = "category", category = "Sex", labeling = "border", label = NULL) +
-  labs(title = "Hair colour, eye colour and sex", subtitle = "A three-way table of 592 students")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded mosaic-3d.R script.
+  labs(title = "Hair colour, eye colour and sex", subtitle = "A three-way table of 592 students")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded mosaic-3d.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('mosaic-3d.', ext)
   switch(ext,
@@ -29,11 +29,11 @@ draw_example &lt;- function(ext) {
   on.exit(grDevices::dev.off())
   source('mosaic-3d.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
 }
-invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article><article class="gallery-example" id="mosaic-4d"><h3>泰坦尼克号上的四个分类维度</h3><p>依次读出舱位、性别、年龄和生还状态。填色标示是否生还，图块面积表示人数。可显示的细小标签取决于实际绘图尺寸。</p><a href="../../gallery/figures/mosaic-4d.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1224" height="878" src="../../gallery/figures/mosaic-4d.png" alt="依次读出舱位、性别、年龄和生还状态。填色标示是否生还，图块面积表示人数。可显示的细小标签取决于实际绘图尺寸。"></a><p class="gallery-meta">英语 · Arial · 8.5 × 6.1 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/mosaic-4d.png">PNG</a> · <a href="../../gallery/figures/mosaic-4d.svg">SVG</a> · <a href="../../gallery/figures/mosaic-4d.pdf">PDF</a> · <a href="../../gallery/code/mosaic-4d.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article><article class="gallery-example" id="mosaic-4d"><h3>泰坦尼克号上的四个分类维度</h3><p>依次读出舱位、性别、年龄和生还状态。填色标示是否生还，图块面积表示人数。图块太小时，标签会自动隐藏。</p><a href="../../gallery/figures/mosaic-4d.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1224" height="878" src="../../gallery/figures/mosaic-4d.png" alt="依次读出舱位、性别、年龄和生还状态。填色标示是否生还，图块面积表示人数。图块太小时，标签会自动隐藏。"></a><p class="gallery-meta">英语 · Arial · 8.5 × 6.1 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/mosaic-4d.png">PNG</a> · <a href="../../gallery/figures/mosaic-4d.svg">SVG</a> · <a href="../../gallery/figures/mosaic-4d.pdf">PDF</a> · <a href="../../gallery/code/mosaic-4d.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
 library(ggforma)
 
 ggmosaic(Titanic, shade = "category", category = "Survived", labeling = "border", label = NULL) +
-  labs(title = "People aboard the Titanic", subtitle = "Class, sex, age and survival")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded mosaic-4d.R script.
+  labs(title = "People aboard the Titanic", subtitle = "Class, sex, age and survival")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded mosaic-4d.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('mosaic-4d.', ext)
   switch(ext,
@@ -49,7 +49,7 @@ library(ggforma)
 
 counts &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
 ggmosaic(counts, shade = "hcl", cuts = c(2, 4), labeling = "border", label = NULL) +
-  labs(title = "Departures from independence", subtitle = "Signed Pearson residuals at descriptive thresholds of 2 and 4")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded residuals.R script.
+  labs(title = "Departures from independence", subtitle = "Signed Pearson residuals at descriptive thresholds of 2 and 4")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded residuals.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('residuals.', ext)
   switch(ext,
@@ -68,7 +68,7 @@ set.seed(137)
 simulation &lt;- mosaic_max_test(counts, n = 999L)
 ggmosaic(counts, shade = simulation, labeling = "border", label = NULL) +
   labs(title = "Fixed-margin maximum residual calibration",
-       subtitle = "999 null draws across all cells of a two-way table")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded calibration.R script.
+       subtitle = "999 null draws across all cells of a two-way table")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded calibration.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('calibration.', ext)
   switch(ext,
@@ -85,7 +85,7 @@ library(ggforma)
 ggmosaic(Admit ~ Gender | Dept, data = UCBAdmissions, shade = "hcl",
              labeling = "border", label = NULL) +
   labs(title = "Admission and gender within departments",
-       subtitle = "Each panel shows a two-way conditional view")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded conditional.R script.
+       subtitle = "Each panel shows a two-way conditional view")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded conditional.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('conditional.', ext)
   switch(ext,
@@ -96,11 +96,11 @@ draw_example &lt;- function(ext) {
   on.exit(grDevices::dev.off())
   source('conditional.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
 }
-invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article><article class="gallery-example" id="matrix"><h3>成对独立与条件独立</h3><p>上三角考察各对变量的边际关系，下三角考察给定其余变量后的条件独立性。读图时要根据所在三角形选择相应的假设。</p><a href="../../gallery/figures/matrix.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1224" height="878" src="../../gallery/figures/matrix.png" alt="上三角考察各对变量的边际关系，下三角考察给定其余变量后的条件独立性。读图时要根据所在三角形选择相应的假设。"></a><p class="gallery-meta">英语 · Arial · 8.5 × 6.1 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/matrix.png">PNG</a> · <a href="../../gallery/figures/matrix.svg">SVG</a> · <a href="../../gallery/figures/matrix.pdf">PDF</a> · <a href="../../gallery/code/matrix.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article><article class="gallery-example" id="matrix"><h3>成对独立与条件独立</h3><p>看右上半边，可以比较两个变量的总体关系。看左下半边，可以判断按其余变量分组后，这两个变量是否仍有关联。</p><a href="../../gallery/figures/matrix.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1224" height="878" src="../../gallery/figures/matrix.png" alt="看右上半边，可以比较两个变量的总体关系。看左下半边，可以判断按其余变量分组后，这两个变量是否仍有关联。"></a><p class="gallery-meta">英语 · Arial · 8.5 × 6.1 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/matrix.png">PNG</a> · <a href="../../gallery/figures/matrix.svg">SVG</a> · <a href="../../gallery/figures/matrix.pdf">PDF</a> · <a href="../../gallery/code/matrix.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
 library(ggforma)
 
 ggmosaic_pairs(HairEyeColor, upper = "pairwise", lower = "conditional") +
-  labs(title = "Pairwise and conditional independence")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded matrix.R script.
+  labs(title = "Pairwise and conditional independence")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded matrix.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('matrix.', ext)
   switch(ext,
@@ -111,13 +111,13 @@ draw_example &lt;- function(ext) {
   on.exit(grDevices::dev.off())
   source('matrix.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
 }
-invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article></section><section class="gallery-section" id="pie-charts"><h2>饼图与环形图</h2><article class="gallery-example" id="pie"><h3>100 次出行的方式构成</h3><p>100 次出行中，步行占 24 次、骑车占 36 次、乘火车占 40 次。不同出行方式使用不同颜色，配色方案在各个图形中一致。</p><a href="../../gallery/figures/pie.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/pie.png" alt="100 次出行中，步行占 24 次、骑车占 36 次、乘火车占 40 次。不同出行方式使用不同颜色，配色方案在各个图形中一致。"></a><p class="gallery-meta">英语 · Arial · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/pie.png">PNG</a> · <a href="../../gallery/figures/pie.svg">SVG</a> · <a href="../../gallery/figures/pie.pdf">PDF</a> · <a href="../../gallery/code/pie.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article></section><section class="gallery-section" id="pie-charts"><h2>饼图与环形图</h2><article class="gallery-example" id="pie"><h3>100 次出行的方式构成</h3><p>100 次出行中，步行 24 次、骑车 36 次、乘火车 40 次。不同出行方式使用不同颜色，配色方案在各个图形中一致。</p><a href="../../gallery/figures/pie.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/pie.png" alt="100 次出行中，步行 24 次、骑车 36 次、乘火车 40 次。不同出行方式使用不同颜色，配色方案在各个图形中一致。"></a><p class="gallery-meta">英语 · Arial · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/pie.png">PNG</a> · <a href="../../gallery/figures/pie.svg">SVG</a> · <a href="../../gallery/figures/pie.pdf">PDF</a> · <a href="../../gallery/code/pie.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
 library(ggforma)
 
 trips &lt;- data.frame(mode = c("Walk", "Cycle", "Rail"), n = c(24, 36, 40))
 colours &lt;- setNames(forma_palette(5)[2:4], trips$mode)
 ggpie(trips, "mode", "n", label = "percent", palette = colours, .legend = TRUE) +
-  labs(title = "Trips by mode", caption = "Illustrative counts")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded pie.R script.
+  labs(title = "Trips by mode", caption = "Illustrative counts")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded pie.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('pie.', ext)
   switch(ext,
@@ -128,14 +128,14 @@ draw_example &lt;- function(ext) {
   on.exit(grDevices::dev.off())
   source('pie.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
 }
-invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article><article class="gallery-example" id="donut"><h3>在环形中央标出总数</h3><p>三个扇区均以 100 次出行为分母。读者可以从环中央读出总数，同时在扇区中查看各类别的百分比。</p><a href="../../gallery/figures/donut.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/donut.png" alt="三个扇区均以 100 次出行为分母。读者可以从环中央读出总数，同时在扇区中查看各类别的百分比。"></a><p class="gallery-meta">英语 · Arial · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/donut.png">PNG</a> · <a href="../../gallery/figures/donut.svg">SVG</a> · <a href="../../gallery/figures/donut.pdf">PDF</a> · <a href="../../gallery/code/donut.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article><article class="gallery-example" id="donut"><h3>在环形中央标出总数</h3><p>圆心的 100 是总出行次数。每个扇区标出了这种出行方式占全部出行的百分比。</p><a href="../../gallery/figures/donut.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/donut.png" alt="圆心的 100 是总出行次数。每个扇区标出了这种出行方式占全部出行的百分比。"></a><p class="gallery-meta">英语 · Arial · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/donut.png">PNG</a> · <a href="../../gallery/figures/donut.svg">SVG</a> · <a href="../../gallery/figures/donut.pdf">PDF</a> · <a href="../../gallery/code/donut.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
 library(ggforma)
 
 trips &lt;- data.frame(mode = c("Walk", "Cycle", "Rail"), n = c(24, 36, 40))
 colours &lt;- setNames(forma_palette(5)[2:4], trips$mode)
 ggpie(trips, "mode", "n", label = "percent", hole = 0.56, center_label = "100 trips",
             palette = colours, .legend = TRUE) +
-  labs(title = "One hundred trips", caption = "Illustrative counts")</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded donut.R script.
+  labs(title = "One hundred trips", caption = "Illustrative counts")</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded donut.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('donut.', ext)
   switch(ext,
@@ -158,7 +158,7 @@ p &lt;- ggplot(use, aes(x0 = centre, slice = mode, weight = trips)) +
   scale_fill_manual(values = colours) + coord_fixed() + theme_void() +
   labs(title = "Local travel at two sites", subtitle = "Site A: 100 trips       Site B: 20 trips", fill = "Mode") +
   theme(legend.position = "bottom", plot.margin = margin(14, 14, 14, 14))
-p</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded multi-centre.R script.
+p</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded multi-centre.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('multi-centre.', ext)
   switch(ext,
@@ -207,7 +207,7 @@ styles &lt;- function() {
        radius = unit(3, "mm"), lineheight = 1.28)
 }
 
-styles()</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded styles.R script.
+styles()</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded styles.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('styles.', ext)
   switch(ext,
@@ -258,7 +258,7 @@ math &lt;- function() {
   }
 }
 
-math()</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded math.R script.
+math()</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded math.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('math.', ext)
   switch(ext,
@@ -304,7 +304,7 @@ mixed &lt;- function() {
        width = unit(148, "mm"), lineheight = 1.18, paragraph_spacing = 5)
 }
 
-mixed()</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded mixed.R script.
+mixed()</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded mixed.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('mixed.', ext)
   switch(ext,
@@ -315,7 +315,7 @@ draw_example &lt;- function(ext) {
   on.exit(grDevices::dev.off())
   source('mixed.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
 }
-invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article></section><section class="gallery-section" id="languages"><h2>多语言图形</h2><article class="gallery-example" id="locale-switch"><h3>同一张图的中英文版本</h3><p>逐一比较中文和英文标签。两幅图采用相同的频数、扇区角度、分类标识和填色。</p><a href="../../gallery/figures/locale-switch.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/locale-switch.png" alt="逐一比较中文和英文标签。两幅图采用相同的频数、扇区角度、分类标识和填色。"></a><p class="gallery-meta">英语、简体中文 · Arial, Microsoft YaHei · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/locale-switch.png">PNG</a> · <a href="../../gallery/figures/locale-switch.svg">SVG</a> · <a href="../../gallery/figures/locale-switch.pdf">PDF</a> · <a href="../../gallery/code/locale-switch.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article></section><section class="gallery-section" id="languages"><h2>多语言图形</h2><article class="gallery-example" id="locale-switch"><h3>同一张图的中英文版本</h3><p>左图用英文，右图用中文。对照两图，类别名称换了语言，各扇区的大小和颜色都相同。</p><a href="../../gallery/figures/locale-switch.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/locale-switch.png" alt="左图用英文，右图用中文。对照两图，类别名称换了语言，各扇区的大小和颜色都相同。"></a><p class="gallery-meta">英语、简体中文 · Arial, Microsoft YaHei · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/locale-switch.png">PNG</a> · <a href="../../gallery/figures/locale-switch.svg">SVG</a> · <a href="../../gallery/figures/locale-switch.pdf">PDF</a> · <a href="../../gallery/code/locale-switch.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggplot2)
 library(ggforma)
 
 library(grid)
@@ -343,7 +343,7 @@ popViewport()
 pushViewport(viewport(layout.pos.col = 2))
 grid.draw(ggplotGrob(p.zh))
 popViewport()
-popViewport()</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded locale-switch.R script.
+popViewport()</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded locale-switch.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('locale-switch.', ext)
   switch(ext,
@@ -396,7 +396,7 @@ bidi &lt;- function() {
   }
 }
 
-bidi()</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded bidi.R script.
+bidi()</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded bidi.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('bidi.', ext)
   switch(ext,
@@ -449,7 +449,7 @@ cjk &lt;- function() {
   }
 }
 
-cjk()</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded cjk.R script.
+cjk()</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded cjk.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('cjk.', ext)
   switch(ext,
@@ -460,7 +460,7 @@ draw_example &lt;- function(ext) {
   on.exit(grDevices::dev.off())
   source('cjk.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
 }
-invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article><article class="gallery-example" id="wrap"><h3>老挝语与泰语的自动换行</h3><p>两个句子使用相同的文字框宽度。代码为每段指定语言，使 ICU 能够在没有空格的文本中确定换行位置。</p><a href="../../gallery/figures/wrap.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/wrap.png" alt="两个句子使用相同的文字框宽度。代码为每段指定语言，使 ICU 能够在没有空格的文本中确定换行位置。"></a><p class="gallery-meta">老挝语、泰语、英语 · Arial, Leelawadee UI · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/wrap.png">PNG</a> · <a href="../../gallery/figures/wrap.svg">SVG</a> · <a href="../../gallery/figures/wrap.pdf">PDF</a> · <a href="../../gallery/code/wrap.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggforma)
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article><article class="gallery-example" id="wrap"><h3>老挝语与泰语的自动换行</h3><p>两个文本框一样宽。指定泰语或老挝语后，即使词与词之间没有空格，ICU 也能按该语言的规则换行。</p><a href="../../gallery/figures/wrap.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="../../gallery/figures/wrap.png" alt="两个文本框一样宽。指定泰语或老挝语后，即使词与词之间没有空格，ICU 也能按该语言的规则换行。"></a><p class="gallery-meta">老挝语、泰语、英语 · Arial, Leelawadee UI · 7.5 × 4.35 英寸</p><p class="gallery-downloads"><a href="../../gallery/figures/wrap.png">PNG</a> · <a href="../../gallery/figures/wrap.svg">SVG</a> · <a href="../../gallery/figures/wrap.pdf">PDF</a> · <a href="../../gallery/code/wrap.R">下载 R 脚本</a> · <a href="../../gallery/versions.txt">软件版本</a></p><details><summary>查看 R 代码</summary><pre><code>library(ggforma)
 library(grid)
 library(systemfonts)
 
@@ -504,7 +504,7 @@ wrap &lt;- function() {
   }
 }
 
-wrap()</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded wrap.R script.
+wrap()</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded wrap.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('wrap.', ext)
   switch(ext,
@@ -534,7 +534,7 @@ popViewport()
 pushViewport(viewport(layout.pos.col = 2))
 grid.draw(ggplotGrob(slides))
 popViewport()
-popViewport()</code></pre></details><details><summary>复现三种格式的输出</summary><pre><code># Run in the folder containing the downloaded design-comparison.R script.
+popViewport()</code></pre></details><details><summary>查看三种格式的导出代码</summary><pre><code># Run in the folder containing the downloaded design-comparison.R script.
 draw_example &lt;- function(ext) {
   path &lt;- paste0('design-comparison.', ext)
   switch(ext,

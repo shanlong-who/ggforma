@@ -1,0 +1,19 @@
+.forma-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(.6rem, 2.5vw, 2rem);
+  margin-block-end: 1rem;
+}
+.forma-title-row > h1 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.forma-title-row > .forma-title-logo {
+  display: block;
+  flex: none;
+  width: clamp(72px, 9vw, 104px);
+  height: auto;
+  object-fit: contain;
+}
