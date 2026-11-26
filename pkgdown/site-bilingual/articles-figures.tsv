@@ -1,0 +1,20 @@
+slug	file	alt
+ggforma	unnamed-chunk-1-1.png	汽车重量与每加仑行驶里程的散点图，颜色区分汽缸数。
+ggforma	unnamed-chunk-2-1.png	根据访问次数绘制的环形图，北区占 60%，南区占 40%。
+ggforma	unnamed-chunk-3-1.png	发色与眼睛颜色的马赛克图，以正负残差色带表示相对独立性模型的偏差。
+ggforma	unnamed-chunk-7-1.png	汽车散点图的标题和图中标注同时显示加粗文字与样本均值公式。
+mosaic-plots	unnamed-chunk-1-1.png	592 名学生的发色与眼睛颜色列联表。各矩形无间距，边缘标签标示分类水平。
+mosaic-plots	unnamed-chunk-2-1.png	同一列联表的马赛克图，通过残差的正负及大小分段着色。
+mosaic-plots	unnamed-chunk-3-1.png	发色、眼睛颜色与性别的三维马赛克图。
+mosaic-plots	unnamed-chunk-3-2.png	按院系展示录取结果与性别分布的条件马赛克图。
+mosaic-plots	unnamed-chunk-3-3.png	发色、眼睛颜色与性别的成对马赛克矩阵，上下三角采用不同比较方式。
+pie-and-donut	unnamed-chunk-1-1.png	出行方式中步行占 24%，骑车占 36%，铁路占 40%。
+pie-and-donut	unnamed-chunk-1-2.png	同一数据绘制的环形图，中心注明共 100 次出行。
+pie-and-donut	unnamed-chunk-2-1.png	两个圆心各自计算三种出行方式的构成比，使用相同的类别颜色。
+typography	unnamed-chunk-1-1.png	散点图使用局部加粗的标题，并在标注中结合下划线和蓝色文字。
+typography	unnamed-chunk-2-1.png	带内边距的圆角文本框中，正文、加粗文字和含根号的标准误分式同段排版。
+typography	unnamed-chunk-2-2.png	汽车散点图内的公式标注含帽子符号、正负号和含根号的分式。
+multilingual	unnamed-chunk-1-1.png	使用法语显示名称和百分比的地区访问构成图，南北两个类别保留原有映射。
+themes-and-palettes	unnamed-chunk-1-1.png	浅色报告主题中的汽车散点图，用颜色和点形表示汽缸数。
+themes-and-palettes	unnamed-chunk-1-2.png	相同散点图使用深色演示主题和适合深色背景的配色。
+themes-and-palettes	unnamed-chunk-2-1.png	按变速器类别分面的期刊风格散点图，带边框的面板使用灰阶和点形区分类别。

@@ -1,0 +1,68 @@
+# Translate navigation, supporting material and the reviewed writing-system matrix.
+build_support_pages <- function(site) {
+  rows <- readLines("LANGUAGE_SUPPORT.md", encoding = "UTF-8")
+  rows <- head(rows[startsWith(rows, "|")], 18)
+  stopifnot(length(rows) == 18L, grepl("Mongolian", tail(rows, 1L)))
+  for (lang in c("en", "zh")) {
+    zh <- lang == "zh"
+    pick <- function(en, cn) if (zh) cn else en
+    root <- pick("", "../")
+    doc <- xml2::read_html(commonmark::markdown_html(paste(rows, collapse = "\n"), extensions = "table"))
+    table <- xml2::xml_find_first(doc, "//table")
+    if (zh) {
+      headers <- c("文字系统 / 样例", "字符显示", "实际字体覆盖", "字体回退", "塑形", "双向文字", "换行",
+                   "富文本", "行内公式", "PNG / SVG / PDF", "母语审核")
+      scripts <- c("英语（拉丁字母）", "越南语（拉丁字母）", "简体中文", "繁体中文", "日语", "韩语",
+                   "阿拉伯语", "希伯来语", "印地语（天城文）", "泰语", "老挝语", "高棉语", "缅甸语",
+                   "俄语（西里尔字母）", "希腊语", "传统蒙古文（竖排）")
+      heads <- xml_find_all(table, ".//th")
+      first <- xml_find_all(table, ".//tbody/tr/td[1]")
+      stopifnot(length(heads) == length(headers), length(first) == length(scripts))
+      xml_text(heads) <- headers
+      xml_text(first) <- scripts
+      for (cell in xml_find_all(table, ".//td[text()='No']")) xml_text(cell) <- "不支持"
+    }
+    title <- pick("Language support", "文字系统与语言支持")
+    body <- paste0('<h1>', title, '</h1><p>',
+      pick("These tests cover specific Windows fonts and short samples on R 4.6.2. V indicates verified for the sample, P partial evidence and U unverified. A dash means the feature was outside the sample. Fluent-reader review is pending for every row.",
+        "下表来自 Windows R 4.6.2 的指定字体和短文本测试。V 表示该样例已验证，P 为部分验证，U 为尚未验证，横线表示样例未涉及。各行均待母语读者审核。"),
+      '</p>', as.character(table), '<h2>', pick("Reading the evidence", "怎样理解这些结果"), '</h2><p>',
+      pick("Font fallback, joining, bidirectional order and line breaking are tested separately. For CJK text, choose a regional font and inspect the final export. The five-language terminology dictionary and the ability to draw a writing system have different coverage. The package does not lay out vertical Mongolian.",
+           "字体回退、连写、双向顺序和换行分别验证。中日韩文出版物还需选择适合地区的字体，检查最终导出文件。内置术语字典包含五种语言；绘图能呈现哪些文字则取决于本地字体和设备。当前不支持传统蒙古文竖排。"),
+      '</p><p><a href="articles/multilingual.html">', pick("Multilingual tutorial", "多语言绘图教程"),
+      '</a> · <a href="gallery/index.html#bidi">', pick("Bidirectional example", "双向文字样例"), '</a></p><p>',
+      '<a href="', root, 'language-evidence/script-measurements.csv">', pick("Measurements", "测量记录"), '</a> · <a href="',
+      root, 'language-evidence/fallback.csv">', pick("Fallback records", "字体回退记录"), '</a> · <a href="',
+      root, 'language-evidence/device-regions.csv">', pick("Device records", "设备记录"), '</a> · <a href="',
+      root, 'language-evidence/language-sheet-1.png">', pick("Sample sheet 1", "样张一"), '</a> · <a href="',
+      root, 'language-evidence/language-sheet-2.png">', pick("Sample sheet 2", "样张二"), '</a></p>')
+    write_shell(site, pick("languages.html", "zh/languages.html"), lang, title, body, "languages")
+  }
+  body <- paste0('<h1>技术概览</h1><p>ggforma 是 ggplot2 的扩展包，提供马赛克图、饼图、富文本、数学公式和本地化排版。',
+    '切换分类的显示语言时，原始分类、计数和颜色映射保持一致。</p><h2>从本地候选包安装</h2>',
+    '<p>先安装所需依赖，再在 R 中将下列路径换成本地源码包的位置。Windows 的 R 4.3.0 需要从公开源码补齐部分依赖。</p>',
+    '<pre><code>install.packages(c("commonmark", "ggplot2", "rlang", "S7", "stringi",\n',
+    '                   "systemfonts", "textshaping", "xml2"))\n',
+    'install.packages("ggforma_0.1.0.tar.gz", repos = NULL, type = "source")\nlibrary(ggforma)</code></pre>',
+    '<h2>从一张图开始</h2><pre><code>eyes &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))\n',
+    'ggmosaic(eyes, shade = "hcl", cuts = c(2, 4), labeling = "border", label = NULL)</code></pre>',
+    '<p>色块表示实际人数与独立模型期望人数之间的偏离。这里的分界点用于描述残差大小。</p>',
+    '<ul><li><a href="articles/ggforma.html">入门与基本用法</a></li><li><a href="articles/typography.html">文字与行内公式</a></li>',
+    '<li><a href="articles/multilingual.html">翻译字典与本地字体</a></li><li><a href="articles/devices.html">导出 PNG、SVG 与 PDF</a></li>',
+    '<li><a href="reference/index.html">按用途查找函数</a></li></ul>')
+  write_shell(site, "zh/technical.html", "zh", "技术概览", body)
+  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma 0.1.0 候选版</h2>',
+    '<ul><li>马赛克、条件视图、成对矩阵以及笛卡尔坐标中的饼图和环形图。适用的频数表可选择固定边际模拟来校准残差设色。</li>',
+    '<li>富文本、矢量数学公式、主题元素、物理尺寸测量，以及显式启用的文字与公式混排。</li>',
+    '<li>本地字典、地区数字和日期格式、字体与设备诊断，以及出版用主题和配色。</li>',
+    '<li>七篇入门教程、可复现相册和本地函数手册。</li></ul>'))
+  write_shell(site, "zh/authors.html", "zh", "作者与引用", paste0('<h1>作者与引用</h1><p>作者与维护者：Shanlong Ding。</p>',
+    '<p><a href="https://orcid.org/0000-0001-9048-6670">ORCID 0000-0001-9048-6670</a></p><h2>引用方式</h2>',
+    '<p lang="en">Ding S (2026). <em>ggforma: Professional Graphics and Typography for ggplot2.</em> R package version 0.1.0.</p>',
+    '<pre><code>citation("ggforma")</code></pre>'))
+  write_shell(site, "zh/LICENSE-text.html", "zh", "许可证", paste0('<h1>许可证</h1><p>ggforma 的 R 实现使用 MIT 许可证。',
+    '版权持有人为 Shanlong Ding，年份为 2026。包内部分 Unicode CLDR 数据适用 Unicode License v3。</p>',
+    '<p>安装后可读取随包分发的原文。</p><pre><code>file.show(system.file("COPYRIGHTS", package = "ggforma"))\n',
+    'file.show(system.file("UNICODE-LICENSE", package = "ggforma"))</code></pre>'))
+  write_shell(site, "zh/404.html", "zh", "页面未找到", '<h1>页面未找到</h1><p>可以返回<a href="index.html">首页</a>，或从<a href="articles/index.html">教程目录</a>继续浏览。</p>')
+}

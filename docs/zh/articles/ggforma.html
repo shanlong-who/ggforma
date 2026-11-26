@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从一张 ggplot 图开始使用 ggforma · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/ggforma.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/ggforma.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/ggforma.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><h1>从一张 ggplot 图开始使用 ggforma</h1>
+<h2>为已有图形设置主题和配色</h2>
+<p>沿用平常在 ggplot2 中使用的数据、图层和标度。主题决定标题的大小和字重，以及网格、间距和图例的样式。颜色标度负责把数据映射为颜色。下面用因子水平为每个汽缸数固定一种颜色。</p>
+<pre><code class="language-r">
+library(ggplot2)
+library(ggforma)
+cars &lt;- transform(mtcars, cylinders = factor(cyl))
+p.cars &lt;- ggplot(cars, aes(wt, mpg, colour = cylinders)) +
+  geom_point(size = 2.5) +
+  scale_colour_forma(limits = levels(cars$cylinders)) +
+  labs(title = "Fuel economy by engine size", x = "Weight (1,000 lb)",
+       y = "Miles per US gallon", colour = "Cylinders") +
+  theme_forma(preset = "report", grid = "y")
+p.cars
+</code></pre>
+<p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-1-1.png" alt="汽车重量与每加仑行驶里程的散点图，颜色区分汽缸数。"></p>
+<p>设置 <code>panel = "framed"</code> 可给分面加边框。期刊图可在实际栏宽下试用 <code>preset = "journal"</code>，幻灯片则在最终尺寸下试用 <code>preset = "presentation"</code>。使用深色背景时，主题和颜色标度都选 <code>mode = "dark"</code>。黑白印刷可用 <code>medium = "greyscale"</code>，并搭配不同点形、线型或直接标注，方便读者区分类别。</p>
+<h2>绘制环形图和马赛克图</h2>
+<p>统计模型通过稳定的类别标识计算；读者看到的则是相应语言的名称和数字格式。先用标识完成计算，再设置显示文字。即使两个类别的译名相同，它们依然是不同的类别。</p>
+<pre><code class="language-r">
+trips &lt;- data.frame(site = factor(c("N", "S")), visits = c(60, 40))
+dict &lt;- data.frame(variable = "site", id = c("N", "S"),
+                   lang = "en", label = c("North", "South"))
+ggpie(trips, "site", "visits", hole = 0.4, lang = "en", dictionary = dict) +
+  labs(title = "Visits by site")
+</code></pre>
+<p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-2-1.png" alt="根据访问次数绘制的环形图，北区占 60%，南区占 40%。"></p>
+<p>有多个分类维度时，可以用矩形划分展示构成。间距为零时，每个矩形的面积占比等于其观测频数占比。下图采用二维独立性模型，Pearson 残差的正负和大小分别表示偏差的方向和程度。</p>
+<pre><code class="language-r">
+eye &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
+ggmosaic(eye, shade = "bands", hierarchy = TRUE) +
+  labs(title = "Hair colour and eye colour")
+</code></pre>
+<p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-3-1.png" alt="发色与眼睛颜色的马赛克图，以正负残差色带表示相对独立性模型的偏差。"></p>
+<p><code>mosaic_layout(eye)$cells</code> 保存所有单元格的统计量，包括空间不足以放置标签的单元格。如果抽样设计中存在不可能出现的组合，应另行声明为结构性零值。对于调查抽样权重，使用描述性模式。</p>
+<p>三维列联表可通过一个维度指定分层。下例假设在各院系内，录取结果与性别条件独立。残差阈值描述观测频数与拟合频数的差距；要做正式推断，还需要合适的抽样模型和检验。</p>
+<pre><code class="language-r">
+model &lt;- mosaic_layout(UCBAdmissions, model = "conditional", given = "Dept",
+                       residual = "standardized")
+model$diagnostics[c("method", "rank", "df_residual", "deviance")]
+</code></pre>
+<pre><code>$method
+[1] "product of within-stratum margins"
+
+$rank
+[1] 18
+
+$df_residual
+[1] 6
+
+$deviance
+[1] 21.73551
+</code></pre>
+<h2>切换显示语言</h2>
+<p>保留原图，再用本地词典指定新版本的显示文字。数值、百分比和日期可以分别使用不同的地区格式。下面的代码验证源图与译图中的频数、角度和颜色完全相同。</p>
+<pre><code class="language-r">
+p &lt;- ggpie(trips, "site", "visits", .legend = TRUE)
+cn &lt;- forma_dictionary(c(N = "北区", S = "南区"), "zh-CN", "site")
+edition &lt;- p + locale_forma("zh-CN", dictionary = cn, number_locale = "de-DE")
+fields &lt;- c("slice", "count", "total", "prop", "start", "end", "fill")
+stopifnot(identical(layer_data(p)[fields], layer_data(edition)[fields]))
+extract_plot_text(edition, "categories")[c("id", "text")]
+</code></pre>
+<pre><code>  id text
+1  S 南区
+2  N 北区
+</code></pre>
+<pre><code class="language-r">
+forma_translate("observed", "ja", diagnostics = TRUE)
+</code></pre>
+<pre><code>        id context lang matched_lang  label  origin
+1 observed    stat   ja           ja 観測値 builtin
+                             source review_status status
+1 ggforma AI-assisted seed glossary   provisional  exact
+</code></pre>
+<p>发布前可用 <a href="../reference/forma_dictionary.html"><code>forma_dictionary()</code></a> 查看术语来源和审核状态。自定义词条可用 <code>write.csv()</code> 保存，读回后再交给 <code>forma_dictionary()</code> 验证。直接向 <a href="../reference/forma_translate.html"><code>forma_translate()</code></a> 传入字符串时，可将代码、公式和富文本标记指定为受保护内容。绘图使用内存中的词典。</p>
+<p>普通文本、行内富文本和 plotmath 表达式各有用途。多文字系统标签可用 <a href="../reference/markup_grob.html"><code>markup_grob()</code></a> 配合支持定位字形的设备绘制。用 <a href="../reference/font_check.html"><code>font_check()</code></a> 查看系统实际选择的字体，然后按最终尺寸检查印刷图或屏幕图。</p>
+<pre><code class="language-r">
+forma_format(c(0.25, 0.875), "percent", lang = "ar", digits = 1)
+</code></pre>
+<pre><code>[1] "٢٥٫٠٪" "٨٧٫٥٪"
+</code></pre>
+<pre><code class="language-r">
+head(font_check("Library", family = "sans")[c("glyph", "fallback", "missing")])
+</code></pre>
+<pre><code>  glyph fallback missing
+1    47    FALSE   FALSE
+2    76    FALSE   FALSE
+3    69    FALSE   FALSE
+4    85    FALSE   FALSE
+5    68    FALSE   FALSE
+6    85    FALSE   FALSE
+</code></pre>
+<h2>在标题中加入数学公式</h2>
+<p>显式设为 <code>format = "mixed"</code> 后，可在一对美元符号中写 R 的 plotmath 表达式。默认 Markdown 模式按普通字符显示美元符号。位于数据坐标中的文字标注也可使用相同的混排方式。</p>
+<pre><code class="language-r">
+p.label &lt;- p.cars +
+  labs(title = "**Fuel economy** and the sample mean $bar(x)$") +
+  theme(plot.title = element_markup(format = "mixed")) +
+  annotate_markup(4.5, 30, "**Mean** $bar(x)$", format = "mixed")
+p.label
+</code></pre>
+<p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-7-1.png" alt="汽车散点图的标题和图中标注同时显示加粗文字与样本均值公式。"></p>
+<h2>检查字体和图形设备</h2>
+<p><a href="../reference/font_check.html"><code>font_check()</code></a> 针对塑形后的每个字形返回一行记录。文件路径和字族集合中的索引表明系统实际选用哪张字面；字形编号为零或 <code>missing</code> 为真时，要改用包含所需字形的已安装字体。请用真实标签测试。通用字体族在不同电脑上可能指向不同字体。对于中日异体字，应选择适合目标地区的本地字体。</p>
+<pre><code class="language-r">
+coverage &lt;- font_check("ABC 2026", family = "sans")
+head(coverage[c("path", "index", "fallback", "missing")])
+</code></pre>
+<pre><code>                           path index fallback missing
+1 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+2 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+3 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+4 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+5 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+6 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+</code></pre>
+<pre><code class="language-r">
+forma_device_info()
+</code></pre>
+<pre><code>   device number active positioned_glyphs
+1 agg_png      2   TRUE              TRUE
+                                                                                   advice
+1 The device reports positioned glyph support. Use font_check() to inspect font coverage.
+</code></pre>
+<p>在 Windows 的 RStudio 中先画一张普通图以打开 Plots 窗格，再调用 <a href="../reference/forma_device_info.html"><code>forma_device_info()</code></a>。若设备缺少定位字形能力，在 <strong>Tools → Global Options → General → Graphics → Backend</strong> 中选择 <strong>AGG</strong>，重新打开图形设备并重绘。如要沿用现有 IDE 设置，也可直接导出到下面的文件设备。</p>
+<h2>按指定尺寸导出</h2>
+<p>下例把三种格式写入 R 的临时目录。需要保留文件时，请改为自己的输出目录。PNG 分辨率以每英寸像素数指定，SVG 和 PDF 则指定物理尺寸。</p>
+<pre><code class="language-r">
+out &lt;- tempdir()
+ggsave(file.path(out, "fuel-economy.png"), p.label, device = ragg::agg_png,
+       width = 6, height = 4, units = "in", dpi = 180, bg = "white")
+ggsave(file.path(out, "fuel-economy.svg"), p.label, device = grDevices::svg,
+       width = 6, height = 4, units = "in", bg = "white")
+ggsave(file.path(out, "fuel-economy.pdf"), p.label, device = grDevices::cairo_pdf,
+       width = 6, height = 4, units = "in", bg = "white")
+stopifnot(all(file.size(file.path(out, paste0("fuel-economy.", c("png", "svg", "pdf")))) &gt; 0))
+</code></pre>
+<p>按最终尺寸打开导出文件进行检查。Cairo SVG 可能把字符保存为轮廓路径，能否搜索或复制取决于文本的存储方式。同一个 plotmath 大型运算符在 PNG 和 PDF 上可能略有差别。Windows 多语言样例中，基础设备 <code>pdf()</code> 虽报告支持定位字形，部分阅读器仍出现了错误的笔画。</p>
+<p>常规 ggplot 图、饼图和马赛克图的高级接口、本地词典以及本文列出的混排语法均可使用。复杂文字与设备组合的证据限于实际测试的样例。互动转换支持的文字和布局范围较小。多行对齐公式和纵向段落属于后续计划。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small>0.1.0 候选版</small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

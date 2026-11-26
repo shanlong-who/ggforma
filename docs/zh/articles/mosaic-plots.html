@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>马赛克图 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/mosaic-plots.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/mosaic-plots.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/mosaic-plots.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><h1>马赛克图</h1>
+<p>输入可以是列联表，也可以是每行一条观测的数据框。每一层按下一个分类变量的水平继续切分上层矩形。间距为零时，末端矩形的面积占比恰好等于该单元格的频数占比。加入间距后，应结合分割位置或标注读数。小图块可能没有足够的物理空间显示标签。</p>
+<pre><code class="language-r">
+library(ggplot2)
+library(ggforma)
+eyes &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
+ggmosaic(eyes, gap = 0, labeling = "border", label = NULL) +
+  labs(title = "Hair and eye colour in 592 students")
+</code></pre>
+<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-1-1.png" alt="592 名学生的发色与眼睛颜色列联表。各矩形无间距，边缘标签标示分类水平。"></p>
+<h2>模型与残差</h2>
+<p>Pearson 残差等于观测频数减去期望频数，再除以期望频数的平方根。默认独立性模型根据表的边际频数计算期望值。正残差表示观测频数高于模型预期。<code>hcl</code> 色带同时区分正负和大小；固定分界 2 和 4 可用来描述偏差程度。若要在固定边际的零假设下校准色带，请先查看 <a href="../reference/mosaic_max_test.html"><code>mosaic_max_test()</code></a> 的适用条件，显式运行模拟，并将结果传给 <code>shade</code>。</p>
+<pre><code class="language-r">
+ggmosaic(eyes, shade = "hcl", cuts = c(2, 4), labeling = "border", label = NULL)
+</code></pre>
+<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-2-1.png" alt="同一列联表的马赛克图，通过残差的正负及大小分段着色。"></p>
+<pre><code class="language-r">
+cells &lt;- mosaic_layout(eyes, gap = 0)$cells
+head(cells[c("observed", "expected", "residual")])
+</code></pre>
+<pre><code>  observed  expected    residual
+1       68  40.13514  4.39839852
+2      119 106.28378  1.23345810
+3       26  26.38514 -0.07497794
+4        7  47.19595 -5.85099741
+5       20  39.22297 -3.06937747
+6       84 103.86824 -1.94947682
+</code></pre>
+<h2>三个及更多分类变量</h2>
+<p>变量顺序决定先按哪一维分割。三维表可直接作图，条件公式可以让每个条件水平单独成图。解读时应留意模型针对全表还是各面板拟合。成对矩阵会复用同一套统计引擎，为每对变量生成一个面板。</p>
+<pre><code class="language-r">
+ggmosaic(HairEyeColor, labeling = "border", label = NULL)
+</code></pre>
+<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-1.png" alt="发色、眼睛颜色与性别的三维马赛克图。"></p>
+<pre><code class="language-r">
+ggmosaic(Admit ~ Gender | Dept, data = UCBAdmissions, labeling = "border",
+         label = NULL)
+</code></pre>
+<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-2.png" alt="按院系展示录取结果与性别分布的条件马赛克图。"></p>
+<pre><code class="language-r">
+ggmosaic_pairs(HairEyeColor, upper = "pairwise", lower = "conditional")
+</code></pre>
+<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-3.png" alt="发色、眼睛颜色与性别的成对马赛克矩阵，上下三角采用不同比较方式。"></p>
+<p>分类变量请使用原始标识。汇总后的数据可把频数列作为权重。复杂抽样权重需要相应的方差估计和抽样模型。结构性零值代表不可能出现的组合；普通零频数也可能只是此次抽样中没有观察到该组合。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small>0.1.0 候选版</small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

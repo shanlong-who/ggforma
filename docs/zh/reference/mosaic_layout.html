@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>获取马赛克图的布局与统计量 · ggforma</title><link rel="alternate" hreflang="en" href="../../reference/mosaic_layout.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/reference/mosaic_layout.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html">教程</a><a href="../../zh/reference/index.html" aria-current="page">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../reference/mosaic_layout.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><p><a href="index.html">函数索引</a> / 马赛克图</p><h1>获取马赛克图的布局与统计量</h1><p><code>mosaic_layout()</code></p><p>在单位正方形内逐层分割，得到每个单元格的位置和对应的模型结果。</p><h2>怎么用</h2><p>用命名的多维频数表设置方向、层间距和模型。间距为零时，矩形面积等于所选频数的占比。零期望单元的残差记为缺失。</p><h2>返回结果</h2><p>返回列表。cells 保存单元格，nodes 保存分割层级，diagnostics 记录可计算的拟合诊断。</p><h2>调用方式</h2><pre><code>mosaic_layout(
+  counts,
+  direction = NULL,
+  gap = 0,
+  sort = "level",
+  model = "independence",
+  expected = NULL,
+  structural = NULL,
+  weight_type = NULL,
+  max_cells = 100000L,
+  given = NULL,
+  residual = c("pearson", "standardized", "deviance", "FT"),
+  type = c("observed", "expected"),
+  zero_split = FALSE,
+  residuals = NULL,
+  layout_size = NULL
+)</code></pre><h2>参数</h2><p><code>counts</code>、<code>direction</code>、<code>gap</code>、<code>sort</code>、<code>model</code>、<code>expected</code>、<code>structural</code>、<code>weight_type</code>、<code>max_cells</code>、<code>given</code>、<code>residual</code>、<code>type</code>、<code>zero_split</code>、<code>residuals</code>、<code>layout_size</code></p><p><a href="../../reference/mosaic_layout.html#arguments">逐项参数说明（英文）</a></p><h2>R 示例</h2><pre><code>layout &lt;- mosaic_layout(Titanic)
+head(layout$cells[c("Class", "observed", "expected", "residual")])
+mosaic_layout(UCBAdmissions, model = "conditional", given = "Dept")$diagnostics
+mosaic_layout(HairEyeColor, model = ~ Hair * Sex + Eye * Sex,
+              residual = "standardized")$diagnostics</code></pre><p><a href="../../reference/mosaic_layout.html">查看这篇完整英文帮助</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small>0.1.0 候选版</small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

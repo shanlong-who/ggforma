@@ -1,0 +1,17 @@
+{
+  "hash": "86a6bc3843a736dfcb12c279798282f3",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Themes and palettes\"\nformat:\n  html:\n    embed-resources: true\n    theme: none\nvignette: |\n  %\\VignetteIndexEntry{Themes and palettes}\n  %\\VignetteEngine{quarto::html}\n  %\\VignetteEncoding{UTF-8}\nexecute:\n  fig-width: 6.3\n  fig-height: 3.8\nknitr:\n  opts_chunk:\n    dev: ragg_png\n    dpi: 96\n---\n\nStart with one theme and choose a preset for the physical output. Report preserves the original 12 pt layout. Journal defaults to 10 pt with thinner rules, editorial to 13 pt with a stronger title hierarchy, presentation to 18 pt, and dashboard to 10 pt with compact framed panels.\n\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(ggplot2)\nlibrary(ggforma)\ncars <- transform(mtcars, cylinders = factor(cyl))\np <- ggplot(cars, aes(wt, mpg, colour = cylinders, shape = cylinders)) +\n  geom_point(size = 2.5) + labs(x = \"Weight (1,000 lb)\", y = \"Miles per gallon\")\np + scale_colour_forma() + theme_forma(preset = \"report\")\n```\n\n::: {.cell-output-display}\n![](themes-and-palettes_files/figure-html/unnamed-chunk-1-1.png){width=604.8}\n:::\n\n```{.r .cell-code}\np + scale_colour_forma(mode = \"dark\") +\n  theme_forma(preset = \"presentation\", mode = \"dark\")\n```\n\n::: {.cell-output-display}\n![](themes-and-palettes_files/figure-html/unnamed-chunk-1-2.png){width=604.8}\n:::\n:::\n\n\n## Print and faceted figures\n\nUse a documented order for discrete IDs. Set the same limits on plots that should share colours while showing different subsets. Map shape or linetype as a second cue. The light print palette has five category shades. The light colour palette has nine entries including a yellow that has low contrast against white.\n\n\n::: {.cell}\n\n```{.r .cell-code}\np + scale_colour_forma(limits = levels(cars$cylinders), medium = \"greyscale\") +\n  facet_wrap(vars(am)) + theme_forma(preset = \"journal\", panel = \"framed\")\n```\n\n::: {.cell-output-display}\n![](themes-and-palettes_files/figure-html/unnamed-chunk-2-1.png){width=604.8}\n:::\n\n```{.r .cell-code}\nforma_palette(5, type = \"sequential\")\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[1] \"#4B0055\" \"#00588B\" \"#009B95\" \"#53CC67\" \"#FDE333\"\n```\n\n\n:::\n\n```{.r .cell-code}\nforma_palette(5, type = \"diverging\")\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n[1] \"#002F70\" \"#879FDB\" \"#F6F6F6\" \"#DA8A8B\" \"#5F1415\"\n```\n\n\n:::\n:::\n\n\nChoose a sequential scale for measurements with a natural order and a diverging scale for deviations around a meaningful centre. `scale_fill_forma(\"diverging\", midpoint = 0)` maps the centre explicitly. Model-specific Mosaic residual shading also defines signed breaks and a legend. Set that shading at construction. A complete theme replaces the chart's plot-specific settings. Use ggplot2's `theme()` for a small adjustment to a finished Pie or Mosaic.\n\n",
+    "supporting": [
+      "themes-and-palettes_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

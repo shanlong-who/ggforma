@@ -1,0 +1,23 @@
+{
+  "devices.qmd": {
+    "devices.html": "ec2b88b2"
+  },
+  "ggforma.qmd": {
+    "ggforma.html": "41874efd"
+  },
+  "mosaic-plots.qmd": {
+    "mosaic-plots.html": "f1885690"
+  },
+  "multilingual.qmd": {
+    "multilingual.html": "0b0626ec"
+  },
+  "pie-and-donut.qmd": {
+    "pie-and-donut.html": "5fc7a672"
+  },
+  "themes-and-palettes.qmd": {
+    "themes-and-palettes.html": "0eb7d052"
+  },
+  "typography.qmd": {
+    "typography.html": "fb2add03"
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主题与配色 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/themes-and-palettes.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/themes-and-palettes.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/themes-and-palettes.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><h1>主题与配色</h1>
+<p>先根据输出场景选用同一个主题系统中的预设。<code>report</code> 使用 12 pt 的基础字号，<code>journal</code> 默认 10 pt 并配合较细的线条，<code>editorial</code> 采用 13 pt 并突出标题层级，<code>presentation</code> 为 18 pt，<code>dashboard</code> 为 10 pt 并提供紧凑的带框面板。请按最终展示尺寸选择。</p>
+<pre><code class="language-r">
+library(ggplot2)
+library(ggforma)
+cars &lt;- transform(mtcars, cylinders = factor(cyl))
+p &lt;- ggplot(cars, aes(wt, mpg, colour = cylinders, shape = cylinders)) +
+  geom_point(size = 2.5) + labs(x = "Weight (1,000 lb)", y = "Miles per gallon")
+p + scale_colour_forma() + theme_forma(preset = "report")
+</code></pre>
+<p><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-1-1.png" alt="浅色报告主题中的汽车散点图，用颜色和点形表示汽缸数。"></p>
+<pre><code class="language-r">
+p + scale_colour_forma(mode = "dark") +
+  theme_forma(preset = "presentation", mode = "dark")
+</code></pre>
+<p><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-1-2.png" alt="相同散点图使用深色演示主题和适合深色背景的配色。"></p>
+<h2>印刷与分面图</h2>
+<p>给类别标识设定明确的顺序。多张图展示的子集不同时，固定相同的 <code>limits</code> 可以保留类别与颜色的对应关系。点形或线型可作为第二种辨别线索。浅色背景的灰度印刷色板提供五个灰阶；浅色背景的分类彩色色板有九种颜色，其中黄色在白底上的对比较低。</p>
+<pre><code class="language-r">
+p + scale_colour_forma(limits = levels(cars$cylinders), medium = "greyscale") +
+  facet_wrap(vars(am)) + theme_forma(preset = "journal", panel = "framed")
+</code></pre>
+<p><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-2-1.png" alt="按变速器类别分面的期刊风格散点图，带边框的面板使用灰阶和点形区分类别。"></p>
+<pre><code class="language-r">
+forma_palette(5, type = "sequential")
+</code></pre>
+<pre><code>[1] "#4B0055" "#00588B" "#009B95" "#53CC67" "#FDE333"
+</code></pre>
+<pre><code class="language-r">
+forma_palette(5, type = "diverging")
+</code></pre>
+<pre><code>[1] "#002F70" "#879FDB" "#F6F6F6" "#DA8A8B" "#5F1415"
+</code></pre>
+<p>具有自然次序的数值可以使用顺序色阶，围绕有意义中心的偏差可用发散色阶。<code>scale_fill_forma("diverging", midpoint = 0)</code> 显式设置零点。马赛克图的残差着色还包括带符号的分界和统计图例，请在构建图形时指定。应用完整主题会替换该图原有的主题设置；若只需微调已有的饼图或马赛克图，可使用 ggplot2 的 <code>theme()</code>。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small>0.1.0 候选版</small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

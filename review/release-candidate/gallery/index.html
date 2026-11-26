@@ -1,0 +1,574 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Gallery · ggforma</title>
+<style>*{box-sizing:border-box}body{background:#f9f8f3;color:#183235;font:1rem/1.5 system-ui,sans-serif;margin:0}main{max-width:1020px;margin:auto;padding:24px clamp(16px,5vw,54px) 44px}h1,h2{font:normal clamp(1.7rem,4vw,2.7rem)/1.15 Georgia,serif;margin:.55em 0 .2em}h1{font-size:clamp(2.4rem,6vw,4.4rem)}p{max-width:80ch}a,summary{color:#005b63}a{text-underline-offset:.19em}nav,.links{display:flex;flex-wrap:wrap;gap:.4em 1em}nav{padding:12px 0 18px;border-bottom:1px solid #bdcbc5}article{padding:18px 0 25px;border-bottom:1px solid #bdcbc5}article img{display:block;width:100%;height:auto;border:1px solid #d1d9d4;background:white}details{margin-top:12px}summary{cursor:pointer}.meta{font-size:.9em}pre{font-size:.84rem;background:#eaf0ed;padding:12px;overflow:auto}</style></head>
+<body><main><nav aria-label="Site"><a href="../site/index.html">Home</a><a href="../site/articles/ggforma.html">Get started</a><a href="../site/articles/index.html">Articles</a><a href="../site/reference/index.html">Reference</a><a href="../site/news/index.html">News</a><a href="../site/languages.html">Languages</a></nav>
+<h1>Example gallery</h1><p>Explore eighteen real outputs from ggforma. Download the standalone R source to recreate a figure. PNG uses ragg at 144 dpi. SVG and PDF use Cairo. All example fonts are local. Native plotmath also uses the device’s symbol face.</p>
+<nav aria-label="Examples">
+<a href="#mosaic-2d">Two-dimensional Mosaic</a> <a href="#mosaic-3d">Three dimensions</a> <a href="#mosaic-4d">Four dimensions</a> <a href="#residuals">Signed residual shading</a> <a href="#calibration">Simulation-calibrated shading</a> <a href="#conditional">Conditional views</a> <a href="#matrix">Pair matrix</a> <a href="#pie">Pie</a> <a href="#donut">Donut</a> <a href="#multi-centre">Several pies in one panel</a> <a href="#styles">Styled text</a> <a href="#math">Mathematical expressions</a> <a href="#mixed">Inline text and equations</a> <a href="#locale-switch">One chart, two languages</a> <a href="#bidi">Arabic and Hebrew</a> <a href="#cjk">Chinese, Japanese and Korean</a> <a href="#wrap">Lao and Thai wrapping</a> <a href="#design-comparison">Theme and palette comparison</a>
+</nav>
+<article id="mosaic-2d"><h2>Two-dimensional Mosaic</h2><p>No gaps: each tile occupies its observed proportion of a two-way table.</p><img src="figures/mosaic-2d.png" alt="No gaps: each tile occupies its observed proportion of a two-way table."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/mosaic-2d.png">PNG</a> <a href="figures/mosaic-2d.svg">SVG</a> <a href="figures/mosaic-2d.pdf">PDF</a> <a href="code/mosaic-2d.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+counts &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
+ggmosaic(counts, shade = "category", category = "Eye", gap = 0, labeling = "border", label = NULL) +
+  labs(title = "Hair and eye colour", subtitle = "Area is proportional to the observed count")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded mosaic-2d.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('mosaic-2d.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('mosaic-2d.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="mosaic-3d"><h2>Three dimensions</h2><p>Successive splits preserve the three-way table of hair colour, eye colour and sex.</p><img src="figures/mosaic-3d.png" alt="Successive splits preserve the three-way table of hair colour, eye colour and sex."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/mosaic-3d.png">PNG</a> <a href="figures/mosaic-3d.svg">SVG</a> <a href="figures/mosaic-3d.pdf">PDF</a> <a href="code/mosaic-3d.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+ggmosaic(HairEyeColor, shade = "category", category = "Sex", labeling = "border", label = NULL) +
+  labs(title = "Hair colour, eye colour and sex", subtitle = "A three-way table of 592 students")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded mosaic-3d.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('mosaic-3d.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('mosaic-3d.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="mosaic-4d"><h2>Four dimensions</h2><p>Four dimensions share the same recursive layout. The smallest border labels depend on physical size.</p><img src="figures/mosaic-4d.png" alt="Four dimensions share the same recursive layout. The smallest border labels depend on physical size."><p class="meta">English · Arial · 8.5 × 6.1 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/mosaic-4d.png">PNG</a> <a href="figures/mosaic-4d.svg">SVG</a> <a href="figures/mosaic-4d.pdf">PDF</a> <a href="code/mosaic-4d.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+ggmosaic(Titanic, shade = "category", category = "Survived", labeling = "border", label = NULL) +
+  labs(title = "People aboard the Titanic", subtitle = "Class, sex, age and survival")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded mosaic-4d.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('mosaic-4d.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 8.5, height = 6.1, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 8.5, height = 6.1, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 8.5, height = 6.1, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('mosaic-4d.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="residuals"><h2>Signed residual shading</h2><p>Pearson residuals show signed departures from the independence model at fixed descriptive thresholds.</p><img src="figures/residuals.png" alt="Pearson residuals show signed departures from the independence model at fixed descriptive thresholds."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/residuals.png">PNG</a> <a href="figures/residuals.svg">SVG</a> <a href="figures/residuals.pdf">PDF</a> <a href="code/residuals.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+counts &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
+ggmosaic(counts, shade = "hcl", cuts = c(2, 4), labeling = "border", label = NULL) +
+  labs(title = "Departures from independence", subtitle = "Signed Pearson residuals at descriptive thresholds of 2 and 4")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded residuals.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('residuals.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('residuals.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="calibration"><h2>Simulation-calibrated shading</h2><p>The 999 simulations preserve both margins. Each simulated maximum ranges over every cell of this two-way table.</p><img src="figures/calibration.png" alt="The 999 simulations preserve both margins. Each simulated maximum ranges over every cell of this two-way table."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/calibration.png">PNG</a> <a href="figures/calibration.svg">SVG</a> <a href="figures/calibration.pdf">PDF</a> <a href="code/calibration.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+counts &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
+set.seed(137)
+simulation &lt;- mosaic_max_test(counts, n = 999L)
+ggmosaic(counts, shade = simulation, labeling = "border", label = NULL) +
+  labs(title = "Fixed-margin maximum residual calibration",
+       subtitle = "999 null draws across all cells of a two-way table")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded calibration.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('calibration.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('calibration.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="conditional"><h2>Conditional views</h2><p>Department defines the panels. Compare admissions with gender within each department.</p><img src="figures/conditional.png" alt="Department defines the panels. Compare admissions with gender within each department."><p class="meta">English · Arial · 8.5 × 6.1 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/conditional.png">PNG</a> <a href="figures/conditional.svg">SVG</a> <a href="figures/conditional.pdf">PDF</a> <a href="code/conditional.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+ggmosaic(Admit ~ Gender | Dept, data = UCBAdmissions, shade = "hcl",
+             labeling = "border", label = NULL) +
+  labs(title = "Admission and gender within departments",
+       subtitle = "Each panel shows a two-way conditional view")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded conditional.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('conditional.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 8.5, height = 6.1, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 8.5, height = 6.1, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 8.5, height = 6.1, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('conditional.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="matrix"><h2>Pair matrix</h2><p>The two triangles use different hypotheses. Pairwise and conditional views use a common model and layout engine.</p><img src="figures/matrix.png" alt="The two triangles use different hypotheses. Pairwise and conditional views use a common model and layout engine."><p class="meta">English · Arial · 8.5 × 6.1 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/matrix.png">PNG</a> <a href="figures/matrix.svg">SVG</a> <a href="figures/matrix.pdf">PDF</a> <a href="code/matrix.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+ggmosaic_pairs(HairEyeColor, upper = "pairwise", lower = "conditional") +
+  labs(title = "Pairwise and conditional independence")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded matrix.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('matrix.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 8.5, height = 6.1, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 8.5, height = 6.1, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 8.5, height = 6.1, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('matrix.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="pie"><h2>Pie</h2><p>Each original category receives one sector and a stable fill key.</p><img src="figures/pie.png" alt="Each original category receives one sector and a stable fill key."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/pie.png">PNG</a> <a href="figures/pie.svg">SVG</a> <a href="figures/pie.pdf">PDF</a> <a href="code/pie.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+trips &lt;- data.frame(mode = c("Walk", "Cycle", "Rail"), n = c(24, 36, 40))
+colours &lt;- setNames(forma_palette(5)[2:4], trips$mode)
+ggpie(trips, "mode", "n", label = "percent", palette = colours, .legend = TRUE) +
+  labs(title = "Trips by mode", caption = "Illustrative counts")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded pie.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('pie.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('pie.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="donut"><h2>Donut</h2><p>The centre of the ring displays the total used for the percentages.</p><img src="figures/donut.png" alt="The centre of the ring displays the total used for the percentages."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/donut.png">PNG</a> <a href="figures/donut.svg">SVG</a> <a href="figures/donut.pdf">PDF</a> <a href="code/donut.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+trips &lt;- data.frame(mode = c("Walk", "Cycle", "Rail"), n = c(24, 36, 40))
+colours &lt;- setNames(forma_palette(5)[2:4], trips$mode)
+ggpie(trips, "mode", "n", label = "percent", hole = 0.56, center_label = "100 trips",
+            palette = colours, .legend = TRUE) +
+  labs(title = "One hundred trips", caption = "Illustrative counts")</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded donut.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('donut.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('donut.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="multi-centre"><h2>Several pies in one panel</h2><p>The two geometric centres have different denominators. Labels read the shared stat's computed variables.</p><img src="figures/multi-centre.png" alt="The two geometric centres have different denominators. Labels read the shared stat's computed variables."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/multi-centre.png">PNG</a> <a href="figures/multi-centre.svg">SVG</a> <a href="figures/multi-centre.pdf">PDF</a> <a href="code/multi-centre.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+use &lt;- data.frame(centre = rep(c(0, 3), each = 3),
+                  mode = rep(c("Walk", "Cycle", "Rail"), 2), trips = c(24, 36, 40, 7, 8, 5))
+colours &lt;- setNames(forma_palette(5)[2:4], use$mode[1:3])
+p &lt;- ggplot(use, aes(x0 = centre, slice = mode, weight = trips)) +
+  geom_pie(aes(fill = mode), r = 1, r0 = 0.25) +
+  stat_pie(aes(label = after_stat(percent_label)), geom = "text", r = 1, r0 = 0.25) +
+  scale_fill_manual(values = colours) + coord_fixed() + theme_void() +
+  labs(title = "Local travel at two sites", subtitle = "Site A: 100 trips       Site B: 20 trips", fill = "Mode") +
+  theme(legend.position = "bottom", plot.margin = margin(14, 14, 14, 14))
+p</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded multi-centre.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('multi-centre.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('multi-centre.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="styles"><h2>Styled text</h2><p>Nested colour, weight, superscript and decoration share one measured paragraph.</p><img src="figures/styles.png" alt="Nested colour, weight, superscript and decoration share one measured paragraph."><p class="meta">English · Arial, Georgia · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/styles.png">PNG</a> <a href="figures/styles.svg">SVG</a> <a href="figures/styles.pdf">PDF</a> <a href="code/styles.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggforma)
+library(grid)
+library(systemfonts)
+
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), serif = c("Georgia", 
+"Liberation Serif", "DejaVu Serif"))
+installed &lt;- system_fonts()$family
+fonts &lt;- vapply(options, function(x) {
+  found &lt;- intersect(x, installed)
+  if (!length(found)) stop('Choose a suitable installed local font for ', paste(x, collapse = ', '))
+  found[1L]
+}, character(1))
+
+sheet &lt;- function(title, subtitle) {
+  grid.newpage()
+  grid.draw(markup_grob(title, format = "plain", x = .055, y = .925, hjust = 0,
+                        size = 22, family = fonts["sans"], face = "bold", colour = "#172C3C"))
+  grid.draw(markup_grob(subtitle, format = "plain", x = .055, y = .810, hjust = 0,
+                        size = 10, family = fonts["sans"], colour = "#465865"))
+  grid.lines(x = c(.055, .945), y = c(.745, .745), gp = gpar(col = "#CED7DA", lwd = .8))
+}
+
+note &lt;- function(text, x, y, size = 17, family = fonts["sans"], ...) {
+  grid.draw(markup_grob(text, x = x, y = y, size = size, family = family,
+                        colour = "#172C3C", hjust = 0, ...))
+}
+
+styles &lt;- function() {
+  sheet("Reading a count", "One paragraph can carry a change of voice, a correction and units.")
+  label &lt;- paste0("The &lt;span style='font-family:", fonts["serif"],
+    ";font-size:19pt;color:#0072B2'&gt;&lt;b&gt;observed count&lt;/b&gt;&lt;/span&gt; was ",
+    "&lt;s&gt;18&lt;/s&gt; &lt;b&gt;21&lt;/b&gt;. The density was 7 m&lt;sup&gt;−2&lt;/sup&gt;.&lt;br&gt;",
+    "&lt;u&gt;The estimate uses all observations from both sampling periods.&lt;/u&gt;")
+  note(label, .067, .66, size = 14, width = unit(133, "mm"), vjust = 1,
+       padding = unit(4, "mm"), fill = "#F3F7F8", border = "#ADBDC4",
+       radius = unit(3, "mm"), lineheight = 1.28)
+}
+
+styles()</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded styles.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('styles.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('styles.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="math"><h2>Mathematical expressions</h2><p>Native plotmath draws a mean, a standard deviation and a cumulative distribution on the output device.</p><img src="figures/math.png" alt="Native plotmath draws a mean, a standard deviation and a cumulative distribution on the output device."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/math.png">PNG</a> <a href="figures/math.svg">SVG</a> <a href="figures/math.pdf">PDF</a> <a href="code/math.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggforma)
+library(grid)
+library(systemfonts)
+
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"))
+installed &lt;- system_fonts()$family
+fonts &lt;- vapply(options, function(x) {
+  found &lt;- intersect(x, installed)
+  if (!length(found)) stop('Choose a suitable installed local font for ', paste(x, collapse = ', '))
+  found[1L]
+}, character(1))
+
+sheet &lt;- function(title, subtitle) {
+  grid.newpage()
+  grid.draw(markup_grob(title, format = "plain", x = .055, y = .925, hjust = 0,
+                        size = 22, family = fonts["sans"], face = "bold", colour = "#172C3C"))
+  grid.draw(markup_grob(subtitle, format = "plain", x = .055, y = .810, hjust = 0,
+                        size = 10, family = fonts["sans"], colour = "#465865"))
+  grid.lines(x = c(.055, .945), y = c(.745, .745), gp = gpar(col = "#CED7DA", lwd = .8))
+}
+
+note &lt;- function(text, x, y, size = 17, family = fonts["sans"], ...) {
+  grid.draw(markup_grob(text, x = x, y = y, size = size, family = family,
+                        colour = "#172C3C", hjust = 0, ...))
+}
+
+key &lt;- function(text, x, y) note(text, x, y, size = 9, face = "bold", format = "plain")
+
+math &lt;- function() {
+  sheet("Sampling uncertainty", "Three expressions drawn directly by the R graphics device.")
+  equations &lt;- c("hat(mu) == frac(sum(x[i], i == 1, n), n)",
+                 "S == sqrt(frac(sum((x[i] - bar(x))^2, i == 1, n), n-1))",
+                 "F*(z) == integral(phi*(t)*plain(dt), -infinity, z)")
+  for (i in seq_along(equations)) {
+    y &lt;- c(.61, .385, .16)[i]
+    key(c("MEAN", "STANDARD DEVIATION", "DISTRIBUTION")[i], .068, y)
+    grid.draw(formula_grob(equations[i], x = .43, y = y, hjust = 0, gp = gpar(fontsize = 18)))
+  }
+}
+
+math()</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded math.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('math.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('math.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="mixed"><h2>Inline text and equations</h2><p>Text, an inline fraction and a display expression use measured boxes and a common baseline.</p><img src="figures/mixed.png" alt="Text, an inline fraction and a display expression use measured boxes and a common baseline."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/mixed.png">PNG</a> <a href="figures/mixed.svg">SVG</a> <a href="figures/mixed.pdf">PDF</a> <a href="code/mixed.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggforma)
+library(grid)
+library(systemfonts)
+
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"))
+installed &lt;- system_fonts()$family
+fonts &lt;- vapply(options, function(x) {
+  found &lt;- intersect(x, installed)
+  if (!length(found)) stop('Choose a suitable installed local font for ', paste(x, collapse = ', '))
+  found[1L]
+}, character(1))
+
+sheet &lt;- function(title, subtitle) {
+  grid.newpage()
+  grid.draw(markup_grob(title, format = "plain", x = .055, y = .925, hjust = 0,
+                        size = 22, family = fonts["sans"], face = "bold", colour = "#172C3C"))
+  grid.draw(markup_grob(subtitle, format = "plain", x = .055, y = .810, hjust = 0,
+                        size = 10, family = fonts["sans"], colour = "#465865"))
+  grid.lines(x = c(.055, .945), y = c(.745, .745), gp = gpar(col = "#CED7DA", lwd = .8))
+}
+
+note &lt;- function(text, x, y, size = 17, family = fonts["sans"], ...) {
+  grid.draw(markup_grob(text, x = x, y = y, size = size, family = family,
+                        colour = "#172C3C", hjust = 0, ...))
+}
+
+mixed &lt;- function() {
+  sheet("The mean and its error", "Inline plotmath and one display equation in a measured paragraph.")
+  body &lt;- paste0("For &lt;b&gt;n observations&lt;/b&gt;, the mean $bar(x)$ has estimated standard error ",
+                 "$frac(s,sqrt(n))$. Under the usual assumptions, an interval is\n\n",
+                 "$$\nbar(x) %+-% 1.96 * frac(s,sqrt(n))\n$$")
+  note(body, .067, .67, format = "mixed", vjust = 1, size = 15,
+       width = unit(148, "mm"), lineheight = 1.18, paragraph_spacing = 5)
+}
+
+mixed()</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded mixed.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('mixed.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('mixed.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="locale-switch"><h2>One chart, two languages</h2><p>English and Chinese share exactly the same counts, angular bounds and fill values.</p><img src="figures/locale-switch.png" alt="English and Chinese share exactly the same counts, angular bounds and fill values."><p class="meta">English, Simplified Chinese · Arial, Microsoft YaHei · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/locale-switch.png">PNG</a> <a href="figures/locale-switch.svg">SVG</a> <a href="figures/locale-switch.pdf">PDF</a> <a href="code/locale-switch.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+library(grid)
+library(systemfonts)
+fonts &lt;- system_fonts()
+candidates &lt;- c("Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC")
+family &lt;- intersect(candidates, fonts$family)[1]
+if (is.na(family)) stop("Choose an installed family covering Simplified Chinese.")
+trips &lt;- data.frame(site = c("N", "S"), n = c(60, 40))
+words &lt;- data.frame(variable = "site", id = rep(c("N", "S"), 2),
+                    lang = rep(c("en", "zh-CN"), each = 2),
+                    label = c("North", "South", "北区", "南区"))
+base &lt;- ggpie(trips, "site", "n", hole = 0.50, label = "percent", .legend = TRUE,
+              palette = c(N = "#56B4E9", S = "#E69F00"))
+p.en &lt;- base + locale_forma("en", dictionary = words) + labs(title = "Library visits")
+p.zh &lt;- base + locale_forma("zh-CN", dictionary = words, font_family = family) +
+  labs(title = "图书馆访问量")
+fields &lt;- c("slice", "count", "prop", "start", "end", "fill")
+stopifnot(identical(get_layer_data(p.en, 1)[fields], get_layer_data(p.zh, 1)[fields]))
+grid.newpage()
+pushViewport(viewport(layout = grid.layout(1, 2)))
+pushViewport(viewport(layout.pos.col = 1))
+grid.draw(ggplotGrob(p.en))
+popViewport()
+pushViewport(viewport(layout.pos.col = 2))
+grid.draw(ggplotGrob(p.zh))
+popViewport()
+popViewport()</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded locale-switch.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('locale-switch.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('locale-switch.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="bidi"><h2>Arabic and Hebrew</h2><p>Numbers, a Latin ID and an inline equation occur inside right-to-left text.</p><img src="figures/bidi.png" alt="Numbers, a Latin ID and an inline equation occur inside right-to-left text."><p class="meta">Arabic, Hebrew, English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/bidi.png">PNG</a> <a href="figures/bidi.svg">SVG</a> <a href="figures/bidi.pdf">PDF</a> <a href="code/bidi.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggforma)
+library(grid)
+library(systemfonts)
+
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), ar = c("Arial", 
+"Noto Sans Arabic", "DejaVu Sans"), he = c("Arial", "Noto Sans Hebrew", 
+"DejaVu Sans"))
+installed &lt;- system_fonts()$family
+fonts &lt;- vapply(options, function(x) {
+  found &lt;- intersect(x, installed)
+  if (!length(found)) stop('Choose a suitable installed local font for ', paste(x, collapse = ', '))
+  found[1L]
+}, character(1))
+
+sheet &lt;- function(title, subtitle) {
+  grid.newpage()
+  grid.draw(markup_grob(title, format = "plain", x = .055, y = .925, hjust = 0,
+                        size = 22, family = fonts["sans"], face = "bold", colour = "#172C3C"))
+  grid.draw(markup_grob(subtitle, format = "plain", x = .055, y = .810, hjust = 0,
+                        size = 10, family = fonts["sans"], colour = "#465865"))
+  grid.lines(x = c(.055, .945), y = c(.745, .745), gp = gpar(col = "#CED7DA", lwd = .8))
+}
+
+note &lt;- function(text, x, y, size = 17, family = fonts["sans"], ...) {
+  grid.draw(markup_grob(text, x = x, y = y, size = size, family = family,
+                        colour = "#172C3C", hjust = 0, ...))
+}
+
+key &lt;- function(text, x, y) note(text, x, y, size = 9, face = "bold", format = "plain")
+
+bidi &lt;- function() {
+  sheet("Reading across directions", "Arabic and Hebrew place a series ID, digits and an inline formula inside RTL text.")
+  rows &lt;- c(ar = "بيانات &lt;span style='color:#0072B2'&gt;المكتبة&lt;/span&gt; (Series A): 2026، المتوسط $bar(x)$.",
+            he = "נתונים &lt;span style='color:#0072B2'&gt;לדוגמה&lt;/span&gt; (Series B): 2026, הממוצע $bar(x)$.")
+  for (i in seq_along(rows)) {
+    lang &lt;- names(rows)[i]
+    key(c("ARABIC", "HEBREW")[i], .067, c(.63, .365)[i])
+    grid.draw(markup_grob(rows[i], format = "mixed", x = .93, y = c(.51, .24)[i],
+              hjust = 1, size = 16, family = fonts[lang], lang = lang, text_direction = "rtl"))
+  }
+}
+
+bidi()</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded bidi.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('bidi.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('bidi.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="cjk"><h2>Chinese, Japanese and Korean</h2><p>Region-specific installed fonts draw short library labels in Chinese, Japanese and Korean.</p><img src="figures/cjk.png" alt="Region-specific installed fonts draw short library labels in Chinese, Japanese and Korean."><p class="meta">Chinese, Japanese, Korean, English · Arial, Microsoft YaHei, Yu Gothic, Malgun Gothic · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/cjk.png">PNG</a> <a href="figures/cjk.svg">SVG</a> <a href="figures/cjk.pdf">PDF</a> <a href="code/cjk.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggforma)
+library(grid)
+library(systemfonts)
+
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), zh = c("Microsoft YaHei", 
+"Noto Sans CJK SC", "PingFang SC"), ja = c("Yu Gothic", "Noto Sans CJK JP", 
+"Hiragino Sans"), ko = c("Malgun Gothic", "Noto Sans CJK KR", 
+"Apple SD Gothic Neo"))
+installed &lt;- system_fonts()$family
+fonts &lt;- vapply(options, function(x) {
+  found &lt;- intersect(x, installed)
+  if (!length(found)) stop('Choose a suitable installed local font for ', paste(x, collapse = ', '))
+  found[1L]
+}, character(1))
+
+sheet &lt;- function(title, subtitle) {
+  grid.newpage()
+  grid.draw(markup_grob(title, format = "plain", x = .055, y = .925, hjust = 0,
+                        size = 22, family = fonts["sans"], face = "bold", colour = "#172C3C"))
+  grid.draw(markup_grob(subtitle, format = "plain", x = .055, y = .810, hjust = 0,
+                        size = 10, family = fonts["sans"], colour = "#465865"))
+  grid.lines(x = c(.055, .945), y = c(.745, .745), gp = gpar(col = "#CED7DA", lwd = .8))
+}
+
+note &lt;- function(text, x, y, size = 17, family = fonts["sans"], ...) {
+  grid.draw(markup_grob(text, x = x, y = y, size = size, family = family,
+                        colour = "#172C3C", hjust = 0, ...))
+}
+
+key &lt;- function(text, x, y) note(text, x, y, size = 9, face = "bold", format = "plain")
+
+cjk &lt;- function() {
+  sheet("Three languages in one figure", "Local typefaces set a label for monthly library use in Chinese, Japanese and Korean.")
+  samples &lt;- c(zh = "图书馆月度访问量", ja = "図書館の月別利用者数", ko = "도서관 월별 방문 횟수")
+  for (i in seq_along(samples)) {
+    lang &lt;- names(samples)[i]
+    y &lt;- c(.615, .425, .235)[i]
+    key(c("CHINESE", "JAPANESE", "KOREAN")[i], .067, y)
+    note(samples[i], .32, y, family = fonts[lang], lang = lang, size = 20)
+  }
+}
+
+cjk()</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded cjk.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('cjk.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('cjk.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="wrap"><h2>Lao and Thai wrapping</h2><p>ICU line breaks and local glyphs draw Lao and Thai inside fixed-width boxes.</p><img src="figures/wrap.png" alt="ICU line breaks and local glyphs draw Lao and Thai inside fixed-width boxes."><p class="meta">Lao, Thai, English · Arial, Leelawadee UI · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/wrap.png">PNG</a> <a href="figures/wrap.svg">SVG</a> <a href="figures/wrap.pdf">PDF</a> <a href="code/wrap.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggforma)
+library(grid)
+library(systemfonts)
+
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), lo = c("Leelawadee UI", 
+"Noto Sans Lao", "Lao Sangam MN"), th = c("Leelawadee UI", "Noto Sans Thai", 
+"Thonburi"))
+installed &lt;- system_fonts()$family
+fonts &lt;- vapply(options, function(x) {
+  found &lt;- intersect(x, installed)
+  if (!length(found)) stop('Choose a suitable installed local font for ', paste(x, collapse = ', '))
+  found[1L]
+}, character(1))
+
+sheet &lt;- function(title, subtitle) {
+  grid.newpage()
+  grid.draw(markup_grob(title, format = "plain", x = .055, y = .925, hjust = 0,
+                        size = 22, family = fonts["sans"], face = "bold", colour = "#172C3C"))
+  grid.draw(markup_grob(subtitle, format = "plain", x = .055, y = .810, hjust = 0,
+                        size = 10, family = fonts["sans"], colour = "#465865"))
+  grid.lines(x = c(.055, .945), y = c(.745, .745), gp = gpar(col = "#CED7DA", lwd = .8))
+}
+
+note &lt;- function(text, x, y, size = 17, family = fonts["sans"], ...) {
+  grid.draw(markup_grob(text, x = x, y = y, size = size, family = family,
+                        colour = "#172C3C", hjust = 0, ...))
+}
+
+key &lt;- function(text, x, y) note(text, x, y, size = 9, face = "bold", format = "plain")
+
+wrap &lt;- function() {
+  sheet("Line breaks without spaces", "Each paragraph has a 61 mm outer width and 3 mm padding on every side.")
+  samples &lt;- c(lo = "ປຽບທຽບຈຳນວນການເຂົ້າຊົມໃນແຕ່ລະເດືອນ",
+               th = "เปรียบเทียบจำนวนการเข้าชมในแต่ละเดือน")
+  for (i in seq_along(samples)) {
+    lang &lt;- names(samples)[i]
+    x &lt;- c(.065, .535)[i]
+    key(c("LAO", "THAI")[i], x, .645)
+    note(paste0("&lt;u&gt;", samples[i], "&lt;/u&gt;"), x, .555, family = fonts[lang], size = 16,
+         lang = lang, vjust = 1, width = unit(61, "mm"), padding = unit(3, "mm"),
+         fill = "#F3F7F8", border = "#ADBDC4", radius = unit(2, "mm"))
+  }
+}
+
+wrap()</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded wrap.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('wrap.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('wrap.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+<article id="design-comparison"><h2>Theme and palette comparison</h2><p>The two charts share observations, shape mappings and source IDs. Their themes and palettes target different backgrounds.</p><img src="figures/design-comparison.png" alt="The two charts share observations, shape mappings and source IDs. Their themes and palettes target different backgrounds."><p class="meta">English · Arial · 7.5 × 4.35 in · <a href="versions.txt">Device and package versions</a></p><div class="links"><a href="figures/design-comparison.png">PNG</a> <a href="figures/design-comparison.svg">SVG</a> <a href="figures/design-comparison.pdf">PDF</a> <a href="code/design-comparison.R">Download R code</a></div><details><summary>Show R code</summary><pre><code>library(ggplot2)
+library(ggforma)
+
+library(grid)
+cars &lt;- transform(mtcars, cylinders = factor(cyl))
+p &lt;- ggplot(cars, aes(wt, mpg, colour = cylinders, shape = cylinders)) +
+  geom_point(size = 2.4) + labs(x = "Weight (1,000 lb)", y = "Miles per gallon", colour = "Cylinders", shape = "Cylinders")
+journal &lt;- p + scale_colour_forma(medium = "greyscale") + theme_forma(preset = "journal") +
+  labs(title = "Journal · greyscale")
+slides &lt;- p + scale_colour_forma(mode = "dark") + theme_forma(base_size = 12, preset = "presentation", mode = "dark") +
+  labs(title = "Presentation · dark")
+grid.newpage()
+pushViewport(viewport(layout = grid.layout(1, 2)))
+pushViewport(viewport(layout.pos.col = 1))
+grid.draw(ggplotGrob(journal))
+popViewport()
+pushViewport(viewport(layout.pos.col = 2))
+grid.draw(ggplotGrob(slides))
+popViewport()
+popViewport()</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code># Run in the folder containing the downloaded design-comparison.R script.
+draw_example &lt;- function(ext) {
+  path &lt;- paste0('design-comparison.', ext)
+  switch(ext,
+    png = ragg::agg_png(path, width = 7.5, height = 4.35, units = 'in', res = 144, background = 'white'),
+    svg = grDevices::svg(path, width = 7.5, height = 4.35, bg = 'white'),
+    pdf = grDevices::cairo_pdf(path, width = 7.5, height = 4.35, bg = 'white')
+  )
+  on.exit(grDevices::dev.off())
+  source('design-comparison.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
+}
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article>
+</main></body></html>

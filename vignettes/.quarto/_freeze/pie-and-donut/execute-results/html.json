@@ -1,0 +1,17 @@
+{
+  "hash": "fb5602171db4936913247a2113d3aa37",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Pie and donut charts\"\nformat:\n  html:\n    embed-resources: true\n    theme: none\nvignette: |\n  %\\VignetteIndexEntry{Pie and donut charts}\n  %\\VignetteEngine{quarto::html}\n  %\\VignetteEncoding{UTF-8}\nexecute:\n  fig-width: 6.3\n  fig-height: 3.8\nknitr:\n  opts_chunk:\n    dev: ragg_png\n    dpi: 96\n---\n\nUse `ggpie()` when a single composition is the main subject. Counts can come from one row per observation or a frequency column. A named palette ties colours to stable category IDs. Set `hole` to make a ring. Text can show counts, percentages or author-provided labels.\n\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(ggplot2)\nlibrary(ggforma)\norders <- data.frame(kind = c(\"Walk\", \"Cycle\", \"Rail\"), trips = c(24, 36, 40))\ncolours <- setNames(forma_palette(5)[c(2, 3, 4)], orders$kind)\nggpie(orders, \"kind\", \"trips\", label = \"percent\", .legend = TRUE, palette = colours)\n```\n\n::: {.cell-output-display}\n![](pie-and-donut_files/figure-html/unnamed-chunk-1-1.png){width=604.8}\n:::\n\n```{.r .cell-code}\nggpie(orders, \"kind\", \"trips\", hole = 0.55, center_label = \"100 trips\",\n      label = \"percent\", .legend = TRUE, palette = colours)\n```\n\n::: {.cell-output-display}\n![](pie-and-donut_files/figure-html/unnamed-chunk-1-2.png){width=604.8}\n:::\n:::\n\n\n## More than one centre\n\n`geom_pie()` computes each pie inside its own panel and centre. The radii use data units, so give the axes equal physical scales. `stat_pie()` makes the same sector summaries available to other geoms. In this example text uses the statistic's own label positions and percent labels.\n\n\n::: {.cell}\n\n```{.r .cell-code}\ntravel <- data.frame(centre = rep(c(0, 3), each = 3), kind = rep(orders$kind, 2),\n                     trips = c(24, 36, 40, 35, 40, 25))\nggplot(travel, aes(slice = kind, weight = trips, x0 = centre)) +\n  geom_pie(aes(fill = kind), r = 1, r0 = 0.25) +\n  stat_pie(aes(label = after_stat(percent_label)), geom = \"text\", r = 1,\n           r0 = 0.25, size = 3) +\n  scale_fill_manual(values = colours) + coord_fixed() + theme_void()\n```\n\n::: {.cell-output-display}\n![](pie-and-donut_files/figure-html/unnamed-chunk-2-1.png){width=604.8}\n:::\n:::\n\n\nA sector of zero weight has zero span. Each pie requires a positive total. Check missing categories and nonfinite or negative weights before plotting. For crowded labels, consider a legend, `min_fraction` or the device-aware overlap policy on `geom_pie_label()`.\n\n",
+    "supporting": [
+      "pie-and-donut_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

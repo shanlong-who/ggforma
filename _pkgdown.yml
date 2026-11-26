@@ -1,0 +1,48 @@
+template:
+  bootstrap: 5
+  math-rendering: mathml
+home:
+  title: Professional Graphics and Typography for ggplot2
+  sidebar: false
+development:
+  mode: release
+news:
+  cran_dates: false
+navbar:
+  structure:
+    left: [home, intro, articles, gallery, reference, news, languages]
+    right: []
+  components:
+    home:
+      text: Home
+      href: index.html
+    intro:
+      text: Get started
+      href: articles/ggforma.html
+    gallery:
+      text: Gallery
+      href: gallery/index.html
+    languages:
+      text: Languages
+      href: languages.html
+articles:
+  - title: User guides
+    navbar: User guides
+    contents:
+      - mosaic-plots
+      - pie-and-donut
+      - typography
+      - multilingual
+      - themes-and-palettes
+      - devices
+reference:
+  - title: Graphics and layouts
+    contents: [ggmosaic, mosaic_layout, mosaic_max_test, ggmosaic_pairs, geom_mosaic, ggpie, geom_pie, geom_pie_label]
+  - title: Typography
+    contents: [markup_grob, formula_grob, geom_markup, element_markup]
+  - title: Internationalization
+    contents: [locale_forma, locale_info, forma_dictionary, forma_translate, forma_labels, forma_format, extract_plot_text, font_check, forma_device_info]
+  - title: Design
+    contents: [theme_forma, forma_palette]
+  - title: Package
+    contents: [ggforma-package]

@@ -1,0 +1,17 @@
+{
+  "hash": "03aa963917d702d9e3dc17757bdad1c8",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Typography and mathematical expressions\"\nformat:\n  html:\n    embed-resources: true\n    theme: none\nvignette: |\n  %\\VignetteIndexEntry{Typography and mathematical expressions}\n  %\\VignetteEngine{quarto::html}\n  %\\VignetteEncoding{UTF-8}\nexecute:\n  fig-width: 6.3\n  fig-height: 3.8\nknitr:\n  opts_chunk:\n    dev: ragg_png\n    dpi: 96\n---\n\nText can enter ggforma as literal Unicode, a restricted Markdown/HTML string or a checked R plotmath expression. Inline tags inherit styles. The renderer shapes the paragraph before applying paint to glyph clusters. An unavailable typeface can change both the line breaks and the glyphs you see.\n\n\n::: {.cell}\n\n```{.r .cell-code}\nlibrary(ggplot2)\nlibrary(ggforma)\nlibrary(grid)\np <- ggplot(mtcars, aes(wt, mpg)) + geom_point() + theme_forma()\np + labs(title = \"Fuel economy and **vehicle weight**\") +\n  theme(plot.title = element_markup()) +\n  annotate_markup(4.6, 30, \"<u>Weight</u> in <span style='color:#0072B2'>blue</span>\")\n```\n\n::: {.cell-output-display}\n![](typography_files/figure-html/unnamed-chunk-1-1.png){width=604.8}\n:::\n:::\n\n\n## Equations inside text\n\nUse `format = \"mixed\"` to recognise dollar-delimited plotmath. Markdown alone preserves dollar signs as ordinary text. In mixed input, escape a literal dollar as `\\\\$` in an R string. On the drawing device the formula supplies its advance, ascent and descent. Text can wrap around it. A formula stays together on one line.\n\n\n::: {.cell}\n\n```{.r .cell-code}\ngrid.newpage()\ngrid.draw(markup_grob(\"A **mean** with standard error $frac(sigma, sqrt(n))$.\",\n                      format = \"mixed\", width = unit(63, \"mm\"), size = 16,\n                      padding = unit(2, \"mm\"), fill = \"grey96\",\n                      border = \"grey70\", radius = unit(2, \"mm\")))\n```\n\n::: {.cell-output-display}\n![](typography_files/figure-html/unnamed-chunk-2-1.png){width=604.8}\n:::\n\n```{.r .cell-code}\np + annotate_formula(4.5, 30, \"hat(mu) %+-% frac(sigma, sqrt(n))\")\n```\n\n::: {.cell-output-display}\n![](typography_files/figure-html/unnamed-chunk-2-2.png){width=604.8}\n:::\n:::\n\n\nA stand-alone display equation can use double-dollar delimiters on its own line. Examples of accepted plotmath include `sum(x[i], i == 1, n)`, `integral(f(x), 0, 1)`, nested fractions, roots and limits. Use `geom_markup_label()` for data-bound padded boxes and `element_markup()` in plot titles, axes, guides and facet strips. The grid grob uses big points and grid units. Geom sizes use millimetres.\n\nThe supported markup includes emphasis, inline code, underline, strike-through, superscripts, subscripts and styled spans. Supported CSS properties include local font family, size in pt, bold/italic, decoration and hexadecimal foreground colour. Linked images, arbitrary HTML/CSS, matrices, aligned systems and TeX commands are outside the grammar.\n\n",
+    "supporting": [
+      "typography_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

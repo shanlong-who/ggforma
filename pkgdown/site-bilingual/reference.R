@@ -1,0 +1,146 @@
+# Chinese editorial descriptions for the topics in the English reference.
+# Signatures, argument names and example code are read from the built pkgdown pages.
+build_reference_zh <- function(site) {
+  group <- c("马赛克图", "饼图与环形图", "文字与数学排版", "语言与字典", "视觉设计与诊断", "软件包")
+  topic <- function(group, title, purpose, use, value) {
+    list(group = group, title = title, purpose = purpose, use = use, value = value)
+  }
+  topics <- list(
+    ggmosaic = topic(1, "绘制多维马赛克图",
+      "把多个分类变量的组合画成矩形，可用面积展示频数，用颜色观察哪些组合偏离统计模型。",
+      "传入列联表，或给数据框指定分类变量和频数列。按条件分面时，每个面板独立计算。残差颜色的分界用于描述偏离程度。",
+      "返回标准 ggplot 图形，可继续添加标题、主题或图层。首个图层的数据含观测频数、期望频数、残差和矩形边界。"),
+    mosaic_layout = topic(1, "获取马赛克图的布局与统计量",
+      "在单位正方形内逐层分割，得到每个单元格的位置和对应的模型结果。",
+      "用命名的多维频数表设置方向、层间距和模型。间距为零时，矩形面积等于所选频数的占比。零期望单元的残差记为缺失。",
+      "返回列表。cells 保存单元格，nodes 保存分割层级，diagnostics 记录可计算的拟合诊断。"),
+    mosaic_max_test = topic(1, "用模拟校准马赛克图的残差着色",
+      "对二维列联表固定边际频数，在独立性假设下模拟最大绝对 Pearson 残差，也可按指定维度分层。",
+      "先调用 set.seed() 以便复现。用同一份列联表、模型和条件维度，把结果交给 ggmosaic() 的 shade 参数。",
+      "返回模拟次数、最大残差的模拟分布、临界值和全局 Monte Carlo p 值。重复绘图直接使用已保存的模拟结果。"),
+    ggmosaic_pairs = topic(1, "比较多个分类变量的两两关系",
+      "把分类变量排在矩阵的行列上，一次比较多个变量组合。对角线显示边际分布或变量名。",
+      "用 upper 和 lower 分别指定两侧采用的独立性假设。每个非对角面板单独拟合，所有面板共用一套残差色阶。",
+      "返回标准 ggplot；图形数据包含各面板的频数、期望值、残差、矩形边界和原始分类标识。"),
+    geom_mosaic = topic(1, "把马赛克布局添加为图层",
+      "geom_mosaic() 绘制矩形，stat_mosaic() 为每个面板计算一份完整的列联表。",
+      "把分类和频数映射给图层；用 after_stat(residual) 读取模型残差。呈现面积时使用线性笛卡尔坐标。层级标签和零值标记可用 ggmosaic()。",
+      "返回 ggplot2 图层，提供 observed、expected、residual、proportion、矩形坐标及原始分类键。"),
+    ggpie = topic(2, "绘制饼图或环形图",
+      "比较各类别占总量的比例。可以直接用每行一条的观测，也可以提供已经汇总的权重。",
+      "指定分类列，汇总表再提供非负权重列。用 hole 设置内孔，label_position 选择内部或外部标签。每个分面单独计算总量。",
+      "返回标准 ggplot，默认使用等比例坐标。图例和标签的翻译在统计汇总之后进行。"),
+    geom_pie = topic(2, "在同一面板绘制一个或多个饼图",
+      "geom_pie() 绘制扇区，stat_pie() 在每个面板内按饼图标识或圆心计算各自的比例和角度。",
+      "把类别映射给 slice，汇总数据映射 weight。x0、y0 指定圆心，r 和 r0 控制外、内半径；添加 coord_fixed() 得到圆形。",
+      "返回 ggplot2 图层。可通过 after_stat() 使用 count、total、prop、扇区起止角和标签位置等计算结果。"),
+    geom_pie_label = topic(2, "标注扇区或圆心",
+      "对扇区显示比例，也能在环形图的圆心标示总量。与扇区图层共用统计计算。",
+      "为两个图层传入相同的类别、圆心、半径及角度设置。可用回调为每个圆心生成一条文字。",
+      "返回 ggplot2 图层。圆心行提供位置、总量及其显示文字，扇区行还包括比例和角度。"),
+    markup_grob = topic(3, "绘制富文本与行内公式",
+      "在 grid 画布上绘制带样式的文本段落，支持指定范围内的 Markdown 和行内 HTML 样式。",
+      "用 width 指定换行宽度，family 选择本地字体。显式设置 format = \"mixed\" 后可在正文中用美元符号包围公式。用 grid.draw() 绘制。",
+      "返回 grid 图形对象，可查询宽高。尺寸包含内边距及旋转的影响。"),
+    formula_grob = topic(3, "绘制基础数学公式",
+      "用 R 的 plotmath 绘制希腊字母、上下标、分式、根号、求和、积分、极限及常用统计表达式。",
+      "传入支持范围内的公式，例如 frac(a, b) 的字符串形式。正文夹公式可用 markup_grob() 的 mixed 模式。矩阵、分段或对齐公式超出当前语法。",
+      "返回包含 plotmath 表达式的 grid 文本对象，可放入已有的 grid 布局。"),
+    geom_markup = topic(3, "在绘图区添加文字、标签框和公式",
+      "把每条观测的文字或公式显示在给定坐标，也可以在固定位置加入一条注释。",
+      "为数据图层映射 x、y、label。geom_markup_label() 提供带内边距的标签框；固定注释可用 annotate_markup() 或 annotate_formula()。图层文字大小以毫米计。",
+      "返回 ggplot2 图层。阅读方向作用于文字段落，数值坐标仍遵循原图的坐标系。"),
+    element_markup = topic(3, "设置标题、坐标轴和图例文字",
+      "让普通 ggplot2 图中的标题、刻度、图例或分面条显示富文本和数学公式。",
+      "在 theme() 中把相应槽位设为 element_markup() 或 element_formula()。各个标签分别测量，字体属性和边距可继承主题设置。",
+      "返回 ggplot2 文本主题元素；坐标轴文字的显示方式不会改变刻度的数值位置。"),
+    locale_info = topic(4, "设置图形的语言和地区格式",
+      "分别选择显示语言、数字和百分比格式、日期格式，以及换行与阅读方向。",
+      "使用 BCP 47 标签，例如 zh-Hans、de-DE、en-GB。可让中文标题同时配用德式数字和英式日期，设置只对当前图表生效。",
+      "返回包含已解析语言、文字系统、地区、数字和日期资源、字体请求及段落方向的列表。"),
+    locale_forma = topic(4, "切换图表显示语言",
+      "给已有图形添加语言组件，翻译已登记的标签、分类及 ggforma 管理的分面文字。",
+      "使用 p + locale_forma(...)，按需提供自定义字典。对象保留原始分类键、颜色映射、统计结果和坐标。作者自行设置的标度及分面标签保持其原有设置。",
+      "返回可加入 ggplot2 图形的组件。添加组件后仍然得到标准 ggplot。"),
+    forma_dictionary = topic(4, "整理可复用的翻译字典",
+      "按使用语境、稳定标识和语言组织译文，保留来源和审核状态。",
+      "可使用命名字符向量或数据框。数据框中的 variable（也可输入 context）区分语境。不同标识允许使用相同的译名。",
+      "返回含 variable、id、lang、label、source 和 review_status 的数据框。"),
+    forma_translate = topic(4, "按语境查找译文",
+      "在用户字典及内置字典中查找一个完整标识的译文。公式、标记文本及代码可作为受保护的内容。",
+      "指定语言和语境，精确的语言标签先于父标签。同一语言和键下，用户提供的译文优先。需要追查匹配来源时可开启诊断。",
+      "返回与输入对应的字符向量、原受保护对象或诊断表，可区分精确匹配、回退、缺失及受保护等状态。"),
+    forma_labels = topic(4, "为分类标识生成显示文字",
+      "为给定变量的一组稳定标识选择显示名称，保留原来的类别和次序。",
+      "把标签交给图例或文字层。数据连接、排序及填色继续使用原标识。语言未设置或缺少译文时，保留来源文字。",
+      "返回与输入等长、顺序相同的字符向量；重复译名仍对应独立的类别。"),
+    forma_format = topic(4, "按地区习惯显示数字、百分比和日期",
+      "让千位分隔符、小数点、百分号位置、数字字符和日期显示符合所选地区的习惯。",
+      "先用 locale_info() 组合语言与地区设置，再传给格式化函数。保留数值列供统计分析，把格式化文字用于图表显示。",
+      "返回字符向量，输入中的缺失值在结果中保持缺失。"),
+    extract_plot_text = topic(4, "列出图中可识别的文字",
+      "提取标题、坐标轴、图例、常规分面和有登记的标注，供审阅及编制字典。",
+      "传入已经组装好的图形。构建图时会执行其统计变换和回调。结果可包含实际隐藏的标签，以及马赛克图经过尺寸筛选前的候选标签。",
+      "返回文字清单，含角色、语境、可识别的稳定标识、文字、类型、面板、图层和状态。任意第三方图形对象的文字覆盖有限。"),
+    theme_forma = topic(5, "设置报告、期刊或演示图的主题",
+      "统一标题、字体、面板、网格及图例的外观，为普通 ggplot2 图和 ggforma 图提供一致的视觉设计。",
+      "用 preset 选择用途，mode 选择浅色或深色，base_size 和 base_family 设置文字。可分别调整网格、面板边框及图例位置。",
+      "返回完整的 ggplot2 主题，可在其后用 theme() 覆盖个别元素。"),
+    forma_palette = topic(5, "选择分类、连续或发散色板",
+      "给类别、数值强度或正负偏差选择对应的色阶，也可选择适合灰度输出的模式。",
+      "forma_palette() 返回颜色；scale_colour_forma() 与 scale_fill_forma() 用于图层标度。主题和标度选相同的 mode。跨图保持分类配色时，应按原标识固定 limits。",
+      "返回颜色字符向量，或可直接添加到图形的 ggplot2 标度。"),
+    font_check = topic(5, "诊断缺字及实际使用的字体",
+      "让本机排版后端塑形整段文字，检查每个字形实际取自哪个字体文件，以及是否发生回退或缺字。",
+      "输入准备绘制的字符串与首选 family，检查 resolved_family、字体文件、fallback 和 missing。字形编号为零表示仍有缺字。",
+      "返回逐字形诊断表，含来源字符簇、实际字体文件和字面索引。阅读顺序、设备效果仍需查看输出样张。"),
+    forma_device_info = topic(5, "检查当前绘图设备的字形能力",
+      "查询活动设备是否支持按指定坐标绘制字形，帮助判断能否呈现复杂文字。",
+      "先打开要使用的 PNG、SVG、PDF 或交互设备，再调用函数。没有打开设备时，能力记为未知。字体嵌入与可搜索性需另行检查。",
+      "返回一行数据，记录设备名、设备号、活动状态、定位字形支持情况及建议。"),
+    `ggforma-package` = topic(6, "ggforma 软件包概览",
+      "ggforma 为 ggplot2 提供分类统计图形、文字与数学排版、多语言显示及视觉设计。",
+      "第一次使用可先读入门教程，再根据需要选择马赛克图、饼图、排版、语言设置和主题。",
+      "维护者为 Shanlong Ding。软件包版本、作者信息及完整英文帮助可在对应参考页中查看。")
+  )
+  esc <- function(text) as.character(htmltools::htmlEscape(text))
+  block <- function(text) paste0("<pre><code>", esc(text), "</code></pre>")
+  english <- file.path(site, "reference")
+  ids <- names(topics)
+  sources <- setdiff(tools::file_path_sans_ext(list.files(english, pattern = "\\.html$")), "index")
+  stopifnot(setequal(sources, ids))
+  entries <- list()
+  for (id in ids) {
+    t <- topics[[id]]
+    doc <- xml2::read_html(file.path(english, paste0(id, ".html")), encoding = "UTF-8")
+    extract <- function(xpath) {
+      gsub("\r", "", xml2::xml_text(xml2::xml_find_all(doc, xpath)), fixed = TRUE)
+    }
+    usage <- extract("//h2[@id='ref-usage']/following-sibling::*[1]//pre/code")
+    examples <- extract("//h2[@id='ref-examples']/following-sibling::*//span[@class='r-in']")
+    symbols <- sub("\\(.*", "", grep("^[a-zA-Z][a-zA-Z_0-9.]*\\(", unlist(strsplit(usage, "\n")), value = TRUE))
+    identifier <- if (length(symbols)) paste0(esc(symbols), "()", collapse = " · ") else "ggforma"
+    pairs <- xml2::xml_find_all(doc, "//h2[@id='arguments']/following-sibling::dl[1]/dt")
+    if (!length(pairs)) pairs <- xml2::xml_find_all(doc, "//h2[@id='arguments']/following-sibling::*//dt")
+    params <- xml2::xml_text(pairs, trim = TRUE)
+    href <- paste0("../../reference/", id, ".html")
+    nav <- paste0('<p><a href="index.html">函数索引</a> / ', group[t$group], '</p>')
+    body <- paste0(nav, "<h1>", t$title, "</h1><p><code>", identifier, "</code></p><p>",
+                   t$purpose, "</p><h2>怎么用</h2><p>", t$use, "</p><h2>返回结果</h2><p>", t$value, "</p>",
+                   if (length(usage)) paste0("<h2>调用方式</h2>", block(paste(usage, collapse = "\n"))) else "",
+                   if (length(params)) paste0('<h2>参数</h2><p><code>', paste(esc(params), collapse = "</code>、<code>"),
+                           '</code></p><p><a href="', href, '#arguments">逐项参数说明（英文）</a></p>') else "",
+                   if (length(examples)) paste0("<h2>R 示例</h2>", block(paste(examples, collapse = "\n"))) else "",
+                   '<p><a href="', href, '">查看这篇完整英文帮助</a></p>')
+    write_shell(site, paste0("zh/reference/", id, ".html"), "zh", t$title, body, active = "reference")
+    entries[[id]] <- paste0('<li><a href="', id, '.html">', t$title, '</a> <code>', identifier, '</code></li>')
+  }
+  groups <- vapply(seq_along(group), function(i) {
+    selected <- vapply(topics, function(x) x$group == i, FALSE)
+    paste0('<section><h2>', group[i], '</h2><ul>', paste(unlist(entries[selected]), collapse = "\n"), '</ul></section>')
+  }, "")
+  body <- paste0('<h1>函数参考</h1><p>按任务查找函数。每篇列出调用方式、返回结果和原始 R 示例，可继续查阅英文参数详解。</p>',
+                 paste(groups, collapse = "\n"))
+  write_shell(site, "zh/reference/index.html", "zh", "函数参考", body, active = "reference")
+  invisible(ids)
+}

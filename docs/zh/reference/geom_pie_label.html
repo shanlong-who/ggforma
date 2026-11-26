@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>标注扇区或圆心 · ggforma</title><link rel="alternate" hreflang="en" href="../../reference/geom_pie_label.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/reference/geom_pie_label.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html">教程</a><a href="../../zh/reference/index.html" aria-current="page">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../reference/geom_pie_label.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><p><a href="index.html">函数索引</a> / 饼图与环形图</p><h1>标注扇区或圆心</h1><p><code>geom_pie_label()</code></p><p>对扇区显示比例，也能在环形图的圆心标示总量。与扇区图层共用统计计算。</p><h2>怎么用</h2><p>为两个图层传入相同的类别、圆心、半径及角度设置。可用回调为每个圆心生成一条文字。</p><h2>返回结果</h2><p>返回 ggplot2 图层。圆心行提供位置、总量及其显示文字，扇区行还包括比例和角度。</p><h2>调用方式</h2><pre><code>geom_pie_label(
+  mapping = NULL,
+  data = NULL,
+  ...,
+  placement = c("inside", "outside", "center"),
+  label = NULL,
+  label_format = c("plain", "markdown", "formula"),
+  min_fraction = 0,
+  label_radius = NULL,
+  check_overlap = FALSE,
+  x0 = 0,
+  y0 = 0,
+  r = 1,
+  r0 = 0,
+  start = 0,
+  direction = 1,
+  order = "levels",
+  explode = 0,
+  gap = 0,
+  lang = NULL,
+  dictionary = NULL,
+  variable = "slice",
+  text_direction = "auto",
+  show.legend = FALSE,
+  inherit.aes = TRUE,
+  na.rm = FALSE
+)</code></pre><h2>参数</h2><p><code>mapping</code>、<code>data</code>、<code>...</code>、<code>placement</code>、<code>label</code>、<code>label_format</code>、<code>min_fraction</code>、<code>label_radius</code>、<code>check_overlap</code>、<code>x0, y0</code>、<code>r, r0</code>、<code>start</code>、<code>direction</code>、<code>order</code>、<code>explode</code>、<code>gap</code>、<code>lang</code>、<code>dictionary</code>、<code>variable</code>、<code>text_direction</code>、<code>show.legend, inherit.aes</code>、<code>na.rm</code></p><p><a href="../../reference/geom_pie_label.html#arguments">逐项参数说明（英文）</a></p><h2>R 示例</h2><pre><code>d &lt;- data.frame(site = c(1, 1, 4, 4), mode = c("A", "B", "A", "B"),
+                n = c(9, 11, 12, 8))
+ggplot2::ggplot(d, ggplot2::aes(x0 = site, slice = mode, fill = mode, weight = n)) +
+  geom_pie(r0 = 0.5) + geom_pie_label(placement = "center", r0 = 0.5) +
+  ggplot2::coord_fixed()</code></pre><p><a href="../../reference/geom_pie_label.html">查看这篇完整英文帮助</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small>0.1.0 候选版</small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

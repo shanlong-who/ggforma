@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>绘制富文本与行内公式 · ggforma</title><link rel="alternate" hreflang="en" href="../../reference/markup_grob.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/reference/markup_grob.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html">教程</a><a href="../../zh/reference/index.html" aria-current="page">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../reference/markup_grob.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><p><a href="index.html">函数索引</a> / 文字与数学排版</p><h1>绘制富文本与行内公式</h1><p><code>markup_grob()</code></p><p>在 grid 画布上绘制带样式的文本段落，支持指定范围内的 Markdown 和行内 HTML 样式。</p><h2>怎么用</h2><p>用 width 指定换行宽度，family 选择本地字体。显式设置 format = "mixed" 后可在正文中用美元符号包围公式。用 grid.draw() 绘制。</p><h2>返回结果</h2><p>返回 grid 图形对象，可查询宽高。尺寸包含内边距及旋转的影响。</p><h2>调用方式</h2><pre><code>markup_grob(
+  label,
+  format = c("markdown", "plain", "mixed"),
+  x = 0.5,
+  y = 0.5,
+  width = NULL,
+  hjust = 0.5,
+  vjust = 0.5,
+  align = "left",
+  angle = 0,
+  family = "sans",
+  size = 12,
+  colour = "black",
+  face = "plain",
+  lineheight = 1.15,
+  lang = NULL,
+  text_direction = "auto",
+  padding = grid::unit(0, "pt"),
+  fill = NA,
+  border = NA,
+  radius = grid::unit(0, "pt"),
+  paragraph_spacing = 0
+)</code></pre><h2>参数</h2><p><code>label</code>、<code>format</code>、<code>x, y</code>、<code>width</code>、<code>hjust, vjust</code>、<code>align</code>、<code>angle</code>、<code>family</code>、<code>size</code>、<code>colour</code>、<code>face</code>、<code>lineheight</code>、<code>lang</code>、<code>text_direction</code>、<code>padding</code>、<code>fill, border</code>、<code>radius</code>、<code>paragraph_spacing</code></p><p><a href="../../reference/markup_grob.html#arguments">逐项参数说明（英文）</a></p><h2>R 示例</h2><pre><code>note &lt;- markup_grob("One **estimate** per group", width = grid::unit(36, "mm"))
+grid::grobWidth(note)
+estimate &lt;- markup_grob("Mean $frac(sum(x[i], i == 1, n), n)$", format = "mixed")
+grid::grobHeight(estimate)</code></pre><p><a href="../../reference/markup_grob.html">查看这篇完整英文帮助</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small>0.1.0 候选版</small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

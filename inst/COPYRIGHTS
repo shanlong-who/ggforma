@@ -1,0 +1,19 @@
+The R implementation of ggforma is licensed under MIT. The prototype statistical
+and typography experiments were developed for this project. ggforma calls public
+R package interfaces. No third-party font files are distributed. The package
+logo was supplied by the maintainer.
+
+R/sysdata.rda contains a selection of Unicode Common Locale Data Repository
+(CLDR) 48.0.0 tables for decimal numbers, percentages, numbering systems,
+likely language subtags and script direction. Copyright 2004-2025 Unicode,
+Inc. The Unicode License v3 included in UNICODE-LICENSE applies to these
+data. ggforma's own R code is distributed under its MIT license.
+
+Official project: https://github.com/unicode-org/cldr-json/tree/48.0.0
+Source archives:
+https://registry.npmjs.org/cldr-numbers-full/-/cldr-numbers-full-48.0.0.tgz
+SHA-256 d3d12515b0f6f7c4b5f82586b52b16164a0cffbf4d45a9f2bd894380a96b1cb3
+https://registry.npmjs.org/cldr-core/-/cldr-core-48.0.0.tgz
+SHA-256 3b739a175e47e50905050a34612584fd5590c9352b11f36e3498eacff1c9aa94
+
+The repository contains the extraction script in review/locale/build-locale-data.R.

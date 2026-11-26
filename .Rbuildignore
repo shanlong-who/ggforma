@@ -1,0 +1,11 @@
+^_pkgdown\.yml$
+^pkgdown$
+^docs$
+^Rplots\.pdf$
+^tests/testthat/Rplots\.pdf$
+^vignettes/\.quarto($|/)
+^\.github$
+^review$
+^validation$
+^LANGUAGE_SUPPORT\.md$
+^\.gitattributes$

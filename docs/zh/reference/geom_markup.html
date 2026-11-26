@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>在绘图区添加文字、标签框和公式 · ggforma</title><link rel="alternate" hreflang="en" href="../../reference/geom_markup.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/reference/geom_markup.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html">教程</a><a href="../../zh/reference/index.html" aria-current="page">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../reference/geom_markup.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><p><a href="index.html">函数索引</a> / 文字与数学排版</p><h1>在绘图区添加文字、标签框和公式</h1><p><code>geom_markup() · geom_markup_label() · geom_formula() · annotate_markup() · annotate_formula()</code></p><p>把每条观测的文字或公式显示在给定坐标，也可以在固定位置加入一条注释。</p><h2>怎么用</h2><p>为数据图层映射 x、y、label。geom_markup_label() 提供带内边距的标签框；固定注释可用 annotate_markup() 或 annotate_formula()。图层文字大小以毫米计。</p><h2>返回结果</h2><p>返回 ggplot2 图层。阅读方向作用于文字段落，数值坐标仍遵循原图的坐标系。</p><h2>调用方式</h2><pre><code>geom_markup(
+  mapping = NULL,
+  data = NULL,
+  stat = "identity",
+  position = "identity",
+  ...,
+  format = "markdown",
+  width = NULL,
+  lang = NULL,
+  text_direction = "auto",
+  na.rm = FALSE,
+  show.legend = NA,
+  inherit.aes = TRUE,
+  align = "left",
+  paragraph_spacing = 0
+)
+
+geom_markup_label(
+  mapping = NULL,
+  data = NULL,
+  stat = "identity",
+  position = "identity",
+  ...,
+  format = "markdown",
+  width = NULL,
+  lang = NULL,
+  text_direction = "auto",
+  padding = grid::unit(1.5, "mm"),
+  radius = grid::unit(1, "mm"),
+  border = "grey50",
+  na.rm = FALSE,
+  show.legend = NA,
+  inherit.aes = TRUE
+)
+
+geom_formula(
+  mapping = NULL,
+  data = NULL,
+  stat = "identity",
+  position = "identity",
+  ...,
+  na.rm = FALSE,
+  show.legend = NA,
+  inherit.aes = TRUE
+)
+
+annotate_markup(
+  x,
+  y,
+  label,
+  ...,
+  format = "markdown",
+  width = NULL,
+  lang = NULL,
+  text_direction = "auto"
+)
+
+annotate_formula(x, y, label, ...)</code></pre><h2>参数</h2><p><code>mapping</code>、<code>data</code>、<code>stat</code>、<code>position</code>、<code>...</code>、<code>format</code>、<code>width</code>、<code>lang</code>、<code>text_direction</code>、<code>na.rm</code>、<code>show.legend</code>、<code>inherit.aes</code>、<code>align</code>、<code>paragraph_spacing</code>、<code>padding</code>、<code>radius</code>、<code>border</code>、<code>x, y</code>、<code>label</code></p><p><a href="../../reference/geom_markup.html#arguments">逐项参数说明（英文）</a></p><h2>R 示例</h2><pre><code>ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point() + annotate_formula(4, 30, "frac(x[i], sigma)")
+labels &lt;- data.frame(x = 1:2, y = 1, site = c("**North**", "**South**"),
+                     expression = c("x[1]", "x[2]"))
+p &lt;- ggplot2::ggplot(labels, ggplot2::aes(x, y)) +
+  geom_markup(ggplot2::aes(label = site)) +
+  geom_markup_label(ggplot2::aes(y = y + 1, label = site), fill = "grey95") +
+  geom_formula(ggplot2::aes(y = y - 1, label = expression)) +
+  annotate_markup(1.5, 2.5, "Two **sites**")
+ggplot2::layer_data(p, 1L)[c("x", "y", "label")]</code></pre><p><a href="../../reference/geom_markup.html">查看这篇完整英文帮助</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small>0.1.0 候选版</small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

@@ -1,0 +1,55 @@
+"id","device","width_in","height_in","dpi","font_families","language","bytes"
+"mosaic-2d","png",7.5,4.35,144,"Arial","English",27368
+"mosaic-2d","svg",7.5,4.35,NA,"Arial","English",87660
+"mosaic-2d","pdf",7.5,4.35,NA,"Arial","English",50631
+"mosaic-3d","png",7.5,4.35,144,"Arial","English",32188
+"mosaic-3d","svg",7.5,4.35,NA,"Arial","English",102800
+"mosaic-3d","pdf",7.5,4.35,NA,"Arial","English",55348
+"mosaic-4d","png",8.5,6.1,144,"Arial","English",36211
+"mosaic-4d","svg",8.5,6.1,NA,"Arial","English",101509
+"mosaic-4d","pdf",8.5,6.1,NA,"Arial","English",55220
+"residuals","png",7.5,4.35,144,"Arial","English",31494
+"residuals","svg",7.5,4.35,NA,"Arial","English",103370
+"residuals","pdf",7.5,4.35,NA,"Arial","English",58630
+"calibration","png",7.5,4.35,144,"Arial","English",34173
+"calibration","svg",7.5,4.35,NA,"Arial","English",110218
+"calibration","pdf",7.5,4.35,NA,"Arial","English",60039
+"conditional","png",8.5,6.1,144,"Arial","English",35251
+"conditional","svg",8.5,6.1,NA,"Arial","English",103937
+"conditional","pdf",8.5,6.1,NA,"Arial","English",59520
+"matrix","png",8.5,6.1,144,"Arial","English",35287
+"matrix","svg",8.5,6.1,NA,"Arial","English",154548
+"matrix","pdf",8.5,6.1,NA,"Arial","English",35814
+"pie","png",7.5,4.35,144,"Arial","English",28866
+"pie","svg",7.5,4.35,NA,"Arial","English",49125
+"pie","pdf",7.5,4.35,NA,"Arial","English",36677
+"donut","png",7.5,4.35,144,"Arial","English",32777
+"donut","svg",7.5,4.35,NA,"Arial","English",59493
+"donut","pdf",7.5,4.35,NA,"Arial","English",40306
+"multi-centre","png",7.5,4.35,144,"Arial","English",44434
+"multi-centre","svg",7.5,4.35,NA,"Arial","English",66858
+"multi-centre","pdf",7.5,4.35,NA,"Arial","English",27027
+"styles","png",7.5,4.35,144,"Arial, Georgia","English",38871
+"styles","svg",7.5,4.35,NA,"Arial, Georgia","English",113299
+"styles","pdf",7.5,4.35,NA,"Arial, Georgia","English",45136
+"math","png",7.5,4.35,144,"Arial","English",36276
+"math","svg",7.5,4.35,NA,"Arial","English",80812
+"math","pdf",7.5,4.35,NA,"Arial","English",49010
+"mixed","png",7.5,4.35,144,"Arial","English",33481
+"mixed","svg",7.5,4.35,NA,"Arial","English",87485
+"mixed","pdf",7.5,4.35,NA,"Arial","English",41664
+"locale-switch","png",7.5,4.35,144,"Arial, Microsoft YaHei","English, Simplified Chinese",45690
+"locale-switch","svg",7.5,4.35,NA,"Arial, Microsoft YaHei","English, Simplified Chinese",61094
+"locale-switch","pdf",7.5,4.35,NA,"Arial, Microsoft YaHei","English, Simplified Chinese",42493
+"bidi","png",7.5,4.35,144,"Arial","Arabic, Hebrew, English",37696
+"bidi","svg",7.5,4.35,NA,"Arial","Arabic, Hebrew, English",98575
+"bidi","pdf",7.5,4.35,NA,"Arial","Arabic, Hebrew, English",52293
+"cjk","png",7.5,4.35,144,"Arial, Microsoft YaHei, Yu Gothic, Malgun Gothic","Chinese, Japanese, Korean, English",42431
+"cjk","svg",7.5,4.35,NA,"Arial, Microsoft YaHei, Yu Gothic, Malgun Gothic","Chinese, Japanese, Korean, English",112892
+"cjk","pdf",7.5,4.35,NA,"Arial, Microsoft YaHei, Yu Gothic, Malgun Gothic","Chinese, Japanese, Korean, English",57766
+"wrap","png",7.5,4.35,144,"Arial, Leelawadee UI","Lao, Thai, English",42367
+"wrap","svg",7.5,4.35,NA,"Arial, Leelawadee UI","Lao, Thai, English",180244
+"wrap","pdf",7.5,4.35,NA,"Arial, Leelawadee UI","Lao, Thai, English",46086
+"design-comparison","png",7.5,4.35,144,"Arial","English",50841
+"design-comparison","svg",7.5,4.35,NA,"Arial","English",132005
+"design-comparison","pdf",7.5,4.35,NA,"Arial","English",32493

@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多语言图形 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/multilingual.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/multilingual.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img src="../../logo.png" width="44" height="44" alt="">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/multilingual.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><h1>多语言图形</h1>
+<p>语言标签指定显示语言和地区格式。图中的分组、类别顺序和颜色仍由类别标识决定。绘图使用本地词典和字体。即使词典找到了译文，也要检查字体是否有相应字形、译文是否适合当前语境。</p>
+<pre><code class="language-r">
+library(ggplot2)
+library(ggforma)
+trips &lt;- data.frame(site = c("N", "S"), n = c(60, 40))
+words &lt;- data.frame(variable = "site", id = rep(c("N", "S"), 2),
+                    lang = rep(c("en", "fr"), each = 2),
+                    label = c("North", "South", "Nord", "Sud"))
+base &lt;- ggpie(trips, "site", "n", .legend = TRUE, label = "percent")
+english &lt;- base + locale_forma("en", dictionary = words)
+french &lt;- base + locale_forma("fr", dictionary = words)
+french
+</code></pre>
+<p><img src="../../articles/multilingual_files/figure-html/unnamed-chunk-1-1.png" alt="使用法语显示名称和百分比的地区访问构成图，南北两个类别保留原有映射。"></p>
+<pre><code class="language-r">
+fields &lt;- c("slice", "count", "prop", "start", "end", "fill")
+stopifnot(identical(get_layer_data(english, 1)[fields], get_layer_data(french, 1)[fields]))
+</code></pre>
+<h2>地区设置、格式与字体</h2>
+<pre><code class="language-r">
+forma_format(12345.6, "number", lang = "fr")
+</code></pre>
+<pre><code>[1] "12 345,6"
+</code></pre>
+<pre><code class="language-r">
+forma_format(0.125, "percent", lang = "ar")
+</code></pre>
+<pre><code>[1] "١٢٫٥٪"
+</code></pre>
+<pre><code class="language-r">
+forma_format(as.Date("2026-11-26"), "date", lang = "en", date_format = "yyyy-MM-dd")
+</code></pre>
+<pre><code>[1] "2026-11-26"
+</code></pre>
+<pre><code class="language-r">
+diagnosis &lt;- font_check("ABC 2026", family = "sans")
+head(diagnosis[c("path", "index", "fallback", "missing")])
+</code></pre>
+<pre><code>                           path index fallback missing
+1 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+2 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+3 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+4 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+5 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+6 C:\\WINDOWS\\Fonts\\arial.ttf     0    FALSE   FALSE
+</code></pre>
+<p>请把实际的混合文字标签交给 <a href="../reference/font_check.html"><code>font_check()</code></a>。返回结果包括所选字面的文件路径、在字体集合中的索引，以及是否找到相应字形。<code>sans</code> 等通用字族在不同电脑上可能映射到不同字体。简繁体汉字以及地区字形可能需要专门的中日韩字体。ggforma 使用本机已安装的字体。</p>
+<p>阿拉伯语、希伯来语以及文字与数字混排时，会在段落层面处理双向顺序。<code>text_direction</code> 设置段落的基本阅读方向，图形坐标轴方向由绘图者决定。已测试的阿拉伯文和天城文样例中，仅改变颜色可保留连写和字形簇。老挝语与泰语使用 ICU 词典寻找可换行位置。最终效果取决于字体、文字系统、版面宽度和设备。这些多语言样例仍待母语读者审核。</p>
+<p>用户词典可以使用带上下文字段的数据框或带名称的向量。缺少译文时按指定规则回退；不同类别标识可以共享一个译名。内置的五语统计术语表覆盖有限，仍待专业人员复核。词典查询在本地完成。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small>0.1.0 候选版</small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>
