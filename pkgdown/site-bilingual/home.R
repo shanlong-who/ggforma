@@ -11,7 +11,7 @@ build_home_pages <- function(site) {
     pick <- function(en, cn) if (zh) cn else en
     root <- pick("", "../")
     title <- pick("See what a table holds", "读懂一张统计图")
-    heading <- pick("What can a table tell you?", "请回答：")
+    heading <- pick("<span>What can a table</span> <span>tell you?</span>", "请回答：")
     intro <- pick("ggforma turns counts into charts you can read in different languages. Here are 592 students, grouped by hair and eye colour. Which hair-colour group has the highest share of blue eyes?",
                   "图中有 592 名学生，每一列代表一种发色。哪种发色的学生中，蓝眼睛所占的比例最高？")
     explain <- pick("Blond hair. Of 127 blond students, 94 had blue eyes (74%). The height of the blue tile gives the share within that column. The column width tells you how many students had that hair colour.",
@@ -32,10 +32,11 @@ build_home_pages <- function(site) {
       '</p><details><summary>', pick("Read the answer", "看答案"), '</summary><p>', explain,
       '</p></details><div class="actions"><a class="primary" href="gallery/index.html">', pick("Explore the gallery", "浏览相册"),
       '</a><a class="secondary" href="technical.html#installation">', pick("Install ggforma", "安装 ggforma"),
-      ' →</a></div></div><figure><img width="896" height="560" src="', root, 'home-figures/hair-eye-', lang,
+      ' →</a></div></div><div class="hero-graphic"><img class="forma-title-logo" width="208" height="208" src="',
+      root, 'logo.png" alt=""><figure><img width="896" height="560" src="', root, 'home-figures/hair-eye-', lang,
       '.png" alt="', pick("Four columns split by eye colour. Blue covers about three quarters of the blond column.",
       "四列分别展示四种发色。金发组的蓝色方块约占该列四分之三。"), '"><figcaption>', caption,
-      ' <a href="', root, 'home-figures/home-figure.R">', pick("R code", "绘图代码"), '</a></figcaption></figure></section>',
+      ' <a href="', root, 'home-figures/home-figure.R">', pick("R code", "绘图代码"), '</a></figcaption></figure></div></section>',
       '<section class="examples"><h2>', pick("More ways to read a chart", "再看三个例子"), '</h2><div class="examples-grid">',
       paste(cards, collapse = ""), '</div></section><section class="paths"><h2>', pick("Make your own chart", "绘制自己的统计图"),
       '</h2><nav><a href="articles/ggforma.html">', pick("Getting started", "从第一个例子开始"), '</a><a href="articles/themes-and-palettes.html">',

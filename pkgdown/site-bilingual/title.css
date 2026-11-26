@@ -10,10 +10,24 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-.forma-title-row > .forma-title-logo {
+.forma-title-row > .forma-title-logo,
+.hero-graphic > .forma-title-logo {
   display: block;
   flex: none;
-  width: clamp(72px, 9vw, 104px);
+  width: clamp(144px, 18vw, 208px);
   height: auto;
   object-fit: contain;
+}
+.hero-graphic { min-width: 0; }
+.hero-graphic > .forma-title-logo { margin: 0 auto 1rem; }
+.hero h1 {
+  max-width: none;
+  font-size: clamp(2.35rem, 4.5vw, 3.9rem);
+  text-wrap: balance;
+}
+.hero h1 > span { display: inline-block; max-width: 100%; }
+@media (max-width: 600px) {
+  .forma-title-row { flex-wrap: wrap; }
+  .forma-title-row > h1 { flex: 1 1 12ch; }
+  .forma-title-row > .forma-title-logo { margin-inline-start: auto; }
 }

@@ -31,6 +31,7 @@ write_shell <- function(site, target, lang, title, body, active = "") {
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>', html_escape(title), ' · ggforma</title>',
     '<link rel="alternate" hreflang="en" href="', en.url, '"><link rel="alternate" hreflang="zh-CN" href="', zh.url, '">',
     '<link rel="icon" href="', root, 'favicon.ico"><link rel="stylesheet" href="', root, 'forma-site.css">',
+    if (active == "home") paste0('<link rel="stylesheet" href="', root, 'forma-title.css">'),
     '</head><body><a class="skip" href="#main">', pick("Skip to content", "跳到正文"), '</a>',
     '<header class="mast"><div class="mast-inner"><a class="brand" href="', local, 'index.html">ggforma</a><nav aria-label="', pick("Site navigation", "网站导航"), '">', items,
     '</nav><a class="switch" data-language-switch href="', root, other, '" hreflang="', pick("zh-CN", "en"),
@@ -99,7 +100,7 @@ build_public_site <- function(site = "review/release-candidate/site") {
   for (page in originals) add_english_switch(site, page)
   stopifnot(file.copy(file.path(assets, "title.css"), file.path(site, "forma-title.css"), overwrite = TRUE))
   pages <- list.files(site, pattern = "[.]html$", recursive = TRUE)
-  for (page in pages) brand_page_title(site, page)
+  for (page in setdiff(pages, c("index.html", "zh/index.html"))) brand_page_title(site, page)
 }
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
