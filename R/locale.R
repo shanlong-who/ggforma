@@ -153,7 +153,15 @@ forma_format <- function(x, type = c("number", "percent", "date"), lang = NULL,
     time <- if (inherits(x, "Date")) {
       as.POSIXct(format.Date(x, "%Y-%m-%d"), format = "%Y-%m-%d", tz = tz)
     } else x
-    return(stringi::stri_datetime_format(time, date_format, tz = tz, locale = locale_date_icu(parts)))
+    icu_locale <- locale_date_icu(parts)
+    if (Sys.info()[["sysname"]] == "Darwin") {
+      probe <- stringi::stri_datetime_format(.POSIXct(0, "UTC"), "yyyy-MM-dd",
+                                             tz = "UTC", locale = "en_US")
+      if (!identical(probe, "1970-01-01")) {
+        return(mac_date_format(time, date_format, tz, icu_locale))
+      }
+    }
+    return(stringi::stri_datetime_format(time, date_format, tz = tz, locale = icu_locale))
   }
   if (!is.numeric(x) || any(is.infinite(x))) stop("Use finite numeric values or NA.")
   fixed <- !is.null(digits)
