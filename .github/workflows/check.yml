@@ -38,6 +38,16 @@ jobs:
           for (language in c("en", "en_US", "en_GB", "en@numbers=latn", "fr", "ar")) {
             print(c(language, stringi::stri_datetime_format(stamp, c("yyyy-MM-dd", "date_short"), tz = "UTC", locale = language)))
           }
+      - name: Verify the official CRAN macOS binary used in ordinary R installs
+        if: runner.os == 'macOS'
+        shell: Rscript {0}
+        run: |
+          install.packages("stringi", type = "binary", repos = "https://cloud.r-project.org")
+          print(stringi::stri_info())
+          stamp <- as.POSIXct("2026-11-26 12:00:00", tz = "UTC")
+          actual <- stringi::stri_datetime_format(stamp, "yyyy-MM-dd", tz = "UTC", locale = "en")
+          print(actual)
+          stopifnot(identical(actual, "2026-11-26"))
       - name: Check the exact source archive
         shell: bash
         run: |
