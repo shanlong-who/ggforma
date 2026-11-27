@@ -79,6 +79,67 @@ test_that("panel alignment reports incompatible layouts and missing geometry", {
   expect_error(grid::makeContent(frame), "needs a 100 x 80 mm cell")
 })
 
+test_that("compact Base capture improves the four-plot composition", {
+  skip_if_not_installed("gridGraphics")
+  skip_if_not_installed("lattice")
+
+  base <- ~ graphics::plot(women)
+  trellis <- lattice::xyplot(weight ~ height, data = women)
+  scatter <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
+  themed <- scatter + theme_forma()
+  expect_no_warning(
+    plan <- align_forma(base, trellis, scatter, themed, axis = "y", slot = c(70, 50))
+  )
+  expect_gt(min(plan$after[, "top"] - plan$after[, "bottom"]), 15)
+  expect_lte(diff(range(plan$after[, "bottom"])), plan$tolerance)
+  expect_lte(diff(range(plan$after[, "top"])), plan$tolerance)
+
+  wide_margins <- ~ {
+    graphics::par(mar = c(5.1, 4.1, 4.1, 2.1))
+    graphics::plot(women)
+  }
+  expect_warning(
+    cramped <- align_forma(wide_margins, trellis, scatter, themed, axis = "y", slot = c(70, 50)),
+    "Small data panel: height .* mm \\(graphic 1\\)"
+  )
+  expect_lt(max(cramped$after[, "top"] - cramped$after[, "bottom"]), 5)
+})
+
+test_that("Base captures honor explicit margins and retain recorded layouts", {
+  skip_if_not_installed("gridGraphics")
+
+  slot <- c(100, 80)
+  check <- function(parameter) {
+    inches <- NULL
+    base <- function() {
+      graphics::par(parameter)
+      graphics::plot(women, main = "Height and weight")
+      inches <<- graphics::par("mai")
+    }
+    fresh <- align_forma(base, slot = slot)
+    mm <- inches * 25.4
+    expect_equal(unname(fresh$before[1L, ]),
+                 c(mm[2L], slot[1L] - mm[4L], mm[1L], slot[2L] - mm[3L]),
+                 tolerance = 0.001)
+    fresh
+  }
+  lines <- check(list(mar = c(4, 5, 3, 2), mgp = c(2.5, 0.7, 0)))
+  physical <- check(list(mai = c(0.8, 1, 0.6, 0.4)))
+  expect_equal(unname(physical$before[1L, "left"]), 25.4, tolerance = 0.001)
+
+  grDevices::pdf(NULL, width = slot[1L] / 25.4, height = slot[2L] / 25.4)
+  caller <- grDevices::dev.cur()
+  on.exit(grDevices::dev.off(caller))
+  grDevices::dev.control(displaylist = "enable")
+  graphics::par(mar = c(4, 5, 3, 2), mgp = c(2.5, 0.7, 0))
+  graphics::plot(women, main = "Height and weight")
+  record <- grDevices::recordPlot()
+  recorded <- align_forma(record, slot = slot)
+  expect_equal(recorded$before, lines$before, tolerance = 0.001)
+  expect_identical(grDevices::dev.cur(), caller)
+  expect_identical(grDevices::recordPlot(), record)
+})
+
 test_that("failing Base measurements restore the caller's page and devices", {
   skip_if_not_installed("gridGraphics")
   grDevices::pdf(NULL)

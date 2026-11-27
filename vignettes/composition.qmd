@@ -51,6 +51,28 @@ if (can.capture) {
 
 ## Align the actual data panels
 
+Use `ggplus(..., align = "panel")` for a regular grid that adapts to the output size.
+Within a row the panel tops and bottoms align. Within a column the left and right
+edges align. Print the figure to preview it, then supply the same object to
+`ggsave()` with the dimensions of the final figure.
+
+```{r}
+#| fig-height: 6
+if (can.capture) {
+  figure <- ggplus(base, trellis, scatter, scatter + theme_minimal(),
+                   ncol = 2, align = "panel")
+  figure + plot_annotation(title = "Three graphics systems")
+  ggsave(file.path(tempdir(), "aligned-grid.pdf"), figure,
+         width = 160, height = 145, units = "mm", device = grDevices::pdf)
+}
+```
+
+The aligned grid behaves as a single patchwork element. Add annotations or
+combine it with another figure using the usual patchwork operators. Set each
+child's theme, axis settings and labels before assembling the grid.
+
+### Set exact child dimensions
+
 Pass the original inputs to `align_forma()`. In a row, `axis = "y"` matches the upper and lower edges. In a stack, `axis = "x"` matches the left and right edges. `axis = "both"` matches all edges relative to each plot's own slot. `before` and `after` report the edges in millimetres from the lower left of each slot. Axis limits and tick values stay as set in each original plot.
 
 Use equal allocations along the matched axis. This example reserves 86 × 68 mm for each child, then adds space for the title, tags and footnote. Rerun measurement when the device, font settings, or intended slot size changes.

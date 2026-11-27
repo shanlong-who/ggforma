@@ -45,7 +45,7 @@ reference:
   - title: Typography
     contents: [markup_grob, formula_grob, geom_markup, element_markup]
   - title: Composition
-    contents: [as_forma, ggassemble, align_forma, annotation_forma]
+    contents: [as_forma, ggplus, ggassemble, align_forma, annotation_forma]
   - title: Internationalization
     contents: [locale_forma, locale_info, forma_dictionary, forma_translate, forma_labels, forma_format, extract_plot_text, font_check, forma_device_info]
   - title: Design

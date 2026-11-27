@@ -1,3 +1,11 @@
+# Development version
+
+* `ggplus(align = "panel")` aligns regular grids of mixed graphics using the
+  space available when the figure is drawn.
+* Exact panel alignment starts Base R formulas and callbacks with compact
+  margins. Explicit graphics settings take precedence. Small panels report
+  their dimensions and the inputs that limit the available space.
+
 # ggforma 0.2.0
 
 ## Composition

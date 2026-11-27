@@ -33,8 +33,16 @@
 #'   changing the output device, font settings or slot dimensions.
 #'
 #'   The engine measures and lays out each child at its new viewport size.
-#'   Base callbacks execute once and the resulting drawing is replayed at
-#'   each size. Unsupported Base drawing operations depend on gridGraphics.
+#'   Base formulas and callbacks start with compact margins and axis spacing
+#'   on the capture device. Settings supplied inside the drawing, including
+#'   `par(mar = ...)` and `par(mai = ...)`, take precedence. Existing
+#'   recorded plots keep their original settings. Base callbacks execute
+#'   once and the resulting drawing is replayed at each size. Unsupported
+#'   Base drawing operations depend on gridGraphics.
+#'
+#'   An aligned panel narrower or shorter than 15 mm triggers a warning.
+#'   Increase the slot and output size or reduce the margins on the
+#'   graphics identified in the warning.
 #'   Lattice panels may be redrawn while sizing. Automatic identification
 #'   supports one panel. Use ordinary composition for fixed-aspect ggplots,
 #'   non-filling Lattice panels and faceted or multi-panel figures. Padding
@@ -67,28 +75,50 @@ align_forma <- function(..., plots = NULL, slot, axis = c("both", "x", "y"),
     stop("Supply one insets entry per graphic.", call. = FALSE)
   }
   items <- seq_along(inputs)
-  prepare <- function(i) {
-    alignment_input(inputs[[i]], insets[[i]], slot, device)
-  }
-  adapted <- lapply(items, function(i) alignment_context(i, prepare(i)))
+  group <- rep.int(1L, length(items))
+  groups <- list(if (axis != "y") group, if (axis != "x") group)
+  adapted <- alignment_inputs(inputs, insets, slot, device)
+  plan <- alignment_parts(adapted, slot, groups, device, tolerance)
+  children <- lapply(plan$pictures, alignment_wrap, slot = slot, tolerance = tolerance)
+  list(plots = children, before = plan$before, after = plan$after,
+       slot = slot, axis = axis, tolerance = tolerance)
+}
+
+alignment_inputs <- function(inputs, insets, slot, device) {
+  adapted <- lapply(seq_along(inputs), function(i) {
+    alignment_context(i, alignment_input(inputs[[i]], insets[[i]], slot, device))
+  })
+  stats::setNames(adapted, names(inputs))
+}
+
+alignment_parts <- function(adapted, slot, groups, device = NULL, tolerance = 0.1) {
+  items <- seq_along(adapted)
   measure <- function(i, size, capture = FALSE) {
     alignment_context(i, alignment_measure(adapted[[i]], size, device, capture))
   }
 
   before <- t(vapply(items, measure, numeric(4), size = slot))
-  dims <- switch(axis, x = 1L, y = 2L, both = 1:2)
+  dims <- which(lengths(groups) > 0L)
   start <- c(1L, 3L)[dims]
   end <- start + 1L
-  lower <- apply(before[, start, drop = FALSE], 2L, max)
-  upper <- apply(before[, end, drop = FALSE], 2L, min)
-  span <- upper - lower
-  if (any(span <= 0)) stop("The common data region is empty. Increase the slot size.", call. = FALSE)
+  target <- before
+  for (j in seq_along(dims)) {
+    group <- groups[[dims[j]]]
+    target[, start[j]] <- stats::ave(before[, start[j]], group, FUN = max)
+    target[, end[j]] <- stats::ave(before[, end[j]], group, FUN = min)
+  }
+  spans <- target[, end, drop = FALSE] - target[, start, drop = FALSE]
+  if (any(spans <= 0)) {
+    stop("The common data region is empty. Increase the available space or reduce plot margins.",
+         call. = FALSE)
+  }
 
   positions <- before
   children <- vector("list", length(items))
   for (i in items) {
     size <- slot
     edges <- before[i, ]
+    span <- spans[i, ]
     for (attempt in seq_len(12L)) {
       change <- span - (edges[end] - edges[start])
       if (all(abs(change) <= tolerance / 4)) break
@@ -99,19 +129,46 @@ align_forma <- function(..., plots = NULL, slot, axis = c("both", "x", "y"),
     measured <- measure(i, size, capture = TRUE)
     edges <- measured$edges
     offset <- numeric(2)
-    offset[dims] <- lower - edges[start]
+    offset[dims] <- target[i, start] - edges[start]
     if (any(offset < -tolerance | offset + size > slot + tolerance) ||
         any(abs(edges[end] - edges[start] - span) > tolerance / 2)) {
       stop("Could not match graphic ", i, " within the slot. Review its margins and aspect.",
            call. = FALSE)
     }
     positions[i, ] <- edges + rep(offset, each = 2L)
-    children[[i]] <- alignment_wrap(measured$picture, size, offset, slot, tolerance)
+    children[[i]] <- alignment_picture(measured$picture, size, offset)
   }
-  names(children) <- names(inputs)
-  rownames(before) <- rownames(positions) <- names(inputs)
-  list(plots = children, before = before, after = positions, slot = slot, axis = axis,
-       tolerance = tolerance)
+  names(children) <- names(adapted)
+  rownames(before) <- rownames(positions) <- names(adapted)
+  alignment_check_panel_size(before, positions, groups)
+  list(pictures = children, before = before, after = positions)
+}
+
+alignment_check_panel_size <- function(before, after, groups) {
+  sizes <- after[, c(2L, 4L), drop = FALSE] - after[, c(1L, 3L), drop = FALSE]
+  smallest <- apply(sizes, 2L, min)
+  small <- which(smallest < 15)
+  if (!length(small)) return(invisible())
+
+  details <- vapply(small, function(dimension) {
+    start <- 2L * dimension - 1L
+    end <- start + 1L
+    plot <- which.min(sizes[, dimension])
+    group <- groups[[dimension]]
+    limiting <- if (length(group)) {
+      members <- which(group == group[plot])
+      unique(members[c(which.max(before[members, start]), which.min(before[members, end]))])
+    } else {
+      plot
+    }
+    paste0(c("width", "height")[dimension], " ",
+           formatC(smallest[dimension], format = "f", digits = 1), " mm (",
+           if (length(limiting) == 1L) "graphic " else "graphics ",
+           paste(limiting, collapse = ", "), ")")
+  }, character(1))
+  warning("Small data panel: ", paste(details, collapse = "; "),
+          ". Increase the available space or reduce the limiting plot margins.",
+          call. = FALSE)
 }
 
 alignment_context <- function(i, expr) {
@@ -144,7 +201,7 @@ alignment_input <- function(plot, insets, slot, device) {
   if (inherits(plot, "formula") || inherits(plot, "recordedplot") || is.function(plot)) {
     if (!requireNamespace("gridGraphics", quietly = TRUE)) stop("Install the 'gridGraphics' package.")
     record <- composition_device(slot[1] / 25.4, slot[2] / 25.4,
-      function(id) composition_base_record(plot, id), open = device)
+      function(id) composition_base_record(plot, id, compact = TRUE), open = device)
     return(list(kind = "base", plot = record))
   }
   stop("No panel recognized. Supply manual insets for a Grid grob or use cell layout.")
@@ -223,12 +280,15 @@ drawDetails.forma_panel_probe <- function(x, recording) {
   x$measurement$edges <- alignment_viewport_edges()
 }
 
-alignment_wrap <- function(picture, size, offset, slot, tolerance) {
-  contents <- grid::grobTree(picture, vp = grid::viewport(
+alignment_picture <- function(picture, size, offset) {
+  grid::grobTree(picture, vp = grid::viewport(
     x = grid::unit(offset[1], "mm"), y = grid::unit(offset[2], "mm"),
     width = grid::unit(size[1], "mm"), height = grid::unit(size[2], "mm"),
     just = c("left", "bottom")))
-  frame <- grid::gTree(contents = contents, slot = slot, tolerance = tolerance,
+}
+
+alignment_wrap <- function(picture, slot, tolerance) {
+  frame <- grid::gTree(contents = picture, slot = slot, tolerance = tolerance,
                        cl = "forma_panel_slot")
   wrap_elements(full = frame) + ggplot2::theme(plot.margin = ggplot2::margin(0, 0, 0, 0))
 }

@@ -115,12 +115,15 @@ composition_echo <- function(record, newpage = TRUE) {
   gridGraphics::grid.echo(record, newpage = newpage, device = open_replay)
 }
 
-composition_base_record <- function(x, device) {
+composition_base_record <- function(x, device, compact = FALSE) {
   if (inherits(x, "recordedplot")) return(x)
   if (inherits(x, "formula") && length(x) != 2L) {
     stop("Use a one-sided Base drawing formula such as ~plot(x, y).", call. = FALSE)
   }
   grDevices::dev.control(displaylist = "enable")
+  if (compact) {
+    graphics::par(mar = c(3.2, 3.6, 2, 0.8), mgp = c(2, 0.6, 0))
+  }
   if (inherits(x, "formula")) eval(x[[2L]], envir = environment(x)) else x()
   if (grDevices::dev.cur() != device) {
     stop("The Base callback changed the capture device. Keep device management outside it.",

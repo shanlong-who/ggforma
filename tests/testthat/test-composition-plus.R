@@ -1,0 +1,79 @@
+test_that("ggplus aligns actual SVG panel edges at two output sizes", {
+  skip_if_not_installed("gridGraphics")
+  skip_if_not_installed("lattice")
+  skip_if_not_installed("svglite")
+  calls <- 0L
+  fills <- c("#E4F0EA", "#E7EDF7", "#FBF0D9", "#EDE2F2")
+  base <- function() {
+    calls <<- calls + 1L
+    graphics::plot(women, type = "n", bty = "n")
+    region <- graphics::par("usr")
+    graphics::rect(region[1], region[3], region[2], region[4], col = fills[1], border = NA)
+    graphics::points(women)
+  }
+  trellis <- lattice::xyplot(weight ~ height, women, panel = function(...) {
+    grid::grid.rect(gp = grid::gpar(fill = fills[2], col = NA))
+    lattice::panel.xyplot(...)
+  })
+  scatter <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
+  panel_fill <- function(colour) {
+    ggplot2::theme(panel.background = ggplot2::element_rect(fill = colour, colour = NA))
+  }
+  figure <- ggplus(base, trellis, scatter + panel_fill(fills[3]),
+                   scatter + theme_forma() + panel_fill(fills[4]), ncol = 2, align = "panel")
+  expect_identical(calls, 0L)
+  panel_heights <- vapply(list(c(169, 135), c(190, 150)), function(size) {
+    path <- tempfile(fileext = ".svg")
+    on.exit(unlink(path))
+    ggplot2::ggsave(path, figure, device = svglite::svglite,
+                    width = size[1], height = size[2], units = "mm")
+    doc <- xml2::read_xml(path)
+    edges <- t(vapply(fills, function(fill) {
+      query <- sprintf("//*[local-name()='rect' and contains(@style,'%s')]", fill)
+      node <- xml2::xml_find_all(doc, query)
+      expect_length(node, 1L)
+      values <- as.numeric(vapply(c("x", "width", "y", "height"),
+                                   function(key) xml2::xml_attr(node, key), ""))
+      c(values[1], sum(values[1:2]), values[3], sum(values[3:4])) * 25.4 / 72
+    }, numeric(4)))
+    expect_lt(max(abs(edges[1, 3:4] - edges[2, 3:4]),
+                  abs(edges[3, 3:4] - edges[4, 3:4]),
+                  abs(edges[1, 1:2] - edges[3, 1:2]),
+                  abs(edges[2, 1:2] - edges[4, 1:2])), 0.1)
+    min(edges[, 4] - edges[, 3])
+  }, numeric(1))
+  expect_identical(calls, 1L)
+  expect_gt(panel_heights[2], panel_heights[1] + 5)
+})
+
+test_that("ggplus supports cell layout and native patchwork operators", {
+  p <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
+  expect_s3_class(ggplus(list(p, p), ncol = 2), "patchwork")
+  expect_error(ggplus(p, ncol = 0), "positive integer")
+  expect_error(ggplus(p, ncol = 1.5), "positive integer")
+  expect_error(ggplus(p, align = "other"), "arg")
+
+  figure <- ggplus(p, p + theme_forma(), ncol = 2, align = "panel")
+  combinations <- list(figure + patchwork::plot_annotation(title = "Two panels"),
+                       figure + p, figure | p, figure / p)
+  for (item in combinations) {
+    expect_s3_class(item, "patchwork")
+    path <- tempfile(fileext = ".pdf")
+    ggplot2::ggsave(path, item, device = grDevices::pdf,
+                    width = 250, height = 180, units = "mm")
+    expect_gt(file.info(path)$size, 1000)
+    unlink(path)
+  }
+})
+
+test_that("ggplus reports a panel that is too narrow on the output device", {
+  p <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
+  figure <- ggplus(p, p, ncol = 2, align = "panel")
+  path <- tempfile(fileext = ".pdf")
+  on.exit(unlink(path))
+  expect_warning(
+    ggplot2::ggsave(path, figure, device = grDevices::pdf,
+                    width = 52, height = 80, units = "mm"),
+    "Small data panel: width .* mm \\(graphic 1\\)"
+  )
+})

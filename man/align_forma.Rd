@@ -59,8 +59,16 @@ space for patchwork margins, tags and annotations. Re-run alignment if
 changing the output device, font settings or slot dimensions.
 
 The engine measures and lays out each child at its new viewport size.
-Base callbacks execute once and the resulting drawing is replayed at
-each size. Unsupported Base drawing operations depend on gridGraphics.
+Base formulas and callbacks start with compact margins and axis spacing
+on the capture device. Settings supplied inside the drawing, including
+\code{par(mar = ...)} and \code{par(mai = ...)}, take precedence. Existing
+recorded plots keep their original settings. Base callbacks execute
+once and the resulting drawing is replayed at each size. Unsupported
+Base drawing operations depend on gridGraphics.
+
+An aligned panel narrower or shorter than 15 mm triggers a warning.
+Increase the slot and output size or reduce the margins on the
+graphics identified in the warning.
 Lattice panels may be redrawn while sizing. Automatic identification
 supports one panel. Use ordinary composition for fixed-aspect ggplots,
 non-filling Lattice panels and faceted or multi-panel figures. Padding
