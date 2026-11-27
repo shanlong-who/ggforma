@@ -14,10 +14,11 @@ ggforma requires R 4.3.0 or later. Use the CRAN installer when the version you n
 install.packages("ggforma")
 ```
 
-For local review of the combined 0.2.0 candidate, use the supplied source archive after installing the dependencies listed in its DESCRIPTION.
+Install the [GitHub release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.1) for the 0.2.1 composition updates.
 
 ```r
-install.packages("ggforma_0.2.0.tar.gz", repos = NULL, type = "source")
+install.packages("remotes")
+remotes::install_github("shanlong-who/ggforma@v0.2.1")
 ```
 
 ## Start with an ordinary ggplot
@@ -94,6 +95,8 @@ ggpie(visits, "site", "count", .legend = TRUE) +
 Choose `theme_forma(preset = "journal")` for compact print figures or match `mode = "dark"` on both theme and scale for slides. Use `font_check()` for the actual text and local family and `forma_device_info()` for the active device. Windows RStudio users can select the AGG graphics backend for positioned glyphs.
 
 ## Combine graphics for a report
+
+Use `ggplus(..., ncol = 2, align = "panel")` to align a grid of Base R, Lattice and ggplot2 graphics. The same object adapts to the space available in a preview or export. The [English guide](https://shanlong-who.github.io/ggforma/articles/composition.html) and [Chinese guide](https://shanlong-who.github.io/ggforma/zh/articles/composition.html) include a runnable two-by-two example.
 
 Use `as_forma()` to bring a Base R or Lattice plot into a patchwork. `|` makes a row, `/` makes a column and `+` adds layouts and annotations. For Base capture, install the optional gridGraphics package.
 

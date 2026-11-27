@@ -1,44 +1,43 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Align plots from three graphics systems · ggforma</title><link rel="alternate" hreflang="en" href="../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../zh/articles/composition.html"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../forma-site.css"><link rel="stylesheet" href="../forma-title.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="../index.html">ggforma</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html">Gallery</a><a href="../articles/index.html" aria-current="page">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/articles/composition.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>Align plots from three graphics systems</h1><img class="forma-title-logo" src="../logo.png" width="104" height="104" alt=""></div><p>Base R, Lattice and ggplot2 show the same road-test data. The three shaded plotting regions share their top and bottom edges.</p><figure class="feature-figure"><img src="../gallery/figures/composition-alignment.png" alt="Base R, Lattice and ggplot2 show the same road-test data. The three shaded plotting regions share their top and bottom edges."><figcaption><a href="../gallery/figures/composition-alignment.png">PNG</a> · <a href="../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">Open in the gallery</a></figcaption></figure><h2>Try the example</h2><p>Install gridGraphics for Base R capture. Pass the original plots to align_forma() and use axis = &quot;y&quot; for a row. The slot argument is in millimetres. The returned plots can be combined with patchwork's | operator. Give the exported figure enough room for all three slots and remeasure on the output device.</p><pre><code>library(ggforma)
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Align a 2 × 2 grid with ggplus() · ggforma</title><link rel="alternate" hreflang="en" href="../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../zh/articles/composition.html"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../forma-site.css"><link rel="stylesheet" href="../forma-title.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="../index.html">ggforma</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html">Gallery</a><a href="../articles/index.html" aria-current="page">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/articles/composition.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>Align a 2 × 2 grid with ggplus()</h1><img class="forma-title-logo" src="../logo.png" width="104" height="104" alt=""></div><p>Base R, Lattice and two ggplot2 styles show the same height and weight data. In each row the top and bottom edges line up. In each column the left and right edges line up.</p><figure class="feature-figure"><img src="../gallery/figures/composition-alignment.png" alt="Base R, Lattice and two ggplot2 styles show the same height and weight data. In each row the top and bottom edges line up. In each column the left and right edges line up."><figcaption><a href="../gallery/figures/composition-alignment.png">PNG</a> · <a href="../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">Open in the gallery</a></figcaption></figure><h2>Try the example</h2><p>Install gridGraphics to capture Base R plots. Pass the four original plots to ggplus() and set ncol = 2 and align = &quot;panel&quot;. The script saves a PNG and leaves the figure available for preview and export.</p><pre><code>library(ggforma)
 library(ggplot2)
 library(lattice)
 library(patchwork)
 
-# Install the optional gridGraphics package for Base R capture.
-base.plot &lt;- ~ {
-  par(mar = c(4, 4.2, 2.4, 1))
-  plot(mpg ~ wt, mtcars, type = &quot;n&quot;, main = &quot;Base R&quot;,
-       xlab = &quot;Weight (1,000 lb)&quot;, ylab = &quot;Miles per gallon&quot;)
-  region &lt;- par(&quot;usr&quot;)
-  rect(region[1], region[3], region[2], region[4], col = &quot;#E4F0EA&quot;, border = NA)
-  points(mpg ~ wt, mtcars, pch = 19, col = &quot;#235641&quot;)
-}
-lattice.plot &lt;- xyplot(
-  mpg ~ wt, mtcars, main = &quot;Lattice&quot;, xlab = &quot;Weight (1,000 lb)&quot;,
-  ylab = &quot;Miles per gallon&quot;, col = &quot;#0072B2&quot;, pch = 16,
-  par.settings = list(panel.background = list(col = &quot;#E7EDF7&quot;))
-)
-ggplot.panel &lt;- ggplot(mtcars, aes(wt, mpg)) +
-  geom_point(colour = &quot;#874E00&quot;, size = 2) +
-  scale_y_continuous(labels = function(x) sprintf(&quot;%05.1f&quot;, x)) +
-  labs(title = &quot;ggplot2&quot;, x = &quot;Weight (1,000 lb)&quot;, y = &quot;Miles per gallon&quot;) +
-  theme_forma() + theme(panel.background = element_rect(fill = &quot;#FBF0D9&quot;, colour = NA))
+# Install gridGraphics for Base R capture.
+p1 &lt;- ~plot(women)
+p2 &lt;- xyplot(weight ~ height, data = women)
+p3 &lt;- ggplot(women, aes(height, weight)) + geom_point()
+p4 &lt;- p3 + theme_forma()
+figure &lt;- ggplus(p1, p2, p3, p4, ncol = 2, align = &quot;panel&quot;)
 
-png_device &lt;- function(filename, width, height, bg = &quot;white&quot;, ...) {
-  ragg::agg_png(filename, width = width, height = height, units = &quot;in&quot;,
-                res = 144, background = bg)
-}
+# Enter figure in the R console to preview it.
 
-render_example &lt;- function(file, device = png_device) {
-  plan &lt;- align_forma(base.plot, lattice.plot, ggplot.panel,
-                      slot = c(86, 68), axis = &quot;y&quot;, device = device)
-  panels &lt;- plan$plots
-  figure &lt;- (panels[[1]] | panels[[2]] | panels[[3]]) +
-    annotation_forma(title = &quot;**Vehicle weight and fuel economy**&quot;,
-                     caption = &quot;**Source**: Motor Trend road tests (mtcars).&quot;)
-  ggsave(file, figure, width = 11.4, height = 3.65, units = &quot;in&quot;,
-         device = device, bg = &quot;white&quot;)
+render_example &lt;- function(file, device = ragg::agg_png) {
+  ggsave(file, figure, width = 190, height = 150, units = &quot;mm&quot;,
+         device = device, dpi = 144, bg = &quot;white&quot;)
 }
 
 png.file &lt;- file.path(tempdir(), &quot;composition-alignment.png&quot;)
 render_example(png.file)
-png.file</code></pre><p><a href="../gallery/code/composition-alignment.R">Download R script</a></p><p>For a vertical stack use axis = &quot;x&quot; and patchwork's / operator. This aligns the left and right edges. The individual axes retain their own labels and breaks.</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">0.2.0 GitHub release</a></small></div><nav aria-label="More information"><a href="../technical.html">Technical overview</a><a href="../news/index.html">News</a><a href="../authors.html">Author and citation</a><a href="../LICENSE-text.html">Licence</a></nav></footer></body></html>
+png.file</code></pre><p><a href="../gallery/code/composition-alignment.R">Download R script</a></p><p>Base R drawings start with compact margins. Any par() settings in your drawing code take precedence. A panel narrower or shorter than 15 mm triggers a warning with its size and the limiting plots.</p><h2>Preview and export the same figure</h2>
+<p>Enter this line in the R console. The panels are measured again when the Plots pane changes size.</p>
+<pre><code class="language-r">figure
+</code></pre>
+<p>Export the same object with the overall figure dimensions. No per-panel slot is needed.</p>
+<pre><code class="language-r">ggsave(&quot;women-aligned.png&quot;, figure, width = 190, height = 150,
+       units = &quot;mm&quot;, dpi = 144, device = ragg::agg_png)
+ggsave(&quot;women-aligned.svg&quot;, figure, width = 190, height = 150,
+       units = &quot;mm&quot;, device = svglite::svglite)
+ggsave(&quot;women-aligned.pdf&quot;, figure, width = 190, height = 150,
+       units = &quot;mm&quot;, device = grDevices::cairo_pdf)
+</code></pre>
+<h2>Keep a fixed size or use patchwork operators</h2>
+<p>Use <code>align_forma()</code> when each child needs a fixed physical width and height or when you want to inspect the measured edges. Use <code>|</code> for a row, <code>/</code> for a stack and <code>+</code> to add an annotation. You can also combine an entire <code>ggplus()</code> grid with another plot.</p>
+<pre><code class="language-r">plan &lt;- align_forma(p1, p2, p3, p4, axis = &quot;both&quot;, slot = c(80, 65))
+p &lt;- plan$plots
+fixed &lt;- ((p[[1]] | p[[2]]) / (p[[3]] | p[[4]])) +
+  plot_annotation(title = &quot;Height and weight&quot;)
+ggsave(&quot;women-fixed.pdf&quot;, fixed, width = 174, height = 148,
+       units = &quot;mm&quot;, device = grDevices::pdf)
+</code></pre>
+</main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.1">0.2.1 GitHub release</a></small></div><nav aria-label="More information"><a href="../technical.html">Technical overview</a><a href="../news/index.html">News</a><a href="../authors.html">Author and citation</a><a href="../LICENSE-text.html">Licence</a></nav></footer></body></html>

@@ -1,44 +1,43 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>对齐三种绘图系统的绘图区 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/composition.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/composition.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>对齐三种绘图系统的绘图区</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div><p>用 Base R、Lattice 和 ggplot2 绘制同一组汽车数据。三块底色标出了绘图区，它们的上下边缘已对齐。</p><figure class="feature-figure"><img src="../../gallery/figures/composition-alignment.png" alt="用 Base R、Lattice 和 ggplot2 绘制同一组汽车数据。三块底色标出了绘图区，它们的上下边缘已对齐。"><figcaption><a href="../../gallery/figures/composition-alignment.png">PNG</a> · <a href="../../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">在相册中查看</a></figcaption></figure><h2>运行示例</h2><p>捕获 Base R 图形需要安装 gridGraphics。把原始图形交给 align_forma()，横排时用 axis = &quot;y&quot; 对齐上下边缘。slot 的单位是毫米。拿到对齐后的图形后，仍可用 patchwork 的 | 横向拼接。导出时要为三幅图留出足够空间，并用导出设备重新测量。</p><pre><code>library(ggforma)
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用 ggplus() 对齐四张图 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/composition.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/composition.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>用 ggplus() 对齐四张图</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div><p>这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。同一行的绘图区上下对齐，同一列的绘图区左右对齐。</p><figure class="feature-figure"><img src="../../gallery/figures/composition-alignment.png" alt="这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。同一行的绘图区上下对齐，同一列的绘图区左右对齐。"><figcaption><a href="../../gallery/figures/composition-alignment.png">PNG</a> · <a href="../../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">在相册中查看</a></figcaption></figure><h2>运行示例</h2><p>先安装 gridGraphics，以便捕获 Base R 图形。把四张原图交给 ggplus()，设 ncol = 2 和 align = &quot;panel&quot;。脚本会生成一张 PNG，同时留下 figure 对象，可用它预览或继续导出。</p><pre><code>library(ggforma)
 library(ggplot2)
 library(lattice)
 library(patchwork)
 
-# Install the optional gridGraphics package for Base R capture.
-base.plot &lt;- ~ {
-  par(mar = c(4, 4.2, 2.4, 1))
-  plot(mpg ~ wt, mtcars, type = &quot;n&quot;, main = &quot;Base R&quot;,
-       xlab = &quot;Weight (1,000 lb)&quot;, ylab = &quot;Miles per gallon&quot;)
-  region &lt;- par(&quot;usr&quot;)
-  rect(region[1], region[3], region[2], region[4], col = &quot;#E4F0EA&quot;, border = NA)
-  points(mpg ~ wt, mtcars, pch = 19, col = &quot;#235641&quot;)
-}
-lattice.plot &lt;- xyplot(
-  mpg ~ wt, mtcars, main = &quot;Lattice&quot;, xlab = &quot;Weight (1,000 lb)&quot;,
-  ylab = &quot;Miles per gallon&quot;, col = &quot;#0072B2&quot;, pch = 16,
-  par.settings = list(panel.background = list(col = &quot;#E7EDF7&quot;))
-)
-ggplot.panel &lt;- ggplot(mtcars, aes(wt, mpg)) +
-  geom_point(colour = &quot;#874E00&quot;, size = 2) +
-  scale_y_continuous(labels = function(x) sprintf(&quot;%05.1f&quot;, x)) +
-  labs(title = &quot;ggplot2&quot;, x = &quot;Weight (1,000 lb)&quot;, y = &quot;Miles per gallon&quot;) +
-  theme_forma() + theme(panel.background = element_rect(fill = &quot;#FBF0D9&quot;, colour = NA))
+# Install gridGraphics for Base R capture.
+p1 &lt;- ~plot(women)
+p2 &lt;- xyplot(weight ~ height, data = women)
+p3 &lt;- ggplot(women, aes(height, weight)) + geom_point()
+p4 &lt;- p3 + theme_forma()
+figure &lt;- ggplus(p1, p2, p3, p4, ncol = 2, align = &quot;panel&quot;)
 
-png_device &lt;- function(filename, width, height, bg = &quot;white&quot;, ...) {
-  ragg::agg_png(filename, width = width, height = height, units = &quot;in&quot;,
-                res = 144, background = bg)
-}
+# Enter figure in the R console to preview it.
 
-render_example &lt;- function(file, device = png_device) {
-  plan &lt;- align_forma(base.plot, lattice.plot, ggplot.panel,
-                      slot = c(86, 68), axis = &quot;y&quot;, device = device)
-  panels &lt;- plan$plots
-  figure &lt;- (panels[[1]] | panels[[2]] | panels[[3]]) +
-    annotation_forma(title = &quot;**Vehicle weight and fuel economy**&quot;,
-                     caption = &quot;**Source**: Motor Trend road tests (mtcars).&quot;)
-  ggsave(file, figure, width = 11.4, height = 3.65, units = &quot;in&quot;,
-         device = device, bg = &quot;white&quot;)
+render_example &lt;- function(file, device = ragg::agg_png) {
+  ggsave(file, figure, width = 190, height = 150, units = &quot;mm&quot;,
+         device = device, dpi = 144, bg = &quot;white&quot;)
 }
 
 png.file &lt;- file.path(tempdir(), &quot;composition-alignment.png&quot;)
 render_example(png.file)
-png.file</code></pre><p><a href="../../gallery/code/composition-alignment.R">下载 R 脚本</a></p><p>竖排时，用 axis = &quot;x&quot; 对齐左右边缘，再用 patchwork 的 / 叠放。各图仍使用自己的坐标轴标签和刻度。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">0.2.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>
+png.file</code></pre><p><a href="../../gallery/code/composition-alignment.R">下载 R 脚本</a></p><p>Base R 图默认使用紧凑边距。绘图代码里自己设的 par() 优先。绘图区的宽或高低于 15 mm 时，提示会给出实际尺寸，并指出哪张图占用了空间。</p><h2>用同一个对象预览和导出</h2>
+<p>在 R 控制台运行下面这行。改变 Plots 窗格大小时，会按可用空间重新计算绘图区。</p>
+<pre><code class="language-r">figure
+</code></pre>
+<p>导出时沿用这个对象，只需指定整张图的宽高，无需填写每张子图的 slot。</p>
+<pre><code class="language-r">ggsave(&quot;women-aligned.png&quot;, figure, width = 190, height = 150,
+       units = &quot;mm&quot;, dpi = 144, device = ragg::agg_png)
+ggsave(&quot;women-aligned.svg&quot;, figure, width = 190, height = 150,
+       units = &quot;mm&quot;, device = svglite::svglite)
+ggsave(&quot;women-aligned.pdf&quot;, figure, width = 190, height = 150,
+       units = &quot;mm&quot;, device = grDevices::cairo_pdf)
+</code></pre>
+<h2>固定子图尺寸与 patchwork 拼法</h2>
+<p>如果每张子图需要固定的物理尺寸，或想查看对齐前后的边界坐标，可以用 <code>align_forma()</code>。<code>|</code> 把两张图并排，<code>/</code> 把两排图上下放在一起，<code>+</code> 可以加总标题。也可以把 <code>ggplus()</code> 生成的整组图继续与其他图拼接。</p>
+<pre><code class="language-r">plan &lt;- align_forma(p1, p2, p3, p4, axis = &quot;both&quot;, slot = c(80, 65))
+p &lt;- plan$plots
+fixed &lt;- ((p[[1]] | p[[2]]) / (p[[3]] | p[[4]])) +
+  plot_annotation(title = &quot;Height and weight&quot;)
+ggsave(&quot;women-fixed.pdf&quot;, fixed, width = 174, height = 148,
+       units = &quot;mm&quot;, device = grDevices::pdf)
+</code></pre>
+</main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.1">0.2.1 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

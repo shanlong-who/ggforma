@@ -140,6 +140,7 @@ build_feature_guides <- function(site, examples) {
                       paste0("![", title, "](../gallery/figures/", id, ".png)"), "",
                       "## Try the example", "", feature$instructions[i], "",
                       "```r", code, "```", "", feature$detail[i], "", extra)
+        markdown <- trimws(paste(markdown, collapse = "\n"), which = "right")
         writeLines(enc2utf8(markdown), file.path(site, "articles", paste0(feature$guide, ".md")),
                    useBytes = TRUE)
       }
