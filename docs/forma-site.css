@@ -6,3 +6,4 @@ h1,h2,h3{line-height:1.16;text-wrap:balance}h1,h2,.tile-title{font-family:var(--
 @media(max-width:800px){.mast-inner{gap:1rem;flex-wrap:wrap;padding-top:.6rem;padding-bottom:.55rem}.mast nav{order:3;width:100%;gap:.4rem 1.1rem}.hero{grid-template-columns:1fr;gap:1.5rem}.hero h1{max-width:14ch}.examples-grid{grid-template-columns:repeat(2,1fr)}.sitefoot{align-items:flex-start;flex-direction:column}}
 @media(max-width:540px){body{font-size:16px}.hero{padding-top:2rem}.hero h1{font-size:2.9rem}.examples-grid{grid-template-columns:1fr}.reading th,.reading td{padding:.4em}.sitefoot nav{gap:.5rem 1rem}}
 @media print{.mast,.sitefoot,.skip,.actions{display:none}.hero,.examples-grid{display:block}body{background:white}.reading{padding:0}.reading a{color:inherit}}
+.feature-figure{margin:1.25rem 0}.feature-figure img{display:block;width:100%}.feature-figure figcaption{margin-top:.45rem}

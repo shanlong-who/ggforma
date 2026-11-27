@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>画雷达图比较多项指标 · ggforma</title><link rel="alternate" hreflang="en" href="../../reference/ggradar.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/reference/ggradar.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html">教程</a><a href="../../zh/reference/index.html" aria-current="page">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../reference/ggradar.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>画雷达图比较多项指标</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div><p><a href="index.html">函数索引</a> / 雷达图</p><p><code>ggradar()</code></p><p>沿各条轴展示不同组的指标值，可在各分面之间比较同一项指标。</p><h2>怎么用</h2><p>长表用 axis 和 value，宽表用 vars。需要不同单位时，用 limits 表分别设置各轴的上下限。reference 和 intervals 可加目标值与参考范围。</p><h2>返回结果</h2><p>返回标准 ggplot，可以继续添加标题、图层和主题。</p><h2>调用方式</h2><pre><code>ggradar(
+  data,
+  axis = NULL,
+  value = NULL,
+  group = NULL,
+  vars = NULL,
+  limits = NULL,
+  order = NULL,
+  grid = c("polygon", "circle", "none"),
+  start = 0,
+  direction = 1,
+  missing = c("error", "gap", "omit_group"),
+  fill = TRUE,
+  points = TRUE,
+  facet = NULL,
+  label = FALSE,
+  reference = NULL,
+  intervals = NULL
+)</code></pre><h2>参数</h2><p><code>data</code>、<code>axis, value</code>、<code>group</code>、<code>vars</code>、<code>limits</code>、<code>order</code>、<code>grid</code>、<code>start</code>、<code>direction</code>、<code>missing</code>、<code>fill</code>、<code>points</code>、<code>facet</code>、<code>label</code>、<code>reference</code>、<code>intervals</code></p><p><a href="../../reference/ggradar.html#arguments">逐项参数说明（英文）</a></p><h2>R 示例</h2><pre><code>scores &lt;- data.frame(site = c("A", "B"), detection = c(84, 66),
+                     laboratory = c(63, 83), response = c(90, 62))
+ggradar(scores, vars = c(detection, laboratory, response),
+        group = site, limits = c(0, 100))
+
+indicators &lt;- data.frame(axis = c("Detection", "Lab", "Response"),
+                         score = c(84, 63, 90))
+ggradar(indicators, axis, score, limits = c(0, 100), grid = "circle")
+
+measures &lt;- data.frame(axis = c("Coverage (%)", "Tests", "Wait (days)"),
+                       value = c(80, 600, 7))
+ranges &lt;- data.frame(axis = measures$axis, lower = c(0, 0, 2),
+                     upper = c(100, 1200, 14))
+ranges$breaks &lt;- list(c(25, 50, 75), c(300, 600, 900), c(5, 8, 11))
+ggradar(measures, axis, value, limits = ranges, label = TRUE)
+band &lt;- data.frame(axis = measures$axis, lower = c(60, 400, 5), upper = c(85, 900, 10))
+ggradar(measures, axis, value, limits = ranges, intervals = band,
+        reference = c("Coverage (%)" = 75, Tests = 800, "Wait (days)" = 8))</code></pre><p><a href="../../reference/ggradar.html">查看完整英文文档</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">0.2.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

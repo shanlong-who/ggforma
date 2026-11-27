@@ -39,7 +39,10 @@ build_home_pages <- function(site) {
       ' <a href="', root, 'home-figures/home-figure.R">', pick("R code", "绘图代码"), '</a></figcaption></figure></div></section>',
       '<section class="examples"><h2>', pick("More ways to read a chart", "再看三个例子"), '</h2><div class="examples-grid">',
       paste(cards, collapse = ""), '</div></section><section class="paths"><h2>', pick("Make your own chart", "绘制自己的统计图"),
-      '</h2><nav><a href="articles/ggforma.html">', pick("Getting started", "从第一个例子开始"), '</a><a href="articles/themes-and-palettes.html">',
+      '</h2><nav><a href="articles/ggforma.html">', pick("Getting started", "从第一个例子开始"),
+      '</a><a href="articles/composition.html">', pick("Align plots", "拼图与绘图区对齐"),
+      '</a><a href="articles/radar-plots.html">', pick("Draw a radar chart", "画雷达图"),
+      '</a><a href="articles/themes-and-palettes.html">',
       pick("Choose a theme", "选择主题与配色"), '</a><a href="articles/devices.html">', pick("Export a figure", "导出图形"),
       '</a><a href="languages.html">', pick("Check a writing system", "哪些文字已经测过？"), '</a></nav></section>')
     write_shell(site, pick("index.html", "zh/index.html"), lang, title, body, "home")

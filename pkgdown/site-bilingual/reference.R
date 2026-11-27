@@ -1,11 +1,31 @@
 # Chinese editorial descriptions for the topics in the English reference.
 # Signatures, argument names and example code are read from the built pkgdown pages.
 build_reference_zh <- function(site) {
-  group <- c("马赛克图", "饼图与环形图", "文字与数学排版", "语言与字典", "视觉设计与诊断", "软件包", "拼图")
+  group <- c("马赛克图", "饼图与环形图", "文字与数学排版", "语言与字典", "视觉设计与诊断", "软件包", "拼图", "雷达图")
   topic <- function(group, title, purpose, use, value) {
     list(group = group, title = title, purpose = purpose, use = use, value = value)
   }
   topics <- list(
+    ggradar = topic(8, "画雷达图比较多项指标",
+      "沿各条轴展示不同组的指标值，可在各分面之间比较同一项指标。",
+      "长表用 axis 和 value，宽表用 vars。需要不同单位时，用 limits 表分别设置各轴的上下限。reference 和 intervals 可加目标值与参考范围。",
+      "返回标准 ggplot，可以继续添加标题、图层和主题。"),
+    geom_radar = topic(8, "在已有图形中添加雷达轮廓",
+      "给现有 ggplot 添加雷达图的线段、可选填色和数据点。",
+      "将轴标识与数值映射到图层。同一幅图的网格、轮廓和标签应共用 radar_spec() 生成的设置。",
+      "返回 ggplot2 图层。stat_radar() 可单独计算图形位置。"),
+    geom_radar_band = topic(8, "在雷达图上标出范围",
+      "用色带展示相邻指标的上下限。",
+      "映射各轴的 lower 和 upper，采用与观测值相同的量程。区间描述各项指标的范围，不代表一个联合置信区域。",
+      "返回可与雷达轮廓和网格叠加的 ggplot2 图层。"),
+    geom_radar_grid = topic(8, "添加雷达图网格和标签",
+      "绘制同心参照线、各轴及刻度标签。",
+      "传入与数据图层相同的 radar_spec() 设置。可选择圆形或多边形网格。用 geom_radar_label() 给观测点标原始数值。",
+      "返回可直接添加到 ggplot 的图层或图层列表。"),
+    radar_spec = topic(8, "为雷达图设置量程和轴顺序",
+      "让多个雷达图层采用同一组轴、顺序和量程。",
+      "同单位可直接给统一的上下限。单位不同时用 axis、lower、upper 表逐轴设置，也可以指定各轴的刻度。",
+      "返回供雷达图层使用的设置对象。"),
     annotation_forma = topic(7, "给整张拼图加标题、编号和脚注",
       "可在同一张拼图中使用中英文总标题、数学公式和带格式的脚注。",
       "先完成排版，再用 + 加到整张拼图上。选 format = 'mixed' 后可在美元符号内写 plotmath。用 tag_levels = 'A' 生成字母编号。",

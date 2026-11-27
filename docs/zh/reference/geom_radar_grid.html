@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>添加雷达图网格和标签 · ggforma</title><link rel="alternate" hreflang="en" href="../../reference/geom_radar_grid.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/reference/geom_radar_grid.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html">教程</a><a href="../../zh/reference/index.html" aria-current="page">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../reference/geom_radar_grid.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>添加雷达图网格和标签</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div><p><a href="index.html">函数索引</a> / 雷达图</p><p><code>geom_radar_grid()</code></p><p>绘制同心参照线、各轴及刻度标签。</p><h2>怎么用</h2><p>传入与数据图层相同的 radar_spec() 设置。可选择圆形或多边形网格。用 geom_radar_label() 给观测点标原始数值。</p><h2>返回结果</h2><p>返回可直接添加到 ggplot 的图层或图层列表。</p><h2>调用方式</h2><pre><code>geom_radar_grid(
+  spec,
+  grid = c("polygon", "circle", "none"),
+  breaks = NULL,
+  colour = "#CEDADC",
+  linewidth = 0.35,
+  linetype = 1,
+  axis_colour = "#A7B9BB",
+  axis_linewidth = 0.35,
+  show_axes = TRUE,
+  show_ticks = TRUE,
+  show_labels = TRUE
+)</code></pre><h2>参数</h2><p><code>spec</code>、<code>grid</code>、<code>breaks</code>、<code>colour, linewidth, linetype</code>、<code>axis_colour, axis_linewidth</code>、<code>show_axes, show_ticks, show_labels</code></p><p><a href="../../reference/geom_radar_grid.html#arguments">逐项参数说明（英文）</a></p><p><a href="../../reference/geom_radar_grid.html">查看完整英文文档</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">0.2.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

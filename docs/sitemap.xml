@@ -1,41 +1,105 @@
-<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
-<url><loc>/404.html</loc></url>
-<url><loc>/articles/devices.html</loc></url>
-<url><loc>/articles/ggforma.html</loc></url>
-<url><loc>/articles/index.html</loc></url>
-<url><loc>/articles/mosaic-plots.html</loc></url>
-<url><loc>/articles/multilingual.html</loc></url>
-<url><loc>/articles/pie-and-donut.html</loc></url>
-<url><loc>/articles/themes-and-palettes.html</loc></url>
-<url><loc>/articles/typography.html</loc></url>
-<url><loc>/authors.html</loc></url>
-<url><loc>/index.html</loc></url>
-<url><loc>/LICENSE-text.html</loc></url>
-<url><loc>/news/index.html</loc></url>
-<url><loc>/reference/element_markup.html</loc></url>
-<url><loc>/reference/extract_plot_text.html</loc></url>
-<url><loc>/reference/font_check.html</loc></url>
-<url><loc>/reference/forma_device_info.html</loc></url>
-<url><loc>/reference/forma_dictionary.html</loc></url>
-<url><loc>/reference/forma_format.html</loc></url>
-<url><loc>/reference/forma_labels.html</loc></url>
-<url><loc>/reference/forma_palette.html</loc></url>
-<url><loc>/reference/forma_translate.html</loc></url>
-<url><loc>/reference/formula_grob.html</loc></url>
-<url><loc>/reference/geom_markup.html</loc></url>
-<url><loc>/reference/geom_mosaic.html</loc></url>
-<url><loc>/reference/geom_pie.html</loc></url>
-<url><loc>/reference/geom_pie_label.html</loc></url>
-<url><loc>/reference/ggforma-package.html</loc></url>
-<url><loc>/reference/ggmosaic.html</loc></url>
-<url><loc>/reference/ggmosaic_pairs.html</loc></url>
-<url><loc>/reference/ggpie.html</loc></url>
-<url><loc>/reference/index.html</loc></url>
-<url><loc>/reference/locale_forma.html</loc></url>
-<url><loc>/reference/locale_info.html</loc></url>
-<url><loc>/reference/markup_grob.html</loc></url>
-<url><loc>/reference/mosaic_layout.html</loc></url>
-<url><loc>/reference/mosaic_max_test.html</loc></url>
-<url><loc>/reference/theme_forma.html</loc></url>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/composition.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/devices.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/ggforma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/mosaic-plots.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/multilingual.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/pie-and-donut.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/radar-plots.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/themes-and-palettes.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/articles/typography.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/authors.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/gallery/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/languages.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/LICENSE-text.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/news/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/align_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/annotation_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/as_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/element_markup.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/extract_plot_text.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/font_check.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_device_info.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_dictionary.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_format.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_labels.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_palette.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_translate.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/formula_grob.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/geom_markup.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/geom_mosaic.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/geom_pie.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/geom_pie_label.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/geom_radar.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/geom_radar_band.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/geom_radar_grid.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/ggassemble.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/ggforma-package.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/ggmosaic.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/ggmosaic_pairs.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/ggpie.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/ggradar.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/locale_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/locale_info.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/markup_grob.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/mosaic_layout.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/mosaic_max_test.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/radar_spec.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/theme_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/technical.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/composition.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/devices.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/ggforma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/mosaic-plots.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/multilingual.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/pie-and-donut.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/radar-plots.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/themes-and-palettes.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/typography.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/authors.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/gallery/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/languages.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/LICENSE-text.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/news/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/align_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/annotation_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/as_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/element_markup.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/extract_plot_text.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/font_check.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_device_info.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_dictionary.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_format.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_labels.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_palette.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_translate.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/formula_grob.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/geom_markup.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/geom_mosaic.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/geom_pie.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/geom_pie_label.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/geom_radar.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/geom_radar_band.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/geom_radar_grid.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/ggassemble.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/ggforma-package.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/ggmosaic.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/ggmosaic_pairs.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/ggpie.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/ggradar.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/index.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/locale_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/locale_info.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/markup_grob.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/mosaic_layout.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/mosaic_max_test.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/radar_spec.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/theme_forma.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/technical.html</loc></url>
 </urlset>
-

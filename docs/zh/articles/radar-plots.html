@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用雷达图比较服务指标 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/radar-plots.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/radar-plots.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/radar-plots.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>用雷达图比较服务指标</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div><p>这张图比较两个地点在两个报告期的四项指标。每条轴使用自己的单位，在前后两期保持同一量程。</p><figure class="feature-figure"><img src="../../gallery/figures/radar-profiles.png" alt="这张图比较两个地点在两个报告期的四项指标。每条轴使用自己的单位，在前后两期保持同一量程。"><figcaption><a href="../../gallery/figures/radar-profiles.png">PNG</a> · <a href="../../gallery/figures/radar-profiles.svg">SVG</a> · <a href="../../gallery/figures/radar-profiles.pdf">PDF</a> · <a href="../gallery/index.html#radar-profiles">在相册中查看</a></figcaption></figure><h2>运行示例</h2><p>每个地点在每个报告期各占一行。把各项指标的上下限按原单位写入 limits 表，再用 facet 分面比较两个报告期。虚线和菱形标出目标值，色带表示各项指标的参考范围。</p><pre><code>library(ggforma)
+library(ggplot2)
+
+# Example indicators for two sites and two reporting periods.
+scores &lt;- data.frame(
+  site = rep(c(&quot;North&quot;, &quot;South&quot;), 2),
+  period = rep(c(&quot;Baseline&quot;, &quot;Follow-up&quot;), each = 2),
+  coverage = c(62, 72, 87, 78),
+  tests = c(540, 690, 910, 780),
+  timely = c(66, 58, 84, 72),
+  visits = c(240, 170, 310, 268)
+)
+scales &lt;- data.frame(
+  axis = c(&quot;Coverage (%)&quot;, &quot;Tests&quot;, &quot;On time (%)&quot;, &quot;Visits&quot;),
+  lower = 0, upper = c(100, 1200, 100, 400)
+)
+names(scores)[3:6] &lt;- scales$axis
+axes &lt;- scales$axis
+targets &lt;- c(&quot;Coverage (%)&quot; = 75, Tests = 780, &quot;On time (%)&quot; = 75, Visits = 260)
+bands &lt;- transform(scales, lower = c(63, 620, 60, 200), upper = c(83, 940, 89, 320))
+
+radar &lt;- ggradar(scores, vars = all_of(axes), group = site, facet = period,
+                 limits = scales, reference = targets, intervals = bands,
+                 grid = &quot;circle&quot;, fill = FALSE) +
+  labs(title = &quot;How service profiles changed&quot;, colour = NULL,
+       caption = &quot;Dashed outline and diamonds mark targets. Shading shows benchmark ranges.&quot;)
+
+png_device &lt;- function(filename, width, height, bg = &quot;white&quot;, ...) {
+  ragg::agg_png(filename, width = width, height = height, units = &quot;in&quot;,
+                res = 144, background = bg)
+}
+
+render_example &lt;- function(file, device = png_device) {
+  ggsave(file, radar, width = 9.1, height = 4.35, units = &quot;in&quot;,
+         device = device, bg = &quot;white&quot;)
+}
+
+png.file &lt;- file.path(tempdir(), &quot;radar-profiles.png&quot;)
+render_example(png.file)
+png.file</code></pre><p><a href="../../gallery/code/radar-profiles.R">下载 R 脚本</a></p><p>比较时，沿同一条轴读数。多边形的面积会随轴的顺序和量程改变。色带汇集的是各项指标各自的参考范围。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">0.2.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

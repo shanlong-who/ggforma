@@ -19,7 +19,7 @@ inventory. Building the plot evaluates its statistics and user callbacks."><meta
 
     <a class="navbar-brand me-2" href="../index.html">ggforma</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Release candidate">0.1.0</small>
+    <small class="nav-text text-muted me-auto"><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">0.2.0</a></small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,6 +35,8 @@ inventory. Building the plot evaluates its statistics and user callbacks."><meta
     <li><h6 class="dropdown-header" data-toc-skip>User guides</h6></li>
     <li><a class="dropdown-item" href="../articles/mosaic-plots.html">Mosaic plots</a></li>
     <li><a class="dropdown-item" href="../articles/pie-and-donut.html">Pie and donut charts</a></li>
+    <li><a class="dropdown-item" href="../articles/radar-plots.html">Radar charts</a></li>
+    <li><a class="dropdown-item" href="../articles/composition.html">Combine and align graphics</a></li>
     <li><a class="dropdown-item" href="../articles/typography.html">Typography and mathematical expressions</a></li>
     <li><a class="dropdown-item" href="../articles/multilingual.html">Multilingual visualization</a></li>
     <li><a class="dropdown-item" href="../articles/themes-and-palettes.html">Themes and palettes</a></li>
@@ -100,8 +102,8 @@ original keys. Only explicitly registered labels have a translation ID.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Car measurements"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Car measurements"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">extract_plot_text</span><span class="op">(</span><span class="va">p</span>, <span class="st">"labels"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    role    context   id             text type panel layer  status</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 label plot.title &lt;NA&gt; Car measurements text    NA    NA display</span>
@@ -128,4 +130,3 @@ original keys. Only explicitly registered labels have a translation ID.</p>
 
 
   </body></html>
-

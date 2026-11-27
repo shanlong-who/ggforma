@@ -1,5 +1,5 @@
 # Build from the repository root. Both languages share the reviewed images and R scripts.
-build_gallery <- function(site) {
+build_gallery <- function(site, examples, release.rows) {
   source.dir <- file.path("review", "release-candidate", "gallery")
   manifest <- utils::read.csv(file.path(source.dir, "manifest.csv"), fileEncoding = "UTF-8")
   rows <- manifest[manifest$device == "png", ]
@@ -81,6 +81,20 @@ build_gallery <- function(site) {
   esc <- function(x) as.character(htmltools::htmlEscape(x))
   ht <- function(...) paste0(..., collapse = "")
   a <- function(path, title) ht('<a href="', path, '">', esc(title), '</a>')
+  feature.ids <- names(examples)
+  charts <- c(charts, feature.ids)
+  rows <- rbind(rows, release.rows[release.rows$device == "png", ])
+  utils::write.csv(rbind(manifest, release.rows), file.path(assets, "manifest.csv"), row.names = FALSE)
+  feature_text <- function(field, lang) vapply(examples, function(x) x[[field]][lang], "")
+  en.title <- c(en.title, feature_text("title", 1L))
+  zh.title <- c(zh.title, feature_text("title", 2L))
+  en.text <- c(en.text, feature_text("description", 1L))
+  zh.text <- c(zh.text, feature_text("description", 2L))
+  groups <- c(groups, 6L, 7L)
+  tags <- c(tags, "composition", "radar")
+  en.group <- c(en.group, "Composition and alignment", "Radar charts")
+  zh.group <- c(zh.group, "拼图与绘图区对齐", "雷达图")
+  zh.lang <- c(zh.lang, rep("英语", length(feature.ids)))
 
   for (lang in c("en", "zh")) {
     zh <- lang == "zh"
@@ -92,8 +106,8 @@ build_gallery <- function(site) {
     prefix <- if (zh) "../../gallery/" else ""
     target <- if (zh) "zh/gallery/index.html" else "gallery/index.html"
     contents <- vapply(seq_along(tags), function(g) a(paste0("#", tags[g]), heading[g]), "")
-    intro <- pick("Explore 18 figures. Each example includes the R script and its PNG, SVG and PDF outputs. PNG was drawn with ragg at 144 dpi. SVG and PDF were drawn with Cairo. The figures use local fonts. Plotmath also uses the graphics device’s symbol font.",
-                  "这里收录了 18 个可复现的示例。每幅图均提供 R 脚本及 PNG、SVG 和 PDF 文件。PNG 由 ragg 以 144 dpi 绘制，SVG 和 PDF 使用 Cairo。示例使用本地字体，plotmath 公式还会使用图形设备的符号字体。")
+    intro <- pick(sprintf("Explore %d figures. Each example includes runnable R code and PNG, SVG and PDF files. PNG was drawn with ragg at 144 dpi. SVG and PDF were drawn with Cairo.", length(charts)),
+                  sprintf("这里收录了 %d 个可复现的示例。每幅图均提供可运行的 R 代码及 PNG、SVG 和 PDF 文件。PNG 由 ragg 以 144 dpi 绘制，SVG 和 PDF 使用 Cairo。", length(charts)))
     body <- ht('<header><h1>', title, '</h1><p>', intro, '</p></header>',
                '<nav class="gallery-index" aria-label="', pick("Gallery sections", "相册分类"), '">',
                paste(contents, collapse = " · "), '</nav>')
@@ -102,13 +116,24 @@ build_gallery <- function(site) {
         id <- charts[i]
         path <- paste0(prefix, "figures/", id, ".")
         script <- paste0(prefix, "code/", id, ".R")
-        code <- paste(readLines(file.path(source.dir, "code", paste0(id, ".R")), encoding = "UTF-8"), collapse = "\n")
-        exports <- xml2::xml_find_first(original, sprintf("//article[@id='%s']/details[2]//code", id))
-        stopifnot(!inherits(exports, "xml_missing"))
+        code <- paste(readLines(file.path(assets, "code", paste0(id, ".R")), encoding = "UTF-8"), collapse = "\n")
+        if (id %in% feature.ids) {
+          exports <- example_exports(id)
+          versions <- "release-versions.txt"
+          guide <- a(paste0("../articles/", examples[[id]]$guide, ".html"),
+                     pick("Read the guide", "阅读教程"))
+        } else {
+          original.code <- xml2::xml_find_first(original, sprintf("//article[@id='%s']/details[2]//code", id))
+          stopifnot(!inherits(original.code, "xml_missing"))
+          exports <- xml2::xml_text(original.code)
+          versions <- "versions.txt"
+          guide <- character()
+        }
         caption <- paste0(pick(rows$language[i], zh.lang[i]), " · ", rows$font_families[i], " · ",
                           rows$width_in[i], " × ", rows$height_in[i], pick(" inches", " 英寸"))
         links <- c(a(paste0(path, "png"), "PNG"), a(paste0(path, "svg"), "SVG"), a(paste0(path, "pdf"), "PDF"),
-                   a(script, pick("Download R script", "下载 R 脚本")), a(paste0(prefix, "versions.txt"), pick("Software versions", "软件版本")))
+                   a(script, pick("Download R script", "下载 R 脚本")),
+                   a(paste0(prefix, versions), pick("Software versions", "软件版本")), guide)
         ht('<article class="gallery-example" id="', id, '"><h3>', esc(name[i]), '</h3><p>', esc(text[i]), '</p>',
            '<a href="', path, 'png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="',
            round(144 * rows$width_in[i]), '" height="', round(144 * rows$height_in[i]),
@@ -116,7 +141,7 @@ build_gallery <- function(site) {
            '<p class="gallery-meta">', esc(caption), '</p><p class="gallery-downloads">', paste(links, collapse = " · "), '</p>',
            '<details><summary>', pick("View R code", "查看 R 代码"), '</summary><pre><code>', esc(code), '</code></pre></details>',
            '<details><summary>', pick("Reproduce all three exports", "查看三种格式的导出代码"),
-           '</summary><pre><code>', esc(xml2::xml_text(exports)), '</code></pre></details></article>')
+           '</summary><pre><code>', esc(exports), '</code></pre></details></article>')
       }, "")
       body <- ht(body, '<section class="gallery-section" id="', tags[g], '"><h2>', heading[g], '</h2>', ht(cards), '</section>')
     }

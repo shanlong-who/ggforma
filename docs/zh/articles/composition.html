@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>对齐三种绘图系统的绘图区 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/composition.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/composition.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>对齐三种绘图系统的绘图区</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div><p>用 Base R、Lattice 和 ggplot2 绘制同一组汽车数据。三块底色标出了绘图区，它们的上下边缘已对齐。</p><figure class="feature-figure"><img src="../../gallery/figures/composition-alignment.png" alt="用 Base R、Lattice 和 ggplot2 绘制同一组汽车数据。三块底色标出了绘图区，它们的上下边缘已对齐。"><figcaption><a href="../../gallery/figures/composition-alignment.png">PNG</a> · <a href="../../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">在相册中查看</a></figcaption></figure><h2>运行示例</h2><p>捕获 Base R 图形需要安装 gridGraphics。把原始图形交给 align_forma()，横排时用 axis = &quot;y&quot; 对齐上下边缘。slot 的单位是毫米。拿到对齐后的图形后，仍可用 patchwork 的 | 横向拼接。导出时要为三幅图留出足够空间，并用导出设备重新测量。</p><pre><code>library(ggforma)
+library(ggplot2)
+library(lattice)
+library(patchwork)
+
+# Install the optional gridGraphics package for Base R capture.
+base.plot &lt;- ~ {
+  par(mar = c(4, 4.2, 2.4, 1))
+  plot(mpg ~ wt, mtcars, type = &quot;n&quot;, main = &quot;Base R&quot;,
+       xlab = &quot;Weight (1,000 lb)&quot;, ylab = &quot;Miles per gallon&quot;)
+  region &lt;- par(&quot;usr&quot;)
+  rect(region[1], region[3], region[2], region[4], col = &quot;#E4F0EA&quot;, border = NA)
+  points(mpg ~ wt, mtcars, pch = 19, col = &quot;#235641&quot;)
+}
+lattice.plot &lt;- xyplot(
+  mpg ~ wt, mtcars, main = &quot;Lattice&quot;, xlab = &quot;Weight (1,000 lb)&quot;,
+  ylab = &quot;Miles per gallon&quot;, col = &quot;#0072B2&quot;, pch = 16,
+  par.settings = list(panel.background = list(col = &quot;#E7EDF7&quot;))
+)
+ggplot.panel &lt;- ggplot(mtcars, aes(wt, mpg)) +
+  geom_point(colour = &quot;#874E00&quot;, size = 2) +
+  scale_y_continuous(labels = function(x) sprintf(&quot;%05.1f&quot;, x)) +
+  labs(title = &quot;ggplot2&quot;, x = &quot;Weight (1,000 lb)&quot;, y = &quot;Miles per gallon&quot;) +
+  theme_forma() + theme(panel.background = element_rect(fill = &quot;#FBF0D9&quot;, colour = NA))
+
+png_device &lt;- function(filename, width, height, bg = &quot;white&quot;, ...) {
+  ragg::agg_png(filename, width = width, height = height, units = &quot;in&quot;,
+                res = 144, background = bg)
+}
+
+render_example &lt;- function(file, device = png_device) {
+  plan &lt;- align_forma(base.plot, lattice.plot, ggplot.panel,
+                      slot = c(86, 68), axis = &quot;y&quot;, device = device)
+  panels &lt;- plan$plots
+  figure &lt;- (panels[[1]] | panels[[2]] | panels[[3]]) +
+    annotation_forma(title = &quot;**Vehicle weight and fuel economy**&quot;,
+                     caption = &quot;**Source**: Motor Trend road tests (mtcars).&quot;)
+  ggsave(file, figure, width = 11.4, height = 3.65, units = &quot;in&quot;,
+         device = device, bg = &quot;white&quot;)
+}
+
+png.file &lt;- file.path(tempdir(), &quot;composition-alignment.png&quot;)
+render_example(png.file)
+png.file</code></pre><p><a href="../../gallery/code/composition-alignment.R">下载 R 脚本</a></p><p>竖排时，用 axis = &quot;x&quot; 对齐左右边缘，再用 patchwork 的 / 叠放。各图仍使用自己的坐标轴标签和刻度。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">0.2.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

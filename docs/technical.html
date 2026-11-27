@@ -20,7 +20,10 @@
 <meta name="description" content="Create multidimensional mosaic plots and Cartesian pie and ring charts. Measure and draw styled multilingual text and mathematical annotations with the grid graphics system. Localize chart labels using contextual dictionaries, regional number and date formats and local fonts. Separate category identities, statistical layout and visual design.">
 <meta property="og:description" content="Create multidimensional mosaic plots and Cartesian pie and ring charts. Measure and draw styled multilingual text and mathematical annotations with the grid graphics system. Localize chart labels using contextual dictionaries, regional number and date formats and local fonts. Separate category identities, statistical layout and visual design.">
 <meta property="og:image" content="/logo.png">
-<link rel="alternate" hreflang="en" href="technical.html"><link rel="alternate" hreflang="zh-CN" href="zh/technical.html"><link rel="stylesheet" href="forma-title.css"></head>
+<link rel="alternate" hreflang="en" href="technical.html">
+<link rel="alternate" hreflang="zh-CN" href="zh/technical.html">
+<link rel="stylesheet" href="forma-title.css">
+</head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -29,7 +32,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ggforma</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Release candidate">0.1.0</small>
+    <small class="nav-text text-muted me-auto"><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">0.2.0</a></small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,8 +70,11 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header">
-<div class="forma-title-row"><h1 id="ggforma-">ggforma <a class="anchor" aria-label="anchor" href="#ggforma-"></a>
-</h1><img class="forma-title-logo" src="logo.png" width="104" height="104" alt=""></div>
+<div class="forma-title-row">
+<h1 id="ggforma-">ggforma <a class="anchor" aria-label="anchor" href="#ggforma-"></a>
+</h1>
+<img class="forma-title-logo" src="logo.png" width="104" height="104" alt="">
+</div>
 </div>
 <p><strong>Professional Graphics and Typography for ggplot2</strong></p>
 <p>ggforma helps R users draw statistical charts, combine styled text with equations, and display labels in a reader’s language. It works with ordinary ggplot2 plots and uses local fonts and graphics devices. Mosaic and Pie charts retain the original data identifiers when the displayed language changes.</p>
@@ -76,16 +82,13 @@
 <img src="reference/figures/overview.png" alt="Three ggforma examples: a signed residual Mosaic, a donut showing frequencies, and styled text with a vector equation."><div class="figcaption">Three ggforma examples: a signed residual Mosaic, a donut showing frequencies, and styled text with a vector equation.</div>
 </div>
 <div class="section level2">
-<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
-</h2>
-<p>ggforma requires R 4.3.0 or later. Version 0.1.0 has been submitted to CRAN. You can install it from GitHub now.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Run the next line once if remotes is not installed</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/remotes/man/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"shanlong-who/ggforma"</span><span class="op">)</span></span></code></pre></div>
-<p>Once ggforma is available on CRAN, install it with:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ggforma"</span><span class="op">)</span></span></code></pre></div>
+<h2 id="installation">Installation</h2>
+<p>Requires R 4.3.0 or later. Get the version used in these tutorials from <a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">GitHub Release v0.2.0</a>.</p>
+<h3>Install the tagged version</h3>
+<pre><code>install.packages("remotes")
+remotes::install_github("shanlong-who/ggforma@v0.2.0")</code></pre>
+<p>If the dependencies are already installed, download the <a href="https://github.com/shanlong-who/ggforma/releases/download/v0.2.0/ggforma_0.2.0.tar.gz">verified source archive</a> and run this command from its download folder.</p>
+<pre><code>install.packages("ggforma_0.2.0.tar.gz", repos = NULL, type = "source")</code></pre>
 </div>
 <div class="section level2">
 <h2 id="start-with-an-ordinary-ggplot">Start with an ordinary ggplot<a class="anchor" aria-label="anchor" href="#start-with-an-ordinary-ggplot"></a>

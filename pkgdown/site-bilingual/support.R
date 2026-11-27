@@ -1,5 +1,45 @@
+installation_section <- function(lang) {
+  zh <- lang == "zh"
+  pick <- function(en, cn) if (zh) cn else en
+  version <- site_version()
+  install <- paste0('install.packages("remotes")\n',
+                    'remotes::install_github("shanlong-who/ggforma@v', version, '")')
+  archive <- paste0("ggforma_", version, ".tar.gz")
+  download <- paste0(sub("/tag/", "/download/", release_url(), fixed = TRUE), "/", archive)
+  paste0('<div class="section level2"><h2 id="installation">', pick("Installation", "安装"),
+         '</h2><p>', pick("Requires R 4.3.0 or later. Get the version used in these tutorials from ",
+                          "需要 R 4.3.0 或更高版本。本站教程使用的版本可在 "),
+         '<a href="', release_url(), '">GitHub Release v', version, '</a>',
+         pick(".", " 下载。"), '</p><h3>', pick("Install the tagged version", "安装指定版本"),
+         '</h3><pre><code>', html_escape(install), '</code></pre><p>',
+         pick("If the dependencies are already installed, download the ",
+              "如果依赖包已装好，也可以下载"),
+         '<a href="', download, '">', pick("verified source archive", "已校验的源码包"), '</a>',
+         pick(" and run this command from its download folder.", "，然后在下载目录中运行下面的代码。"),
+         '</p><pre><code>', html_escape(paste0('install.packages("', archive,
+            '", repos = NULL, type = "source")')), '</code></pre></div>')
+}
+
+update_english_support <- function(site) {
+  path <- file.path(site, "technical.html")
+  page <- xml2::read_html(path, encoding = "UTF-8", options = "NONET")
+  old <- xml2::xml_find_first(page, "//h2[@id='installation']/parent::div")
+  stopifnot(!inherits(old, "xml_missing"))
+  new <- xml2::read_html(installation_section("en"), encoding = "UTF-8")
+  xml2::xml_replace(old, xml2::xml_find_first(new, "//body/div"))
+  text <- as.character(page)
+  writeLines(enc2utf8(text), path, useBytes = TRUE)
+
+  path <- file.path(site, "authors.html")
+  text <- readLines(path, encoding = "UTF-8", warn = FALSE)
+  text <- gsub("R package version [[:digit:].]+[[:digit:]]",
+               paste("R package version", site_version()), text)
+  writeLines(enc2utf8(text), path, useBytes = TRUE)
+}
+
 # Translate navigation, supporting material and the reviewed writing-system matrix.
 build_support_pages <- function(site) {
+  update_english_support(site)
   rows <- readLines("LANGUAGE_SUPPORT.md", encoding = "UTF-8")
   rows <- head(rows[startsWith(rows, "|")], 18)
   stopifnot(length(rows) == 18L, grepl("Mongolian", tail(rows, 1L)))
@@ -38,28 +78,27 @@ build_support_pages <- function(site) {
       root, 'language-evidence/language-sheet-2.png">', pick("Sample sheet 2", "样张二"), '</a></p>')
     write_shell(site, pick("languages.html", "zh/languages.html"), lang, title, body, "languages")
   }
-  body <- paste0('<h1>在 R 中使用 ggforma</h1><p>用 ggforma 可以画马赛克图和饼图，也可以给已有的 ggplot 图加上富文本标签和数学公式。',
-    '做中英文两版时，只需换掉标签，人数、比例和配色都能沿用。</p><h2 id="installation">安装</h2>',
-    '<p>需要 R 4.3.0 或更高版本。0.1.0 已提交 CRAN，目前可以从 GitHub 安装。</p>',
-    '<h3>从 GitHub 安装</h3><pre><code># 首次使用 remotes 时运行下一行\ninstall.packages("remotes")\n',
-    'remotes::install_github("shanlong-who/ggforma")</code></pre>',
-    '<h3>从 CRAN 安装</h3><p>等 0.1.0 在 CRAN 上架后，直接运行：</p>',
-    '<pre><code>install.packages("ggforma")</code></pre>',
+  body <- paste0('<h1>在 R 中使用 ggforma</h1><p>用 ggforma 可以画马赛克图、饼图和雷达图，也可以对齐不同绘图系统的绘图区，给图形加上富文本和数学公式。',
+    '做中英文两版时，只需换掉标签，人数、比例和配色都能沿用。</p>', installation_section("zh"),
     '<h2>画第一张图</h2><pre><code>library(ggforma)\neyes &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))\n',
     'ggmosaic(eyes, shade = "hcl", cuts = c(2, 4), labeling = "border", label = NULL)</code></pre>',
     '<p>如果发色与眼睛颜色无关，各种组合应该有多少人？图块面积表示实际人数，颜色表示这个人数比模型预期的多还是少。</p>',
     '<ul><li><a href="articles/ggforma.html">入门与基本用法</a></li><li><a href="articles/typography.html">文字与行内公式</a></li>',
     '<li><a href="articles/multilingual.html">翻译字典与本地字体</a></li><li><a href="articles/devices.html">导出 PNG、SVG 与 PDF</a></li>',
+    '<li><a href="articles/composition.html">拼图与绘图区对齐</a></li><li><a href="articles/radar-plots.html">画雷达图</a></li>',
     '<li><a href="reference/index.html">按用途查找函数</a></li></ul>')
   write_shell(site, "zh/technical.html", "zh", "技术概览", body)
-  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma 0.1.0 候选版</h2>',
+  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma ', site_version(), '</h2>',
+    '<ul><li>可拼接和对齐 Base R、Lattice 与 ggplot2 图形，并添加带公式的标题、编号和图注。</li>',
+    '<li>新增雷达图，支持长表、宽表、逐轴量程、分面、目标值和参考范围。</li></ul>',
+    '<p><a href="', release_url(), '">查看 GitHub 发布说明</a></p><h2>ggforma 0.1.0</h2>',
     '<ul><li>用马赛克图比较多个分类变量，也可以分组作图或逐对比较。用饼图和环形图展示各类所占的比例。</li>',
     '<li>在标题、图例和标注中使用富文本，也可以把公式放进正文。</li>',
     '<li>用自己的翻译词典切换标签，按地区习惯显示数字和日期。可选择报告或期刊配色，也能检查导出时实际使用的字体。</li>',
     '<li>网站提供七篇教程，相册中的每幅图都附有 R 代码。</li></ul>'))
   write_shell(site, "zh/authors.html", "zh", "作者与引用", paste0('<h1>作者与引用</h1><p>作者与维护者：Shanlong Ding。</p>',
     '<p><a href="https://orcid.org/0000-0001-9048-6670">ORCID 0000-0001-9048-6670</a></p><h2>引用方式</h2>',
-    '<p lang="en">Ding S (2026). <em>ggforma: Professional Graphics and Typography for ggplot2.</em> R package version 0.1.0.</p>',
+    '<p lang="en">Ding S (2026). <em>ggforma: Professional Graphics and Typography for ggplot2.</em> R package version ', site_version(), '.</p>',
     '<pre><code>citation("ggforma")</code></pre>'))
   write_shell(site, "zh/LICENSE-text.html", "zh", "许可证", paste0('<h1>许可证</h1><p>ggforma 的 R 实现使用 MIT 许可证。',
     '版权持有人为 Shanlong Ding，年份为 2026。包内部分 Unicode CLDR 数据适用 Unicode License v3。</p>',

@@ -17,18 +17,17 @@ frequencies, and styled text with a vector equation.
 
 ## Installation
 
-ggforma requires R 4.3.0 or later. Version 0.1.0 has been submitted to CRAN. You can install it from GitHub now.
+ggforma requires R 4.3.0 or later. See [GitHub Release v0.2.0](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0).
 
 ```r
-# Run the next line once if remotes is not installed
 install.packages("remotes")
-remotes::install_github("shanlong-who/ggforma")
+remotes::install_github("shanlong-who/ggforma@v0.2.0")
 ```
 
-Once ggforma is available on CRAN, install it with:
+With the dependencies installed, download the [source archive](https://github.com/shanlong-who/ggforma/releases/download/v0.2.0/ggforma_0.2.0.tar.gz).
 
 ```r
-install.packages("ggforma")
+install.packages("ggforma_0.2.0.tar.gz", repos = NULL, type = "source")
 ```
 
 ## Start with an ordinary ggplot
