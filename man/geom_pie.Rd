@@ -72,7 +72,9 @@ over corresponding numeric defaults. Without a weight each row counts once.}
 \item{...}{Other ggplot2 layer parameters, such as colour, linewidth or alpha.}
 
 \item{x0, y0}{Default centre in data units. Position scales must be continuous
-with the identity transform. Pie sectors use linear Cartesian coordinates.}
+with the identity transform. Pie sectors use linear Cartesian coordinates.
+Supply centres and radii that keep both sides of each diameter finite and
+distinguishable from the centre in double precision.}
 
 \item{r, r0}{Default outer and inner radii in data units, with \verb{0 <= r0 < r}.}
 

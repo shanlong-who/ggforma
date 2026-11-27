@@ -28,11 +28,8 @@ mosaic_cell_aesthetics <- function(layout, keys, data) {
 
 mosaic_position_scales <- function(layout, panels) {
   for (panel in unique(as.integer(panels))) {
-    for (axis in layout$get_scales(panel)) {
-      if (!is.null(axis) && (axis$is_discrete() || axis$get_transformation()$name != "identity")) {
-        stop("Mosaic area geometry requires continuous identity position scales.", call. = FALSE)
-      }
-    }
+    check_identity_position_scales(layout$get_scales(panel),
+                                   "Mosaic area geometry requires continuous identity position scales.")
   }
 }
 
@@ -55,7 +52,7 @@ mosaic_native_layer <- function(mapping, data, stat, geom, vars, position, setti
   if (identical(stat, "identity") || identical(stat, ggplot2::StatIdentity)) stat <- StatMosaicIdentity
   params <- list(na.rm = na.rm, ...)
   if (identical(stat, StatFormaMosaic)) {
-    dims <- mosaic_selection_names(rlang::quo_get_expr(vars), rlang::quo_get_env(vars))
+    dims <- column_selection_names(rlang::quo_get_expr(vars), rlang::quo_get_env(vars))
     if (!is.character(dims) || length(dims) < 2L || anyNA(dims) ||
         any(!nzchar(dims)) || anyDuplicated(dims)) {
       stop("Set vars to at least two distinct categorical columns.")

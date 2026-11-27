@@ -1,3 +1,29 @@
+# ggforma 0.2.0
+
+## Composition
+
+* `as_forma()` and `ggassemble()` combine Base R, Lattice, ggplot2, Grid and
+  patchwork graphics in cell layouts with native patchwork operators. Base R
+  capture uses the optional 'gridGraphics' package.
+* `align_forma()` matches physical data-panel edges for supported single-panel
+  plots and returns the measured positions alongside the patchwork elements.
+* `annotation_forma()` adds multilingual titles, plotmath, styled captions and
+  native patchwork subplot tags. Its rich-text defaults work without supplying
+  a theme.
+* The composition guide includes examples for aligned PNG, SVG and PDF output.
+
+## Radar
+
+* `ggradar()` draws long or wide data with circular or polygonal grids and
+  optional data labels. Axes can share a scale or have their own bounds and
+  ticks. Each indicator keeps the same scale across facets.
+* `radar_spec()` shares the scales and spoke order with `geom_radar()`,
+  `stat_radar()`, `geom_radar_grid()` and `geom_radar_label()`.
+* `ggradar()` supports per-indicator reference values and a shared interval band.
+  Use `geom_radar_band()` for panel- or group-specific bounds. Missing data can
+  leave gaps without closing across missing spokes.
+* The Radar guide includes fixed-aspect composition and export examples.
+
 # ggforma 0.1.0
 
 * Initial release candidate for local review.

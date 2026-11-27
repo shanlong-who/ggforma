@@ -8,18 +8,16 @@ ggforma helps R users draw statistical charts, combine styled text with equation
 
 ## Installation
 
-ggforma requires R 4.3.0 or later. Version 0.1.0 has been submitted to CRAN. You can install it from GitHub now.
-
-```r
-# Run the next line once if remotes is not installed
-install.packages("remotes")
-remotes::install_github("shanlong-who/ggforma")
-```
-
-Once ggforma is available on CRAN, install it with:
+ggforma requires R 4.3.0 or later. Use the CRAN installer when the version you need is available there.
 
 ```r
 install.packages("ggforma")
+```
+
+For local review of the combined 0.2.0 candidate, use the supplied source archive after installing the dependencies listed in its DESCRIPTION.
+
+```r
+install.packages("ggforma_0.2.0.tar.gz", repos = NULL, type = "source")
 ```
 
 ## Start with an ordinary ggplot
@@ -49,6 +47,35 @@ ggpie(visits, "site", "count", hole = 0.5, center_label = "100",
       .legend = TRUE, label = "percent")
 ```
 
+## Radar profiles
+
+Use `ggradar()` to compare profiles measured in the same units. An explicit
+range makes separate figures comparable.
+
+```r
+scores <- data.frame(site = c("A", "B"), detection = c(84, 66),
+                     laboratory = c(63, 83), response = c(90, 62))
+ggradar(scores, vars = c(detection, laboratory, response),
+        group = site, limits = c(0, 100), grid = "circle")
+```
+
+For long data, use `axis` and `value` instead of `vars`. Choose
+`missing = "gap"` to draw breaks where a measurement is unavailable. Use
+the values along individual spokes to compare indicators. Use `facet` to
+split panels with the same scale and `label = TRUE` to display the raw values.
+For indicators measured in different units, pass a limits table with `axis`,
+`lower` and `upper` columns. Add a `breaks` list-column to set ticks on individual
+spokes. The same axis bounds and ticks apply in every facet.
+For a layered ggplot, share a `radar_spec()` across `geom_radar()`,
+`geom_radar_grid()` and `geom_radar_label()`.
+Use `reference` for target values and `intervals` for an axis-keyed range
+that repeats in every facet. Use `geom_radar_band()` with the shared
+specification to draw intervals that vary across panels or series.
+
+Read the installed guide with `vignette("radar-plots", package = "ggforma")`.
+Use `ggassemble()` or patchwork `|`, `/` and `+` to combine Radar with other
+plots. Keep Radar in a flexible layout cell so its grid keeps its shape.
+
 ## Text, equations and language
 
 Opt in to inline plotmath with `format = "mixed"`. The renderer measures each equation on the drawing device and places it on the paragraph baseline. Markdown remains the default for styled labels without inline equations.
@@ -66,13 +93,27 @@ ggpie(visits, "site", "count", .legend = TRUE) +
 
 Choose `theme_forma(preset = "journal")` for compact print figures or match `mode = "dark"` on both theme and scale for slides. Use `font_check()` for the actual text and local family and `forma_device_info()` for the active device. Windows RStudio users can select the AGG graphics backend for positioned glyphs.
 
+## Combine graphics for a report
+
+Use `as_forma()` to bring a Base R or Lattice plot into a patchwork. `|` makes a row, `/` makes a column and `+` adds layouts and annotations. For Base capture, install the optional gridGraphics package.
+
+```r
+scatter <- ggplot(mtcars, aes(wt, mpg)) + geom_point()
+base <- as_forma(~ hist(mtcars$mpg, main = "Fuel economy"))
+(base | scatter) + annotation_forma(
+  title = "**Motor Trend** road tests", tag_levels = "A"
+)
+```
+
+Use `align_forma()` to match the actual data-panel edges of supported single-panel plots. Choose the target size and device before measuring. The [composition vignette](vignettes/composition.qmd) shows the full workflow, including bilingual titles, a formula, subplot tags and a rich-text footnote.
+
 ## Scope and acknowledgements
 
-The package uses a documented subset of Markdown, inline HTML/CSS and plotmath. Complex scripts require suitable installed fonts. Glyph searchability and font embedding vary by device and document reader. The source package passed checks on Windows, Linux and macOS. Native-reader review of the language samples is pending. The optional ggplotly conversion exposes a smaller set of layout and typography controls.
+The package uses a documented subset of Markdown, inline HTML/CSS and plotmath. Complex scripts require suitable installed fonts. Glyph searchability and font embedding vary by device and document reader. Native-reader review of the language samples is pending. The optional ggplotly conversion exposes a smaller set of layout and typography controls.
 
 The MIT-licensed package builds on ggplot2, grid, systemfonts and textshaping and uses vcd's public conditional simulation interface for optional calibrated shading. vcd informed the Mosaic design. ggtext and ggtypst informed the review of rich text and mathematical graphics. Included Unicode locale data have separate attribution and terms in the installed COPYRIGHTS and UNICODE-LICENSE files. The maintainer supplied the double-cat logo.
 
-Open the **Getting started** vignette locally, followed by the articles on Mosaic, Pie, typography, multilingual visualization, themes and graphics devices.
+Open the **Getting started** vignette locally, followed by the articles on Mosaic, Pie, composition, typography, multilingual visualization, themes and graphics devices.
 
 ```r
 vignette("ggforma", package = "ggforma")

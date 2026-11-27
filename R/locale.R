@@ -221,7 +221,7 @@ locale_date_icu <- function(parts) {
 #'
 #' @param lang Display language in BCP 47 form. Language, optional script,
 #'   region, variants and extensions are accepted. Use Unicode locale IDs,
-#'   e.g. `"zh-Hant-TW"`. Legacy grandfathered, extlang and private-only
+#'   e.g. `"zh-Hant"` or `"en-Latn-GB"`. Legacy grandfathered, extlang and private-only
 #'   forms need their modern language equivalent.
 #' @param region Optional territory such as `"GB"` or `"419"` to substitute in
 #'   the language's formatting tag. A full tag such as `"de-DE"` selects both

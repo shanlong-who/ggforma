@@ -9,3 +9,9 @@
 ^validation$
 ^LANGUAGE_SUPPORT\.md$
 ^\.gitattributes$
+^\.git$
+^prototypes$
+^COMPOSITION_.*\.md$
+^COMPETITORS\.md$
+^ALIGNMENT_.*\.md$
+^KNOWN_LIMITATIONS\.md$

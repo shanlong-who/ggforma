@@ -31,6 +31,8 @@ articles:
     contents:
       - mosaic-plots
       - pie-and-donut
+      - radar-plots
+      - composition
       - typography
       - multilingual
       - themes-and-palettes
@@ -38,8 +40,12 @@ articles:
 reference:
   - title: Graphics and layouts
     contents: [ggmosaic, mosaic_layout, mosaic_max_test, ggmosaic_pairs, geom_mosaic, ggpie, geom_pie, geom_pie_label]
+  - title: Radar
+    contents: [ggradar, geom_radar, geom_radar_grid, geom_radar_band, radar_spec]
   - title: Typography
     contents: [markup_grob, formula_grob, geom_markup, element_markup]
+  - title: Composition
+    contents: [as_forma, ggassemble, align_forma, annotation_forma]
   - title: Internationalization
     contents: [locale_forma, locale_info, forma_dictionary, forma_translate, forma_labels, forma_format, extract_plot_text, font_check, forma_device_info]
   - title: Design

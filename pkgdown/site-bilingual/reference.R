@@ -1,11 +1,27 @@
 # Chinese editorial descriptions for the topics in the English reference.
 # Signatures, argument names and example code are read from the built pkgdown pages.
 build_reference_zh <- function(site) {
-  group <- c("马赛克图", "饼图与环形图", "文字与数学排版", "语言与字典", "视觉设计与诊断", "软件包")
+  group <- c("马赛克图", "饼图与环形图", "文字与数学排版", "语言与字典", "视觉设计与诊断", "软件包", "拼图")
   topic <- function(group, title, purpose, use, value) {
     list(group = group, title = title, purpose = purpose, use = use, value = value)
   }
   topics <- list(
+    annotation_forma = topic(7, "给整张拼图加标题、编号和脚注",
+      "可在同一张拼图中使用中英文总标题、数学公式和带格式的脚注。",
+      "先完成排版，再用 + 加到整张拼图上。选 format = 'mixed' 后可在美元符号内写 plotmath。用 tag_levels = 'A' 生成字母编号。",
+      "返回可加到拼图上的 patchwork 注释对象。"),
+    align_forma = topic(7, "对齐实际绘图区",
+      "按毫米测量并对齐 Base R、Lattice 和 ggplot2 的单个绘图区。",
+      "输入原图。上下排列选 axis = 'x'，左右并排选 axis = 'y'。slot 指定每个子图的宽和高。导出时采用同一图形设备，并为每张图留足空间。",
+      "返回可用 +、| 和 / 组合的图块，以及对齐前后的边界坐标。"),
+    as_forma = topic(7, "把不同系统的图放进同一张拼图",
+      "将 Base、Lattice 或 Grid 图形转换为 patchwork 可以排版的图块。",
+      "Base 图可用 ~plot(x, y) 这样的公式传入，需要 gridGraphics。Lattice 图直接传入 trellis 对象。用 | 左右并排，用 / 上下排列。",
+      "返回可参与 patchwork 排版的图形。传入 ggplot 或 patchwork 时，直接返回原对象。"),
+    ggassemble = topic(7, "按行列组合图形",
+      "一次传入多种图形，也可以传入一个图形列表。",
+      "用 ncol 指定列数，或用 design 指定排版区域。不同图形各自保留原有坐标轴和样式。",
+      "返回 patchwork 对象，可以继续添加总标题或调整布局。"),
     ggmosaic = topic(1, "绘制多维马赛克图",
       "把多个分类变量的组合画成矩形，可用面积展示频数，用颜色观察哪些组合偏离统计模型。",
       "可以直接传入列联表。使用数据框时，指定要比较的分类变量；如果数据已汇总，再指定频数列。按条件分面时，每个面板独立计算。残差颜色的分界用于描述偏离程度。",

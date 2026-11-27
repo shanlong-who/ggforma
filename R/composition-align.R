@@ -1,0 +1,248 @@
+#' Align data panels across graphics systems
+#'
+#' Match the physical edges of a single data panel in a Base R drawing,
+#' Lattice plot, or ggplot. Combine the returned plots using patchwork's
+#' `+`, `|`, or `/` operators.
+#'
+#' @param ... Original graphics or a single unnamed list of graphics. Use a
+#'   Base formula, callback or same-session recording, a trellis, a ggplot,
+#'   or a Grid grob. Pass original graphics before wrapping with [as_forma()].
+#' @param plots Optional list of original graphics.
+#' @param slot Two positive numbers giving each child's width and height
+#'   in millimetres.
+#' @param axis Edges to match. Use `"x"` for left and right edges in a
+#'   column, `"y"` for bottom and top edges in a row, or `"both"` to match
+#'   all edges relative to the origin of each slot.
+#' @param device Optional graphics opener taking named `file`, `width`, and
+#'   `height` arguments, with dimensions in inches. Use the same device
+#'   and settings for the final output. The opener must leave exactly one
+#'   newly opened device active. The default measures on a PDF device.
+#' @param insets Optional list with one entry per graphic. Use `NULL` to
+#'   measure a panel, or four non-negative numbers for a Grid grob or
+#'   gtable with known insets in left, right, bottom, top order (mm).
+#' @param tolerance Maximum spread between corresponding measured edges,
+#'   in millimetres.
+#' @return A list containing `plots` (wrapped patchwork elements), matrices
+#'   `before` and `after` (edges in mm relative to each slot's lower-left
+#'   corner), and the requested `slot`, `axis` and `tolerance`. Input names
+#'   are carried through to the list of plots and to the matrices.
+#' @details Allocate equal slots along the matched axis and keep their
+#'   origins aligned. The returned figures are sized in physical units.
+#'   The allocated cells must fit the requested slots. Export with enough
+#'   space for patchwork margins, tags and annotations. Re-run alignment if
+#'   changing the output device, font settings or slot dimensions.
+#'
+#'   The engine measures and lays out each child at its new viewport size.
+#'   Base callbacks execute once and the resulting drawing is replayed at
+#'   each size. Unsupported Base drawing operations depend on gridGraphics.
+#'   Lattice panels may be redrawn while sizing. Automatic identification
+#'   supports one panel. Use ordinary composition for fixed-aspect ggplots,
+#'   non-filling Lattice panels and faceted or multi-panel figures. Padding
+#'   the panels does not change coordinate limits to match across plots.
+#' @seealso [as_forma()], [ggassemble()], [patchwork::plot_layout()]
+#' @examples
+#' p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+#' by_weight <- p + ggplot2::scale_y_continuous(labels = function(x) sprintf("%06.2f", x))
+#' aligned <- align_forma(p, by_weight, slot = c(100, 75), axis = "x")
+#' aligned$after
+#' figure <- aligned$plots[[1]] / aligned$plots[[2]]
+#' ggplot2::ggsave(tempfile(fileext = ".pdf"), figure, device = grDevices::pdf,
+#'                 width = 112, height = 162, units = "mm")
+#' @export
+align_forma <- function(..., plots = NULL, slot, axis = c("both", "x", "y"),
+                        device = NULL, insets = NULL, tolerance = 0.1) {
+  inputs <- composition_inputs(list(...), plots)
+  axis <- match.arg(axis)
+  if (!is.numeric(slot) || length(slot) != 2L || any(!is.finite(slot) | slot <= 0)) {
+    stop("slot must give positive width and height in millimetres.", call. = FALSE)
+  }
+  if (!is.null(device) && !is.function(device)) {
+    stop("device must be a graphics opener function.", call. = FALSE)
+  }
+  if (!is_finite_scalar(tolerance) || tolerance <= 0) {
+    stop("tolerance must be a positive number in millimetres.", call. = FALSE)
+  }
+  if (is.null(insets)) insets <- vector("list", length(inputs))
+  if (!is.list(insets) || length(insets) != length(inputs)) {
+    stop("Supply one insets entry per graphic.", call. = FALSE)
+  }
+  items <- seq_along(inputs)
+  prepare <- function(i) {
+    alignment_input(inputs[[i]], insets[[i]], slot, device)
+  }
+  adapted <- lapply(items, function(i) alignment_context(i, prepare(i)))
+  measure <- function(i, size, capture = FALSE) {
+    alignment_context(i, alignment_measure(adapted[[i]], size, device, capture))
+  }
+
+  before <- t(vapply(items, measure, numeric(4), size = slot))
+  dims <- switch(axis, x = 1L, y = 2L, both = 1:2)
+  start <- c(1L, 3L)[dims]
+  end <- start + 1L
+  lower <- apply(before[, start, drop = FALSE], 2L, max)
+  upper <- apply(before[, end, drop = FALSE], 2L, min)
+  span <- upper - lower
+  if (any(span <= 0)) stop("The common data region is empty. Increase the slot size.", call. = FALSE)
+
+  positions <- before
+  children <- vector("list", length(items))
+  for (i in items) {
+    size <- slot
+    edges <- before[i, ]
+    for (attempt in seq_len(12L)) {
+      change <- span - (edges[end] - edges[start])
+      if (all(abs(change) <= tolerance / 4)) break
+      size[dims] <- size[dims] + change
+      if (any(size <= 0)) stop("Graphic ", i, " needs a larger slot.", call. = FALSE)
+      edges <- measure(i, size)
+    }
+    measured <- measure(i, size, capture = TRUE)
+    edges <- measured$edges
+    offset <- numeric(2)
+    offset[dims] <- lower - edges[start]
+    if (any(offset < -tolerance | offset + size > slot + tolerance) ||
+        any(abs(edges[end] - edges[start] - span) > tolerance / 2)) {
+      stop("Could not match graphic ", i, " within the slot. Review its margins and aspect.",
+           call. = FALSE)
+    }
+    positions[i, ] <- edges + rep(offset, each = 2L)
+    children[[i]] <- alignment_wrap(measured$picture, size, offset, slot, tolerance)
+  }
+  names(children) <- names(inputs)
+  rownames(before) <- rownames(positions) <- names(inputs)
+  list(plots = children, before = before, after = positions, slot = slot, axis = axis,
+       tolerance = tolerance)
+}
+
+alignment_context <- function(i, expr) {
+  tryCatch(expr, error = function(e) {
+    stop("Graphic ", i, ": ", conditionMessage(e), call. = FALSE)
+  })
+}
+
+alignment_input <- function(plot, insets, slot, device) {
+  if (!is.null(insets)) {
+    if (!grid::is.grob(plot) || !is.numeric(insets) || length(insets) != 4L ||
+        any(!is.finite(insets) | insets < 0)) {
+      stop("Manual insets require a Grid grob and four non-negative mm values.")
+    }
+    return(list(kind = "manual", plot = plot, insets = unname(insets)))
+  }
+  if (inherits(plot, c("patchwork", "wrapped_patch"))) {
+    stop("Supply the original graphic before wrapping or combining it.")
+  }
+  if (inherits(plot, "ggplot") || inherits(plot, "gtable")) {
+    return(list(kind = "gtable", plot = plot))
+  }
+  if (inherits(plot, "trellis")) {
+    if (!requireNamespace("lattice", quietly = TRUE)) stop("Install the 'lattice' package.")
+    if (prod(lengths(plot$condlevels)) > 1L || !identical(plot$aspect.fill, TRUE)) {
+      stop("Panel alignment requires single-panel Lattice with a filling aspect.")
+    }
+    return(list(kind = "lattice", plot = plot))
+  }
+  if (inherits(plot, "formula") || inherits(plot, "recordedplot") || is.function(plot)) {
+    if (!requireNamespace("gridGraphics", quietly = TRUE)) stop("Install the 'gridGraphics' package.")
+    record <- composition_device(slot[1] / 25.4, slot[2] / 25.4,
+      function(id) composition_base_record(plot, id), open = device)
+    return(list(kind = "base", plot = record))
+  }
+  stop("No panel recognized. Supply manual insets for a Grid grob or use cell layout.")
+}
+
+alignment_measure <- function(adapter, size, device, capture) {
+  # The inner viewport keeps the requested size even on devices that round
+  # their outer dimensions to pixels or PDF points.
+  scratch <- (ceiling(size) + 2) / 25.4
+  composition_device(scratch[1], scratch[2], function(id) {
+    grid::pushViewport(grid::viewport(name = "forma-panel-canvas", x = 0, y = 0,
+      width = grid::unit(size[1], "mm"), height = grid::unit(size[2], "mm"),
+      just = c("left", "bottom")))
+    picture <- adapter$plot
+    edges <- switch(adapter$kind,
+      manual = stats::setNames(c(adapter$insets[1], size[1] - adapter$insets[2],
+                                 adapter$insets[3], size[2] - adapter$insets[4]),
+                               c("left", "right", "bottom", "top")),
+      gtable = {
+        if (inherits(picture, "ggplot")) picture <- ggplot2::ggplotGrob(picture)
+        alignment_gtable_edges(picture)
+      },
+      lattice = {
+        print(picture, newpage = FALSE, panel.error = NULL)
+        grid::seekViewport(lattice::trellis.vpname("panel", column = 1L, row = 1L))
+        alignment_viewport_edges()
+      },
+      base = {
+        composition_echo(picture, newpage = FALSE)
+        tree <- as.character(grid::current.vpTree())
+        matches <- gregexpr("(?<=viewport\\[)[^\\[\\]]+-plot-[0-9]+(?=\\])",
+                            tree, perl = TRUE)
+        panels <- unique(regmatches(tree, matches)[[1L]])
+        if (length(panels) != 1L) {
+          stop("Expected one Base data panel. Use cell layout for multi-panel or unsupported drawings.")
+        }
+        grid::seekViewport(panels[1L])
+        alignment_viewport_edges()
+      })
+    if (length(edges) != 4L || any(!is.finite(edges)) ||
+        any(edges[c(2L, 4L)] <= edges[c(1L, 3L)])) {
+      stop("The data panel is empty or could not be measured.")
+    }
+    if (!capture) return(edges)
+    if (adapter$kind %in% c("lattice", "base")) {
+      grid::seekViewport("forma-panel-canvas")
+      picture <- grid::grid.grab(warn = 2)
+      if (is.null(picture)) stop("The data panel could not be captured.")
+    }
+    list(edges = edges, picture = picture)
+  }, open = device)
+}
+
+alignment_viewport_edges <- function() {
+  low <- grid::deviceLoc(grid::unit(0, "npc"), grid::unit(0, "npc"), valueOnly = TRUE)
+  high <- grid::deviceLoc(grid::unit(1, "npc"), grid::unit(1, "npc"), valueOnly = TRUE)
+  c(left = low$x, right = high$x, bottom = low$y, top = high$y) * 25.4
+}
+
+alignment_gtable_edges <- function(table) {
+  panels <- table$layout[grepl("^panel($|-)", table$layout$name), ]
+  if (nrow(panels) != 1L || any(table$respect != 0)) {
+    stop("Panel alignment requires one unconstrained ggplot panel. Use cell layout for facets or fixed aspect.")
+  }
+  measurement <- new.env()
+  probe <- grid::grob(measurement = measurement, cl = "forma_panel_probe")
+  table <- gtable::gtable_add_grob(table, probe, t = panels$t, b = panels$b,
+                                  l = panels$l, r = panels$r, name = "forma-panel-probe")
+  grid::grid.draw(table)
+  measurement$edges
+}
+
+#' @importFrom grid drawDetails
+#' @export
+drawDetails.forma_panel_probe <- function(x, recording) {
+  x$measurement$edges <- alignment_viewport_edges()
+}
+
+alignment_wrap <- function(picture, size, offset, slot, tolerance) {
+  contents <- grid::grobTree(picture, vp = grid::viewport(
+    x = grid::unit(offset[1], "mm"), y = grid::unit(offset[2], "mm"),
+    width = grid::unit(size[1], "mm"), height = grid::unit(size[2], "mm"),
+    just = c("left", "bottom")))
+  frame <- grid::gTree(contents = contents, slot = slot, tolerance = tolerance,
+                       cl = "forma_panel_slot")
+  wrap_elements(full = frame) + ggplot2::theme(plot.margin = ggplot2::margin(0, 0, 0, 0))
+}
+
+#' @export
+makeContent.forma_panel_slot <- function(x) {
+  width <- grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+  height <- grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+  if (any(c(width, height) < x$slot - x$tolerance)) {
+    stop("An aligned graphic needs a ", x$slot[1], " x ", x$slot[2],
+         " mm cell. Increase the output size or calculate alignment with smaller slots.",
+         call. = FALSE)
+  }
+  frame <- grid::grobTree(x$contents, vp = grid::viewport(
+    width = grid::unit(x$slot[1], "mm"), height = grid::unit(x$slot[2], "mm")))
+  grid::setChildren(x, grid::gList(frame))
+}

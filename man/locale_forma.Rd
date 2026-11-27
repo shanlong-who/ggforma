@@ -24,8 +24,10 @@ Names can be title, subtitle, caption, tag, x, y, colour or fill.}
 A ggplot2 addition. Adding it returns a standard ggplot.
 }
 \description{
-Add the component with \code{p + locale_forma(...)}. Complete ggforma charts
-localize their own layers, original category scales and owned facet strips.
+Add the component with \code{p + locale_forma(...)}. Complete Mosaic and Pie
+charts localize their own layers, original category scales and facet strips.
+Radar uses the standard ggplot label registration described below. The
+spoke names, raw ticks and value labels remain as supplied to the Radar plot.
 Statistical calculations, data keys, coordinates and facet membership use
 the original data. An author-supplied scale or facet keeps its own labels.
 Additional layers and theme overrides are carried into the returned plot.

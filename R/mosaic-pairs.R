@@ -167,7 +167,7 @@ ggmosaic_pairs <- function(x, vars = NULL, weight = NULL, upper = "pairwise", lo
   if (upper == "none" && lower == "none") stop("Choose a model for at least one triangle.")
   if (grid::is.unit(gap) || is.function(gap)) stop("Use relative gaps or a preset for Mosaic matrix panels.")
   select <- function(q) {
-    if (!rlang::quo_is_null(q)) mosaic_selection_names(rlang::quo_get_expr(q), rlang::quo_get_env(q))
+    if (!rlang::quo_is_null(q)) column_selection_names(rlang::quo_get_expr(q), rlang::quo_get_env(q))
   }
   dims <- select(rlang::enquo(vars))
   weights <- select(rlang::enquo(weight))

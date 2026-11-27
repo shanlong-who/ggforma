@@ -18,7 +18,7 @@ locale_info(
 \arguments{
 \item{lang}{Display language in BCP 47 form. Language, optional script,
 region, variants and extensions are accepted. Use Unicode locale IDs,
-e.g. \code{"zh-Hant-TW"}. Legacy grandfathered, extlang and private-only
+e.g. \code{"zh-Hant"} or \code{"en-Latn-GB"}. Legacy grandfathered, extlang and private-only
 forms need their modern language equivalent.}
 
 \item{region}{Optional territory such as \code{"GB"} or \code{"419"} to substitute in

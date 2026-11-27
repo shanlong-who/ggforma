@@ -189,7 +189,7 @@ ggmosaic <- function(x, ..., data = NULL, vars = NULL, weight = NULL, facet = NU
   }
   select <- function(q) {
     if (rlang::quo_is_null(q)) return(NULL)
-    mosaic_selection_names(rlang::quo_get_expr(q), rlang::quo_get_env(q))
+    column_selection_names(rlang::quo_get_expr(q), rlang::quo_get_env(q))
   }
   dims <- select(rlang::enquo(vars))
   weight <- select(rlang::enquo(weight))

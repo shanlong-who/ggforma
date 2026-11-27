@@ -1,0 +1,153 @@
+---
+title: "Radar charts"
+format:
+  html:
+    embed-resources: true
+    theme: none
+vignette: |
+  %\VignetteIndexEntry{Radar charts}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  fig-width: 10.5
+  fig-height: 5.1
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 96
+---
+
+Use a radar chart to compare the same indicators across sites or periods.
+Read each value along its spoke. The filled area changes with the spoke
+order and the choice of scale.
+
+## Compare scores on one scale
+
+Use `vars` for wide data, with one numeric column per indicator. Supply a
+profile identifier if there are several rows within a panel. Fix the numeric
+`limits` when comparing charts or panels that use the same units.
+
+```{r}
+library(ggforma)
+library(ggplot2)
+library(patchwork)
+
+scores <- data.frame(site = c("North", "South"), Coverage = c(68, 81),
+                     Access = c(77, 62), Quality = c(89, 75))
+ggradar(scores, vars = c(Coverage, Access, Quality), group = site,
+        limits = c(0, 100), grid = "circle")
+```
+
+Use `axis` and `value` for long data. Each observed axis and profile pair
+must have one row within a panel. Use a factor or `order` for a stable spoke
+order. `missing = "gap"` leaves both edges beside a missing axis open. The
+default reports an incomplete profile. `missing = "omit_group"` drops it.
+
+```{r}
+indicators <- c("Tests", "Coverage", "Wait")
+service <- data.frame(period = c("Baseline", "Follow-up"),
+                      Tests = c(540, 820), Coverage = c(64, 82), Wait = c(10, 6))
+long <- data.frame(period = rep(service$period, each = length(indicators)),
+                   indicator = factor(rep(indicators, 2), levels = indicators),
+                   value = as.vector(t(service[indicators])))
+```
+
+## Set an individual scale and benchmarks
+
+Use a `limits` table keyed by `axis` when indicators have different units.
+Each row specifies `lower` and `upper`. The optional `breaks` list-column
+sets ticks in the original units. The range of each indicator stays fixed
+across panels. The grid rings show 25%, 50%, 75%, and 100% of each range.
+`label = TRUE` prints original values.
+
+`reference` adds a target per indicator. `intervals` adds a shaded range.
+Both repeat in every facet. Their values must be within the declared axes.
+Use the lower and upper bounds of the measure you want to show, such as an
+operational range or a marginal uncertainty interval.
+
+```{r}
+scales <- data.frame(axis = indicators, lower = c(0, 0, 2), upper = c(1200, 100, 14))
+scales$breaks <- list(c(240, 600, 960), c(25, 50, 75), c(4, 8, 12))
+targets <- c(Tests = 720, Coverage = 75, Wait = 8)
+benchmarks <- data.frame(axis = indicators, lower = c(360, 45, 4), upper = c(960, 90, 12))
+
+radar <- ggradar(long, axis = indicator, value = value, facet = period,
+                 limits = scales, reference = targets, intervals = benchmarks,
+                 grid = "circle", fill = FALSE, label = TRUE) +
+  labs(title = "Service indicators by period",
+       caption = "Dashed line and diamonds show targets. The shaded band shows benchmark ranges.")
+radar
+```
+
+## Draw intervals that change by panel
+
+Use one `radar_spec()` for the grid, observations, interval bounds and labels.
+Map `group` to a profile ID, or use `group = 1` for one profile per panel.
+Include the facet column in the interval data to vary the bounds by period.
+A missing endpoint leaves the sections on both sides of the affected indicator
+open when `missing = "gap"`. The band describes the individual intervals.
+Joint coverage requires a separate model.
+
+```{r}
+spec <- radar_spec(indicators, scales)
+bands <- rbind(transform(benchmarks, period = "Baseline"),
+               transform(benchmarks, period = "Follow-up", upper = c(1020, 92, NA)))
+
+ggplot(long, aes(axis = indicator, value = value, group = 1)) +
+  geom_radar_band(data = bands, aes(axis = axis, lower = lower, upper = upper, group = 1),
+                  spec = spec, missing = "gap", inherit.aes = FALSE) +
+  geom_radar_grid(spec, grid = "polygon") +
+  geom_radar(spec = spec, colour = "#0072B2", points = TRUE) +
+  geom_radar_label(spec = spec, colour = "#0072B2", label_offset = 0.08) +
+  facet_wrap(~period) +
+  coord_fixed(xlim = c(-1.64, 1.64), ylim = c(-1.24, 1.24), clip = "off") +
+  theme_void() +
+  theme(panel.spacing.x = grid::unit(18, "pt"), plot.margin = margin(10, 28, 10, 28))
+```
+
+`stat_radar()` also exposes the raw `value` and normalized `radius` through
+`after_stat()` for custom layers. See `?stat_radar` for computed coordinates.
+
+## Compose with a companion chart
+
+Radar is a native ggplot. `as_forma()` also adapts Base R, Lattice and Grid
+panels for the same composition. Use `|` for a row, `/` for a stack and `+`
+to attach a layout or annotation. `ggassemble()` accepts a list of charts.
+Leave a flexible width or height for the Radar cell to preserve equal x and y
+units. Use this cell layout for fixed-aspect Radar and reserve precise
+`align_forma()` for its supported unconstrained panels.
+See the [patchwork layout guide](https://patchwork.data-imaginist.com/articles/guides/layout.html#fixed-aspect-plots).
+
+```{r}
+counts <- ggplot(service, aes(period, Tests)) +
+  geom_col(width = 0.55, fill = "#0072B2") +
+  geom_hline(yintercept = targets[["Tests"]], linetype = "dashed", colour = "#90520A") +
+  scale_y_continuous(limits = c(0, 1200)) +
+  labs(x = NULL, y = "Tests", title = "Testing volume") +
+  theme_forma(preset = "journal")
+
+figure <- (as_forma(radar) / counts) +
+  plot_layout(heights = c(NA, 0.65)) +
+  annotation_forma(title = "**Service dashboard**", tag_levels = "A",
+                   caption = "*Example data.* The testing target is 720 in both periods.")
+figure
+```
+
+Export at the size you plan to use. Check the gap between panels and the
+readability of the outer labels. The example renders to a temporary directory.
+
+```{r}
+outputs <- list(png = ragg::agg_png)
+if (requireNamespace("svglite", quietly = TRUE) && packageVersion("svglite") >= "2.2.0") {
+  outputs$svg <- svglite::svglite
+}
+if (capabilities("cairo")) {
+  if (is.null(outputs$svg)) outputs$svg <- grDevices::svg
+  outputs$pdf <- grDevices::cairo_pdf
+}
+for (extension in names(outputs)) {
+  ggsave(file.path(tempdir(), paste0("service-dashboard.", extension)),
+         figure, device = outputs[[extension]], width = 11.5, height = 8,
+         units = "in", dpi = 200, bg = "white")
+}
+```

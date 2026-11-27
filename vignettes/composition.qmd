@@ -1,0 +1,138 @@
+---
+title: "Combine and align graphics"
+format:
+  html:
+    embed-resources: true
+    theme: none
+vignette: |
+  %\VignetteIndexEntry{Combine and align graphics}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  fig-width: 9.5
+  fig-height: 4.2
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 96
+---
+
+Start with three graphics showing the same data. The Base R formula captures a drawing, the Lattice call returns a trellis object, and the ggplot stays a native ggplot. Install the optional gridGraphics package to run the Base R examples.
+
+```{r}
+library(ggforma)
+library(ggplot2)
+library(patchwork)
+
+base <- ~ plot(mtcars$wt, mtcars$mpg, main = "Base R",
+               xlab = "Weight", ylab = "Fuel economy")
+trellis <- lattice::xyplot(mpg ~ wt, mtcars, main = "Lattice",
+                           xlab = "Weight", ylab = "Fuel economy")
+scatter <- ggplot(mtcars, aes(wt, mpg)) + geom_point() +
+  labs(title = "ggplot2", x = "Weight", y = "Fuel economy") +
+  theme_forma()
+
+can.capture <- requireNamespace("gridGraphics", quietly = TRUE)
+```
+
+## Put plots into cells
+
+Use `|` for a row, `/` for a stack and `+` to add plots or layout settings. Parentheses keep nested rows and columns together. Use `ggassemble(plots = ..., ncol = ...)` when your plots are already in a list. This first example arranges the plots in cells. The data panels can start and end at different heights.
+
+```{r}
+if (can.capture) {
+  base.plot <- as_forma(base)
+  lattice.plot <- as_forma(trellis)
+  mixed.row <- base.plot | lattice.plot | scatter
+  mixed.stack <- (base.plot | lattice.plot) / scatter
+  mixed.row + plot_annotation(title = "Three graphics systems")
+}
+```
+
+## Align the actual data panels
+
+Pass the original inputs to `align_forma()`. In a row, `axis = "y"` matches the upper and lower edges. In a stack, `axis = "x"` matches the left and right edges. `axis = "both"` matches all edges relative to each plot's own slot. `before` and `after` report the edges in millimetres from the lower left of each slot. Axis limits and tick values stay as set in each original plot.
+
+Use equal allocations along the matched axis. This example reserves 86 × 68 mm for each child, then adds space for the title, tags and footnote. Rerun measurement when the device, font settings, or intended slot size changes.
+
+```{r}
+png.device <- function(file, width, height, bg = "white") {
+  ragg::agg_png(file, width = width, height = height, units = "in",
+                res = 300, background = bg)
+}
+
+aligned_row <- function(device) {
+  aligned <- align_forma(base, trellis, scatter, slot = c(86, 68),
+                          axis = "y", device = device)
+  aligned
+}
+
+if (can.capture) {
+  png.plan <- aligned_row(png.device)
+  round(png.plan$after[, c("bottom", "top")], 2)
+}
+```
+
+## Add publication annotations
+
+Give the outer patchwork the complete title and subtitle strings. The example chooses a locally available font that covers the Chinese subtitle. If your system lacks those glyphs, the example uses an English subtitle. Use `font_check()` with the actual title and inspect the `path`, `fallback`, and `missing` columns.
+
+Set `format = "mixed"` for a plotmath expression inside dollar delimiters. Use Markdown or supported inline HTML in the footnote. Set `tag_levels = "A"` for letters or `"1"` for numbers. Add the annotation after combining the plots.
+
+```{r}
+chinese <- "\u8f66\u91cd\u4e0e\u71c3\u6cb9\u7ecf\u6d4e\u6027"
+families <- c("Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "sans")
+covered <- vapply(families, function(family) {
+  !any(font_check(chinese, family = family, warn = FALSE)$missing)
+}, logical(1))
+
+paper_figure <- function(plan) {
+  parts <- plan$plots
+  subtitle <- if (any(covered)) chinese else "Motor Trend road tests"
+  family <- if (any(covered)) families[which(covered)[1L]] else "sans"
+  (parts[[1]] | parts[[2]] | parts[[3]]) + annotation_forma(
+    title = "**Vehicle weight and fuel economy**",
+    subtitle = paste0(subtitle, "  \nSample mean: $bar(x) == frac(sum(x[i], i == 1, n), n)$"),
+    caption = "<u>Source</u>: **mtcars**. *Fuel economy is measured in miles per US gallon.*",
+    family = family, lang = if (any(covered)) "zh-CN" else "en",
+    width = grid::unit(246, "mm"), format = "mixed",
+    tag_levels = "A", tag_prefix = "(", tag_suffix = ")",
+    theme = theme(plot.caption = element_text(hjust = 0))
+  )
+}
+```
+
+## Export and reopen the files
+
+Use the same opener for alignment and export. Use ragg for PNG, svglite 2.2.0 or newer for positioned glyphs in SVG, and Cairo for PDF on a compatible R build. For older svglite versions, use Cairo SVG via `grDevices::svg`. Older svglite can omit shaped annotations from a patchwork export. The example saves to a temporary directory. Use your own output path to keep the files.
+
+```{r}
+out <- tempdir()
+devices <- list(png = png.device)
+if (requireNamespace("svglite", quietly = TRUE) &&
+    packageVersion("svglite") >= "2.2.0") {
+  devices$svg <- svglite::svglite
+}
+if (capabilities("cairo")) {
+  if (is.null(devices$svg)) devices$svg <- grDevices::svg
+  devices$pdf <- grDevices::cairo_pdf
+}
+
+if (can.capture) {
+  for (extension in names(devices)) {
+    device <- devices[[extension]]
+    figure <- paper_figure(aligned_row(device))
+    ggsave(file.path(out, paste0("publication.", extension)),
+           figure, device = device, width = 286, height = 135,
+           units = "mm", bg = "white")
+  }
+}
+```
+
+Open the files at the intended publication size. Check that the panels share their top and bottom edges and that the title, formula, tags and footnote fit. If the slot does not fit, enlarge the output, reduce the annotation footprint or realign for smaller slots. If positioned glyphs are unavailable in your plotting pane, use a compatible file device. SVG and PDF can retain vector graphics while drawing some glyphs as paths.
+
+Automatic alignment covers one Base panel, one filling Lattice panel, or one unconstrained ggplot panel per slot. Use ordinary composition for facets, fixed-aspect ggplots and multipanel Base pages. Keep Base and Lattice styling in the original drawing and use patchwork for the arrangement and surrounding annotations.
+
+Radar charts use fixed Cartesian coordinates. Combine them with `ggassemble()`
+or native patchwork operators. The [Radar guide](radar-plots.html) shows a
+flexible layout with a radar chart and a count chart.

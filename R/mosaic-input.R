@@ -1,20 +1,3 @@
-mosaic_selection_names <- function(expr, env) {
-  if (is.character(expr)) return(unname(expr))
-  if (is.symbol(expr)) return(as.character(expr))
-  if (rlang::is_call(expr, "c") && is.null(names(as.list(expr)[-1L]))) {
-    parts <- lapply(as.list(expr)[-1L], mosaic_selection_names, env = env)
-    return(unlist(parts, use.names = FALSE))
-  }
-  if ((rlang::is_call(expr, "all_of", ns = "") ||
-       rlang::is_call(expr, "all_of", ns = "tidyselect")) &&
-      length(expr) == 2L && is.symbol(expr[[2L]])) {
-    value <- get(as.character(expr[[2L]]), envir = env, inherits = TRUE)
-    if (!is.character(value)) stop("all_of() requires a character vector of column names.")
-    return(unname(value))
-  }
-  stop("Use bare column names, quoted names, c(), or all_of(name).")
-}
-
 mosaic_formula_names <- function(expr, dots = character()) {
   if (is.symbol(expr)) {
     name <- as.character(expr)

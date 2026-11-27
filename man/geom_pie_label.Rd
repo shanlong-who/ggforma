@@ -64,7 +64,9 @@ with ties resolved in table order. A centre uses its pie total as priority.
 The candidates remain available from \code{\link[ggplot2:layer_data]{ggplot2::layer_data()}}.}
 
 \item{x0, y0}{Default centre in data units. Position scales must be continuous
-with the identity transform. Pie sectors use linear Cartesian coordinates.}
+with the identity transform. Pie sectors use linear Cartesian coordinates.
+Supply centres and radii that keep both sides of each diameter finite and
+distinguishable from the centre in double precision.}
 
 \item{r, r0}{Default outer and inner radii in data units, with \verb{0 <= r0 < r}.}
 

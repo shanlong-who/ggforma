@@ -1,11 +1,5 @@
 pie_check_position_scales <- function(scales) {
-  for (axis in scales) {
-    if (!is.null(axis) &&
-        (axis$is_discrete() || !identical(axis$get_transformation()$name, "identity"))) {
-      stop("Pie geometry requires continuous identity position scales in Cartesian data units.",
-           call. = FALSE)
-    }
-  }
+  check_identity_position_scales(scales, "Pie geometry requires continuous identity position scales in Cartesian data units.")
 }
 
 # Identity angles bypass the statistical calculation but still require linear
@@ -94,6 +88,13 @@ GeomFormaPie <- ggplot2::ggproto("GeomFormaPie", ggplot2::Geom,
     data$xmax <- data$cx + data$r
     data$ymin <- data$cy - data$r
     data$ymax <- data$cy + data$r
+    if (any(!is.finite(data$xmin) | !is.finite(data$xmax) |
+            !is.finite(data$ymin) | !is.finite(data$ymax) |
+            data$xmin >= data$cx | data$xmax <= data$cx |
+            data$ymin >= data$cy | data$ymax <= data$cy)) {
+      stop("Pie radii cannot be resolved at these centres. Use smaller centre coordinates or rescale the data.",
+           call. = FALSE)
+    }
     data
   },
   draw_panel = function(data, panel_params, coord, pie_options, resolution = 180L,
@@ -150,6 +151,8 @@ pie_layer <- function(mapping, data, stat, geom, position, settings, resolution,
 #' @param ... Other ggplot2 layer parameters, such as colour, linewidth or alpha.
 #' @param x0,y0 Default centre in data units. Position scales must be continuous
 #'   with the identity transform. Pie sectors use linear Cartesian coordinates.
+#'   Supply centres and radii that keep both sides of each diameter finite and
+#'   distinguishable from the centre in double precision.
 #' @param r,r0 Default outer and inner radii in data units, with `0 <= r0 < r`.
 #' @param start Starting angle in radians clockwise from 12 o'clock.
 #' @param direction Use 1 for clockwise or -1 for counterclockwise.
