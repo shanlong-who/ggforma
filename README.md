@@ -8,17 +8,31 @@ ggforma helps R users draw statistical charts, combine styled text with equation
 
 ## Installation
 
-ggforma requires R 4.3.0 or later. Use the CRAN installer when the version you need is available there.
+ggforma requires R 4.3.0 or later.
+
+### CRAN
+
+Once ggforma is available on CRAN, install the version listed there with:
 
 ```r
 install.packages("ggforma")
 ```
 
-Install the [GitHub release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.1) for the 0.2.1 composition updates.
+### GitHub
+
+Install the tagged [0.2.1 release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.1) from GitHub:
 
 ```r
 install.packages("remotes")
 remotes::install_github("shanlong-who/ggforma@v0.2.1")
+```
+
+### Local source package
+
+If the package dependencies are already installed, run this from the directory containing the 0.2.1 source archive:
+
+```r
+install.packages("ggforma_0.2.1.tar.gz", repos = NULL, type = "source")
 ```
 
 ## Start with an ordinary ggplot
