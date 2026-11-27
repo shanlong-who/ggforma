@@ -106,8 +106,8 @@ build_gallery <- function(site, examples, release.rows) {
     prefix <- if (zh) "../../gallery/" else ""
     target <- if (zh) "zh/gallery/index.html" else "gallery/index.html"
     contents <- vapply(seq_along(tags), function(g) a(paste0("#", tags[g]), heading[g]), "")
-    intro <- pick(sprintf("Explore %d figures. Each example includes runnable R code and PNG, SVG and PDF files. PNG was drawn with ragg at 144 dpi. SVG and PDF were drawn with Cairo.", length(charts)),
-                  sprintf("这里收录了 %d 个可复现的示例。每幅图均提供可运行的 R 代码及 PNG、SVG 和 PDF 文件。PNG 由 ragg 以 144 dpi 绘制，SVG 和 PDF 使用 Cairo。", length(charts)))
+    intro <- pick(sprintf("Explore %d figures. Each example includes runnable R code and PNG, SVG and PDF files. PNG was drawn with ragg at 144 dpi. SVG and PDF use Cairo or svglite.", length(charts)),
+                  sprintf("这里收录了 %d 个可复现的示例。每幅图均提供可运行的 R 代码及 PNG、SVG 和 PDF 文件。PNG 由 ragg 以 144 dpi 绘制，SVG 和 PDF 使用 Cairo 或 svglite。", length(charts)))
     body <- ht('<header><h1>', title, '</h1><p>', intro, '</p></header>',
                '<nav class="gallery-index" aria-label="', pick("Gallery sections", "相册分类"), '">',
                paste(contents, collapse = " · "), '</nav>')
@@ -118,7 +118,7 @@ build_gallery <- function(site, examples, release.rows) {
         script <- paste0(prefix, "code/", id, ".R")
         code <- paste(readLines(file.path(assets, "code", paste0(id, ".R")), encoding = "UTF-8"), collapse = "\n")
         if (id %in% feature.ids) {
-          exports <- example_exports(id)
+          exports <- example_exports(id, examples[[id]])
           versions <- "release-versions.txt"
           guide <- a(paste0("../articles/", examples[[id]]$guide, ".html"),
                      pick("Read the guide", "阅读教程"))
@@ -130,7 +130,7 @@ build_gallery <- function(site, examples, release.rows) {
           guide <- character()
         }
         caption <- paste0(pick(rows$language[i], zh.lang[i]), " · ", rows$font_families[i], " · ",
-                          rows$width_in[i], " × ", rows$height_in[i], pick(" inches", " 英寸"))
+                          round(rows$width_in[i], 2), " × ", round(rows$height_in[i], 2), pick(" inches", " 英寸"))
         links <- c(a(paste0(path, "png"), "PNG"), a(paste0(path, "svg"), "SVG"), a(paste0(path, "pdf"), "PDF"),
                    a(script, pick("Download R script", "下载 R 脚本")),
                    a(paste0(prefix, versions), pick("Software versions", "软件版本")), guide)

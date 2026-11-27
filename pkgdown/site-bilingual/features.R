@@ -1,22 +1,23 @@
 release_examples <- function() {
   list(
     "composition-alignment" = list(
-      guide = "composition", width = 11.4, height = 3.65,
-      title = c("Align plots from three graphics systems", "对齐三种绘图系统的绘图区"),
+      guide = "composition", width = 190 / 25.4, height = 150 / 25.4, svglite = TRUE,
+      title = c("Align a 2 × 2 grid with ggplus()", "用 ggplus() 对齐四张图"),
       description = c(
-        "Base R, Lattice and ggplot2 show the same road-test data. The three shaded plotting regions share their top and bottom edges.",
-        "用 Base R、Lattice 和 ggplot2 绘制同一组汽车数据。三块底色标出了绘图区，它们的上下边缘已对齐。"
+        "Base R, Lattice and two ggplot2 styles show the same height and weight data. In each row the top and bottom edges line up. In each column the left and right edges line up.",
+        "这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。同一行的绘图区上下对齐，同一列的绘图区左右对齐。"
       ),
       instructions = c(
-        "Install gridGraphics for Base R capture. Pass the original plots to align_forma() and use axis = \"y\" for a row. The slot argument is in millimetres. The returned plots can be combined with patchwork's | operator. Give the exported figure enough room for all three slots and remeasure on the output device.",
-        "捕获 Base R 图形需要安装 gridGraphics。把原始图形交给 align_forma()，横排时用 axis = \"y\" 对齐上下边缘。slot 的单位是毫米。拿到对齐后的图形后，仍可用 patchwork 的 | 横向拼接。导出时要为三幅图留出足够空间，并用导出设备重新测量。"
+        "Install gridGraphics to capture Base R plots. Pass the four original plots to ggplus() and set ncol = 2 and align = \"panel\". The script saves a PNG and leaves the figure available for preview and export.",
+        "先安装 gridGraphics，以便捕获 Base R 图形。把四张原图交给 ggplus()，设 ncol = 2 和 align = \"panel\"。脚本会生成一张 PNG，同时留下 figure 对象，可用它预览或继续导出。"
       ),
       detail = c(
-        "For a vertical stack use axis = \"x\" and patchwork's / operator. This aligns the left and right edges. The individual axes retain their own labels and breaks.",
-        "竖排时，用 axis = \"x\" 对齐左右边缘，再用 patchwork 的 / 叠放。各图仍使用自己的坐标轴标签和刻度。"
+        "Base R drawings start with compact margins. Any par() settings in your drawing code take precedence. A panel narrower or shorter than 15 mm triggers a warning with its size and the limiting plots.",
+        "Base R 图默认使用紧凑边距。绘图代码里自己设的 par() 优先。绘图区的宽或高低于 15 mm 时，提示会给出实际尺寸，并指出哪张图占用了空间。"
       ),
-      description.short = c("Match the plotting region across Base R, Lattice and ggplot2.",
-                            "让 Base R、Lattice 和 ggplot2 的绘图区对齐。")
+      description.short = c("Preview and export one aligned grid without specifying a slot.",
+                            "同一个对象即可预览和导出，无需手填子图尺寸。"),
+      extra = composition_supplement()
     ),
     "radar-profiles" = list(
       guide = "radar-plots", width = 9.1, height = 4.35,
@@ -39,9 +40,44 @@ release_examples <- function() {
   )
 }
 
-example_exports <- function(id) {
+composition_supplement <- function() {
+  preview <- c("```r", "figure", "```", "")
+  exports <- c("```r",
+    'ggsave("women-aligned.png", figure, width = 190, height = 150,',
+    '       units = "mm", dpi = 144, device = ragg::agg_png)',
+    'ggsave("women-aligned.svg", figure, width = 190, height = 150,',
+    '       units = "mm", device = svglite::svglite)',
+    'ggsave("women-aligned.pdf", figure, width = 190, height = 150,',
+    '       units = "mm", device = grDevices::cairo_pdf)',
+    "```", "")
+  fixed <- c("```r",
+    'plan <- align_forma(p1, p2, p3, p4, axis = "both", slot = c(80, 65))',
+    'p <- plan$plots',
+    'fixed <- ((p[[1]] | p[[2]]) / (p[[3]] | p[[4]])) +',
+    '  plot_annotation(title = "Height and weight")',
+    'ggsave("women-fixed.pdf", fixed, width = 174, height = 148,',
+    '       units = "mm", device = grDevices::pdf)',
+    "```", "")
+  list(
+    c("## Preview and export the same figure", "",
+      "Enter this line in the R console. The panels are measured again when the Plots pane changes size.", "",
+      preview, "Export the same object with the overall figure dimensions. No per-panel slot is needed.", "",
+      exports, "## Keep a fixed size or use patchwork operators", "",
+      "Use `align_forma()` when each child needs a fixed physical width and height or when you want to inspect the measured edges. Use `|` for a row, `/` for a stack and `+` to add an annotation. You can also combine an entire `ggplus()` grid with another plot.", "",
+      fixed),
+    c("## 用同一个对象预览和导出", "",
+      "在 R 控制台运行下面这行。改变 Plots 窗格大小时，会按可用空间重新计算绘图区。", "",
+      preview, "导出时沿用这个对象，只需指定整张图的宽高，无需填写每张子图的 slot。", "",
+      exports, "## 固定子图尺寸与 patchwork 拼法", "",
+      "如果每张子图需要固定的物理尺寸，或想查看对齐前后的边界坐标，可以用 `align_forma()`。`|` 把两张图并排，`/` 把两排图上下放在一起，`+` 可以加总标题。也可以把 `ggplus()` 生成的整组图继续与其他图拼接。", "",
+      fixed)
+  )
+}
+
+example_exports <- function(id, feature) {
+  svg <- if (isTRUE(feature$svglite)) "svglite::svglite" else "grDevices::svg"
   paste0('source("', id, '.R")\n',
-         'render_example("', id, '.svg", grDevices::svg)\n',
+         'render_example("', id, '.svg", ', svg, ')\n',
          'render_example("', id, '.pdf", grDevices::cairo_pdf)')
 }
 
@@ -57,15 +93,15 @@ build_release_examples <- function(site, examples) {
     targets <- file.path(assets, "figures", paste(id, c("png", "svg", "pdf"), sep = "."))
     stopifnot(file.copy(script, file.path(assets, "code"), overwrite = TRUE),
               file.copy(env$png.file, targets[1L], overwrite = TRUE))
-    env$render_example(targets[2L], grDevices::svg)
-    env$render_example(targets[3L], grDevices::cairo_pdf)
     dimensions <- examples[[id]]
+    env$render_example(targets[2L], if (isTRUE(dimensions$svglite)) svglite::svglite else grDevices::svg)
+    env$render_example(targets[3L], grDevices::cairo_pdf)
     data.frame(id = id, device = c("png", "svg", "pdf"),
                width_in = dimensions$width, height_in = dimensions$height,
                dpi = c(144, NA, NA), font_families = "Local sans serif",
                language = "English", bytes = file.size(targets))
   })
-  versions <- c("ggforma", "ggplot2", "gridGraphics", "lattice", "patchwork", "ragg")
+  versions <- c("ggforma", "ggplot2", "gridGraphics", "lattice", "patchwork", "ragg", "svglite")
   writeLines(c(R.version.string, vapply(versions, function(p) {
     paste(p, utils::packageVersion(p))
   }, ""), paste("Cairo", grSoftVersion()[["cairo"]])),
@@ -85,6 +121,7 @@ build_feature_guides <- function(site, examples) {
       code <- paste(readLines(file.path(site, code.path), encoding = "UTF-8"), collapse = "\n")
       image <- paste0(root, "gallery/figures/", id)
       title <- feature$title[i]
+      extra <- feature$extra[[i]]
       body <- paste0('<h1>', html_escape(title), '</h1><p>',
                      html_escape(feature$description[i]), '</p><figure class="feature-figure"><img src="', image,
                      '.png" alt="', html_escape(feature$description[i]), '">',
@@ -95,13 +132,14 @@ build_feature_guides <- function(site, examples) {
                      html_escape(feature$instructions[i]), '</p><pre><code>', html_escape(code),
                      '</code></pre><p><a href="', root, code.path, '">',
                      c("Download R script", "下载 R 脚本")[i], '</a></p><p>',
-                     html_escape(feature$detail[i]), '</p>')
+                     html_escape(feature$detail[i]), '</p>',
+                     commonmark::markdown_html(paste(extra, collapse = "\n")))
       write_shell(site, target, lang, title, body, active = "articles")
       if (i == 1L) {
         markdown <- c(paste("#", title), "", feature$description[i], "",
                       paste0("![", title, "](../gallery/figures/", id, ".png)"), "",
                       "## Try the example", "", feature$instructions[i], "",
-                      "```r", code, "```", "", feature$detail[i])
+                      "```r", code, "```", "", feature$detail[i], "", extra)
         writeLines(enc2utf8(markdown), file.path(site, "articles", paste0(feature$guide, ".md")),
                    useBytes = TRUE)
       }

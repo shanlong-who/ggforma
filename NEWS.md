@@ -1,10 +1,12 @@
-# Development version
+# ggforma 0.2.1
 
 * `ggplus(align = "panel")` aligns regular grids of mixed graphics using the
   space available when the figure is drawn.
 * Exact panel alignment starts Base R formulas and callbacks with compact
   margins. Explicit graphics settings take precedence. Small panels report
   their dimensions and the inputs that limit the available space.
+* The composition guide shows how to preview and export the same aligned
+  two-by-two grid and how to set fixed physical sizes when needed.
 
 # ggforma 0.2.0
 

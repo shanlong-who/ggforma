@@ -1,8 +1,13 @@
 update_site_metadata <- function(site, examples) {
   version <- site_version()
   url <- release_url()
-  archive <- paste0("ggforma_", version, ".tar.gz")
-  install <- c("## Installation", "",
+  archive <- archive_name()
+  install <- if (candidate) c("## Installation", "",
+    paste0("ggforma ", version, " is a local candidate and requires R 4.3.0 or later."),
+    "", paste0("Download the [checked source package](downloads/", archive, ")."),
+    "Install the dependencies first and run this command in the download folder.", "",
+    "```r", paste0('install.packages("', archive, '", repos = NULL, type = "source")'),
+    "```", "") else c("## Installation", "",
     paste0("ggforma requires R 4.3.0 or later. See [GitHub Release v", version, "](", url, ")."),
     "", "```r", 'install.packages("remotes")',
     paste0('remotes::install_github("shanlong-who/ggforma@v', version, '")'), "```", "",

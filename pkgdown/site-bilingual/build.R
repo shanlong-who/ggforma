@@ -1,9 +1,11 @@
 # Build the public-facing site from the local pkgdown output and reviewed figures.
 # From the project root: Rscript --vanilla pkgdown/site-bilingual/build.R
+# For local review, pass the site directory and the checked source archive.
 library(xml2)
 
 site_version <- function() read.dcf("DESCRIPTION", fields = "Version")[[1L]]
 release_url <- function() paste0("https://github.com/shanlong-who/ggforma/releases/tag/v", site_version())
+archive_name <- function() paste0("ggforma_", site_version(), ".tar.gz")
 
 html_escape <- function(text) {
   text <- gsub("&", "&amp;", text, fixed = TRUE)
@@ -17,7 +19,7 @@ root_prefix <- function(target) {
 other_target <- function(target, lang) {
   if (lang == "zh") sub("^zh/", "", target) else paste0("zh/", target)
 }
-write_shell <- function(site, target, lang, title, body, active = "") {
+render_shell <- function(site, target, lang, title, body, active = "", candidate = FALSE) {
   other <- other_target(target, lang)
   root <- root_prefix(target)
   zh <- lang == "zh"
@@ -30,6 +32,8 @@ write_shell <- function(site, target, lang, title, body, active = "") {
                   ifelse(keys == active, ' aria-current="page"', ''), '>', labels, '</a>', collapse = "")
   en.url <- paste0(root, sub("^zh/", "", target))
   zh.url <- paste0(root, "zh/", sub("^zh/", "", target))
+  badge.url <- if (candidate) paste0(local, "technical.html#installation") else release_url()
+  badge.label <- if (candidate) pick("local candidate", "本地候选版") else pick("GitHub release", "GitHub 发布版")
   text <- paste0('<!doctype html><html lang="', pick("en", "zh-CN"), '"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>', html_escape(title), ' · ggforma</title>',
     '<link rel="alternate" hreflang="en" href="', en.url, '"><link rel="alternate" hreflang="zh-CN" href="', zh.url, '">',
@@ -40,8 +44,8 @@ write_shell <- function(site, target, lang, title, body, active = "") {
     '</nav><a class="switch" data-language-switch href="', root, other, '" hreflang="', pick("zh-CN", "en"),
     '" lang="', pick("zh-CN", "en"), '">', pick("简体中文", "English"), '</a></div></header>',
     '<main id="main" class="', if (active == "home") "landing" else "reading", '">', paste(body, collapse = "\n"), '</main>',
-    '<footer class="sitefoot"><div><strong>ggforma</strong><small><a href="', release_url(), '">',
-    paste(site_version(), pick("GitHub release", "GitHub 发布版")),
+    '<footer class="sitefoot"><div><strong>ggforma</strong><small><a href="', badge.url, '">',
+    paste(site_version(), badge.label),
     '</a></small></div><nav aria-label="', pick("More information", "相关信息"), '"><a href="', local,
     'technical.html">', pick("Technical overview", "技术概览"), '</a><a href="', local, 'news/index.html">',
     pick("News", "版本动态"), '</a><a href="', local, 'authors.html">', pick("Author and citation", "作者与引用"),
@@ -66,12 +70,14 @@ brand_page_title <- function(site, page) {
   writeLines(enc2utf8(trimws(text, which = "right")), path, useBytes = TRUE)
 }
 
-add_english_switch <- function(site, page) {
+add_english_switch <- function(site, page, candidate = FALSE) {
   path <- file.path(site, page)
   text <- paste(readLines(path, encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  badge <- '<small class="nav-text text-muted me-auto"[^>]*>[0-9.]+</small>'
+  badge <- '<small class="nav-text text-muted me-auto"[^>]*>(?:<a [^>]+>)?[0-9.]+(?: local candidate)?(?:</a>)?</small>'
+  badge.url <- if (candidate) paste0(root_prefix(page), "technical.html#installation") else release_url()
+  badge.title <- if (candidate) paste(site_version(), "local candidate") else site_version()
   text <- sub(badge, paste0('<small class="nav-text text-muted me-auto"><a href="',
-                          release_url(), '">', site_version(), '</a></small>'), text)
+                          badge.url, '">', badge.title, '</a></small>'), text, perl = TRUE)
   text <- trimws(text, which = "right")
   if (grepl("data-language-switch", text, fixed = TRUE)) {
     writeLines(enc2utf8(text), path, useBytes = TRUE)
@@ -87,8 +93,16 @@ add_english_switch <- function(site, page) {
                                '"><link rel="alternate" hreflang="zh-CN" href="', target, '"></head>'), text, fixed = TRUE)
   writeLines(enc2utf8(text), path, useBytes = TRUE)
 }
-build_public_site <- function(site = "review/release-candidate/site") {
+build_public_site <- function(site = "review/release-candidate/site", candidate_archive = NULL) {
   site <- normalizePath(site, winslash = "/")
+  candidate <- !is.null(candidate_archive)
+  if (candidate) {
+    stopifnot(basename(candidate_archive) == archive_name(), file.exists(candidate_archive))
+    downloads <- file.path(site, "downloads")
+    dir.create(downloads, showWarnings = FALSE)
+    stopifnot(file.copy(candidate_archive, downloads, overwrite = TRUE))
+  }
+  write_shell <- function(...) render_shell(..., candidate = candidate)
   assets <- "pkgdown/site-bilingual"
   for (file in c("home.R", "support.R", "articles.R", "gallery.R", "reference.R", "features.R", "metadata.R")) {
     source(file.path(assets, file), local = environment(), encoding = "UTF-8")
@@ -109,7 +123,7 @@ build_public_site <- function(site = "review/release-candidate/site") {
   originals <- c("technical.html", "authors.html", "LICENSE-text.html", "404.html", "news/index.html",
     unlist(lapply(c("articles", "reference"), function(dir)
       file.path(dir, list.files(file.path(site, dir), pattern = "[.]html$")))))
-  for (page in originals) add_english_switch(site, page)
+  for (page in originals) add_english_switch(site, page, candidate)
   stopifnot(file.copy(file.path(assets, "title.css"), file.path(site, "forma-title.css"), overwrite = TRUE))
   pages <- list.files(site, pattern = "[.]html$", recursive = TRUE)
   for (page in setdiff(pages, c("index.html", "zh/index.html"))) brand_page_title(site, page)
@@ -117,5 +131,5 @@ build_public_site <- function(site = "review/release-candidate/site") {
 }
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
-  if (length(args)) build_public_site(args[1L]) else build_public_site()
+  if (length(args)) build_public_site(args[1L], if (length(args) == 2L) args[2L]) else build_public_site()
 }

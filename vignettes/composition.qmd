@@ -59,11 +59,12 @@ edges align. Print the figure to preview it, then supply the same object to
 ```{r}
 #| fig-height: 6
 if (can.capture) {
-  figure <- ggplus(base, trellis, scatter, scatter + theme_minimal(),
-                   ncol = 2, align = "panel")
-  figure + plot_annotation(title = "Three graphics systems")
+  women.plot <- ggplot(women, aes(height, weight)) + geom_point()
+  figure <- ggplus(~plot(women), lattice::xyplot(weight ~ height, data = women),
+                   women.plot, women.plot + theme_forma(), ncol = 2, align = "panel")
   ggsave(file.path(tempdir(), "aligned-grid.pdf"), figure,
          width = 160, height = 145, units = "mm", device = grDevices::pdf)
+  figure
 }
 ```
 

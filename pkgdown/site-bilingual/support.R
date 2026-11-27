@@ -2,9 +2,23 @@ installation_section <- function(lang) {
   zh <- lang == "zh"
   pick <- function(en, cn) if (zh) cn else en
   version <- site_version()
+  archive <- archive_name()
+  command <- paste0('install.packages("', archive, '", repos = NULL, type = "source")')
+  if (candidate) {
+    path <- paste0(pick("", "../"), "downloads/", archive)
+    return(paste0('<div class="section level2"><h2 id="installation">', pick("Installation", "安装"),
+      '</h2><p>', paste("ggforma", version), ' ',
+      pick("is available here as a local candidate. R 4.3.0 or later is required.",
+           "为本地候选版，需要 R 4.3.0 或更高版本。"),
+      '</p><p><a href="', path, '">', pick("Download the checked source package", "下载已通过检查的源码包"),
+      '</a>', pick(". With the dependencies installed, run this command in the download folder.",
+                    "。安装好依赖包后，在下载目录中运行下面的代码。"),
+      '</p><pre><code>', html_escape(command), '</code></pre><p>',
+      '<a href="https://github.com/shanlong-who/ggforma/releases/latest">',
+      pick("Latest public GitHub release", "查看已发布的 GitHub 版本"), '</a></p></div>'))
+  }
   install <- paste0('install.packages("remotes")\n',
                     'remotes::install_github("shanlong-who/ggforma@v', version, '")')
-  archive <- paste0("ggforma_", version, ".tar.gz")
   download <- paste0(sub("/tag/", "/download/", release_url(), fixed = TRUE), "/", archive)
   paste0('<div class="section level2"><h2 id="installation">', pick("Installation", "安装"),
          '</h2><p>', pick("Requires R 4.3.0 or later. Get the version used in these tutorials from ",
@@ -16,8 +30,7 @@ installation_section <- function(lang) {
               "如果依赖包已装好，也可以下载"),
          '<a href="', download, '">', pick("verified source archive", "已校验的源码包"), '</a>',
          pick(" and run this command from its download folder.", "，然后在下载目录中运行下面的代码。"),
-         '</p><pre><code>', html_escape(paste0('install.packages("', archive,
-            '", repos = NULL, type = "source")')), '</code></pre></div>')
+         '</p><pre><code>', html_escape(command), '</code></pre></div>')
 }
 
 update_english_support <- function(site) {
@@ -88,10 +101,14 @@ build_support_pages <- function(site) {
     '<li><a href="articles/composition.html">拼图与绘图区对齐</a></li><li><a href="articles/radar-plots.html">画雷达图</a></li>',
     '<li><a href="reference/index.html">按用途查找函数</a></li></ul>')
   write_shell(site, "zh/technical.html", "zh", "技术概览", body)
-  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma ', site_version(), '</h2>',
+  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma 0.2.1',
+    if (candidate) " 本地候选版", '</h2>',
+    '<ul><li>用 ggplus() 对齐不同绘图系统的绘图区，预览时随窗口调整，导出时只需指定整张图的宽高。</li>',
+    '<li>对齐 Base R 图形时默认收紧边距，保留显式 par() 设置。绘图区太小时会给出提示。</li></ul>',
+    '<p><a href="../articles/composition.html">查看 2×2 拼图示例</a></p><h2>ggforma 0.2.0</h2>',
     '<ul><li>可拼接和对齐 Base R、Lattice 与 ggplot2 图形，并添加带公式的标题、编号和图注。</li>',
     '<li>新增雷达图，支持长表、宽表、逐轴量程、分面、目标值和参考范围。</li></ul>',
-    '<p><a href="', release_url(), '">查看 GitHub 发布说明</a></p><h2>ggforma 0.1.0</h2>',
+    '<p><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.0">查看 GitHub 发布说明</a></p><h2>ggforma 0.1.0</h2>',
     '<ul><li>用马赛克图比较多个分类变量，也可以分组作图或逐对比较。用饼图和环形图展示各类所占的比例。</li>',
     '<li>在标题、图例和标注中使用富文本，也可以把公式放进正文。</li>',
     '<li>用自己的翻译词典切换标签，按地区习惯显示数字和日期。可选择报告或期刊配色，也能检查导出时实际使用的字体。</li>',
