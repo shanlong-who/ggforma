@@ -79,6 +79,31 @@ use `gap = c(x = 4, y = 6)` for 4 mm between columns and 6 mm between
 rows. Gaps are additional to space occupied by axes, titles and plot margins.
 With no `gap` argument, the layout uses the original spacing.
 
+### Pair a radar chart with a scatter plot
+
+In a row of two single-panel plots, use `align = "panel"` to match the
+upper and lower edges of a fixed-aspect ggplot and an unconstrained
+companion. The radar retains its circular grid. This works with a filling
+Lattice panel or an original Base R drawing formula.
+
+```{r}
+scores <- data.frame(Coverage = c(65, 82), Testing = c(74, 62),
+                     Outreach = c(81, 76), Site = c("North", "South"))
+radar.plot <- ggradar(scores, vars = c(Coverage, Testing, Outreach),
+                     group = Site, grid = "circle", limits = c(0, 100))
+if (requireNamespace("lattice", quietly = TRUE)) {
+  scatter.plot <- lattice::xyplot(Testing ~ Coverage, data = scores, aspect = "fill")
+  ggplus(radar.plot, scatter.plot, nrow = 1, align = "panel", gap = 4)
+}
+```
+
+```{r}
+if (can.capture) {
+  base.plot <- ~plot(Testing ~ Coverage, data = scores)
+  ggplus(radar.plot, base.plot, nrow = 1, align = "panel", gap = 4)
+}
+```
+
 ### Set exact child dimensions
 
 Pass the original inputs to `align_forma()`. In a row, `axis = "y"` matches the upper and lower edges. In a stack, `axis = "x"` matches the left and right edges. `axis = "both"` matches all edges relative to each plot's own slot. `before` and `after` report the edges in millimetres from the lower left of each slot. Axis limits and tick values stay as set in each original plot.

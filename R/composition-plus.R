@@ -5,8 +5,7 @@
 #'
 #' @param ... Original graphics or a single unnamed list of graphics.
 #'   Panel mode supports Base drawings, single-panel filling Lattice plots,
-#'   single-panel ggplots with a free aspect ratio, and gtables with a
-#'   recognized data panel.
+#'   single-panel ggplots, and gtables with a recognized data panel.
 #' @param ncol,nrow Number of columns and rows. Supply either one to infer
 #'   the other. When both are supplied, the grid must fit all inputs.
 #'   With neither supplied, the arrangement is chosen automatically.
@@ -30,8 +29,13 @@
 #'   Annotations and other plots can be added around the assembled grid
 #'   with patchwork. Axis ranges and tick values belong to each input.
 #'
-#'   Panel alignment supports one unconstrained panel per input. The grid
-#'   measures again when rendered at a different size. Base formulas and
+#'   Panel alignment normally uses one unconstrained panel per input.
+#'   A row of two plots can include one fixed-aspect single-panel ggplot
+#'   such as a radar chart. The companion can be a single-panel Base R,
+#'   filling Lattice or unconstrained ggplot graphic. The panel heights
+#'   match while the fixed-aspect plot keeps its coordinate ratio.
+#'   These pairs have a small outer margin to accommodate plot labels.
+#'   The grid measures again when rendered at a different size. Base formulas and
 #'   callbacks run when first drawn, and the recordings are reused on
 #'   subsequent draws. Base capture requires 'gridGraphics'.
 #'   A panel narrower or shorter than 15 mm triggers a warning.
@@ -132,14 +136,23 @@ makeContent.forma_panel_grid <- function(x) {
     insets <- vector("list", length(x$inputs))
     x$state$adapted <- alignment_inputs(x$inputs, insets, slot, device)
   }
-  plan <- alignment_parts(x$state$adapted, slot, x$groups, device)
+  fixed_pair <- x$nrow == 1L && x$ncol == 2L && length(x$inputs) == 2L
+  plan <- alignment_parts(x$state$adapted, slot, x$groups, device, fixed_pair = fixed_pair)
   cells <- lapply(seq_along(plan$pictures), function(i) {
     grid::grobTree(plan$pictures[[i]], vp = grid::viewport(
-      layout.pos.row = x$rows[i], layout.pos.col = x$columns[i]
+      layout.pos.row = x$rows[i], layout.pos.col = x$columns[i],
+      clip = if (i %in% plan$clip) "on" else "inherit"
     ))
   })
-  panel_grid <- grid::gTree(children = do.call(grid::gList, cells),
-                            vp = grid::viewport(layout = x$layout))
+  canvas <- grid::viewport(layout = x$layout)
+  if (!is.null(plan$padding)) {
+    canvas <- grid::viewport(
+      layout = x$layout,
+      width = grid::unit(1, "npc") - grid::unit(2 * plan$padding[1L], "mm"),
+      height = grid::unit(1, "npc") - grid::unit(2 * plan$padding[2L], "mm")
+    )
+  }
+  panel_grid <- grid::gTree(children = do.call(grid::gList, cells), vp = canvas)
   grid::setChildren(x, grid::gList(panel_grid))
 }
 

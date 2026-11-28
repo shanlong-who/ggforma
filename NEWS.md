@@ -4,6 +4,8 @@
   Horizontal and vertical gaps can be specified separately in millimetres.
 * Cell layouts with a gap allow patchwork to adapt rows and columns to
   fixed-aspect plots, including radar charts beside ordinary ggplots.
+* Panel alignment supports a two-plot row with one fixed-aspect single-panel
+  ggplot beside an unconstrained Base R, Lattice or ggplot graphic.
 
 # ggforma 0.2.1
 

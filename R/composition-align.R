@@ -91,13 +91,21 @@ alignment_inputs <- function(inputs, insets, slot, device) {
   stats::setNames(adapted, names(inputs))
 }
 
-alignment_parts <- function(adapted, slot, groups, device = NULL, tolerance = 0.1) {
+alignment_parts <- function(adapted, slot, groups, device = NULL, tolerance = 0.1,
+                            fixed_pair = FALSE) {
   items <- seq_along(adapted)
-  measure <- function(i, size, capture = FALSE) {
-    alignment_context(i, alignment_measure(adapted[[i]], size, device, capture))
+  measure <- function(i, size, capture = FALSE, allow_fixed = FALSE) {
+    alignment_context(i, alignment_measure(adapted[[i]], size, device, capture, allow_fixed))
   }
 
-  before <- t(vapply(items, measure, numeric(4), size = slot))
+  if (fixed_pair) {
+    measured <- lapply(items, measure, size = slot, allow_fixed = TRUE)
+    fixed <- vapply(measured, is.list, logical(1))
+    if (any(fixed)) return(alignment_fixed_pair(measured, fixed, slot, measure, tolerance))
+    before <- do.call(rbind, measured)
+  } else {
+    before <- t(vapply(items, measure, numeric(4), size = slot))
+  }
   dims <- which(lengths(groups) > 0L)
   start <- c(1L, 3L)[dims]
   end <- start + 1L
@@ -116,32 +124,84 @@ alignment_parts <- function(adapted, slot, groups, device = NULL, tolerance = 0.
   positions <- before
   children <- vector("list", length(items))
   for (i in items) {
-    size <- slot
-    edges <- before[i, ]
-    span <- spans[i, ]
-    for (attempt in seq_len(12L)) {
-      change <- span - (edges[end] - edges[start])
-      if (all(abs(change) <= tolerance / 4)) break
-      size[dims] <- size[dims] + change
-      if (any(size <= 0)) stop("Graphic ", i, " needs a larger slot.", call. = FALSE)
-      edges <- measure(i, size)
-    }
-    measured <- measure(i, size, capture = TRUE)
-    edges <- measured$edges
-    offset <- numeric(2)
-    offset[dims] <- target[i, start] - edges[start]
-    if (any(offset < -tolerance | offset + size > slot + tolerance) ||
-        any(abs(edges[end] - edges[start] - span) > tolerance / 2)) {
-      stop("Could not match graphic ", i, " within the slot. Review its margins and aspect.",
-           call. = FALSE)
-    }
-    positions[i, ] <- edges + rep(offset, each = 2L)
-    children[[i]] <- alignment_picture(measured$picture, size, offset)
+    fitted <- alignment_fit_panel(i, measure, slot, before[i, ], target[i, ], dims, tolerance)
+    positions[i, ] <- fitted$edges
+    children[[i]] <- fitted$picture
   }
   names(children) <- names(adapted)
   rownames(before) <- rownames(positions) <- names(adapted)
   alignment_check_panel_size(before, positions, groups)
   list(pictures = children, before = before, after = positions)
+}
+
+alignment_fit_panel <- function(i, measure, slot, edges, target, dims, tolerance) {
+  start <- c(1L, 3L)[dims]
+  end <- start + 1L
+  span <- target[end] - target[start]
+  size <- slot
+  for (attempt in seq_len(12L)) {
+    change <- span - (edges[end] - edges[start])
+    if (all(abs(change) <= tolerance / 4)) break
+    size[dims] <- size[dims] + change
+    if (any(size <= 0)) stop("Graphic ", i, " needs a larger slot.", call. = FALSE)
+    edges <- measure(i, size)
+  }
+  measured <- measure(i, size, capture = TRUE)
+  edges <- measured$edges
+  offset <- numeric(2)
+  offset[dims] <- target[start] - edges[start]
+  if (any(offset < -tolerance | offset + size > slot + tolerance) ||
+      any(abs(edges[end] - edges[start] - span) > tolerance / 2)) {
+    stop("Could not match graphic ", i, " within the slot. Review its margins and aspect.",
+         call. = FALSE)
+  }
+  list(edges = edges + rep(offset, each = 2L),
+       picture = alignment_picture(measured$picture, size, offset))
+}
+
+alignment_fixed_pair <- function(measured, fixed, slot, measure, tolerance) {
+  if (sum(fixed) != 1L) {
+    stop("A fixed-aspect panel row needs one unconstrained companion. Use cell layout for two fixed-aspect plots.",
+         call. = FALSE)
+  }
+  i <- which(fixed)
+  j <- which(!fixed)
+  info <- measured[[i]]
+  # Leave space for labels that radar draws beyond the data panel.
+  padding <- c(4, 3)
+  slot <- slot - c(padding[1L], 2 * padding[2L])
+  if (any(slot <= 0)) {
+    stop("The fixed-aspect pair needs a larger drawing area or a smaller gap.", call. = FALSE)
+  }
+  edges <- measure(j, slot)
+  insets <- info$insets
+  bottom <- max(insets["bottom"], edges["bottom"])
+  top <- min(slot[2L] - insets["top"], edges["top"])
+  panel_width <- slot[1L] - sum(insets[1:2])
+  height <- min(top - bottom, panel_width * info$aspect)
+  if (!is.finite(height) || height <= 0) {
+    stop("The fixed-aspect pair has no room for aligned panels. Increase the output size or reduce the gap or margins.",
+         call. = FALSE)
+  }
+  target <- edges
+  target["bottom"] <- (bottom + top - height) / 2
+  target["top"] <- target["bottom"] + height
+  companion <- alignment_fit_panel(j, measure, slot, edges, target, 2L, tolerance)
+
+  width <- height / info$aspect
+  size <- c(width + sum(insets[1:2]), height + sum(insets[3:4]))
+  # Place any remaining width on the outside of the pair.
+  left <- if (i == 1L) slot[1L] - size[1L] else 0
+  offset <- c(left, target["bottom"] - insets["bottom"])
+  pictures <- vector("list", 2L)
+  pictures[[i]] <- alignment_picture(info$picture, size, offset)
+  pictures[[j]] <- companion$picture
+  before <- rbind(edges, edges)
+  before[i, ] <- c(left + insets[1L] + c(0, width), target[3:4])
+  after <- before
+  after[j, ] <- companion$edges
+  alignment_check_panel_size(before, after, list(NULL, c(1L, 1L)))
+  list(pictures = pictures, clip = j, padding = padding)
 }
 
 alignment_check_panel_size <- function(before, after, groups) {
@@ -207,7 +267,7 @@ alignment_input <- function(plot, insets, slot, device) {
   stop("No panel recognized. Supply manual insets for a Grid grob or use cell layout.")
 }
 
-alignment_measure <- function(adapter, size, device, capture) {
+alignment_measure <- function(adapter, size, device, capture, allow_fixed = FALSE) {
   # The inner viewport keeps the requested size even on devices that round
   # their outer dimensions to pixels or PDF points.
   scratch <- (ceiling(size) + 2) / 25.4
@@ -222,7 +282,7 @@ alignment_measure <- function(adapter, size, device, capture) {
                                c("left", "right", "bottom", "top")),
       gtable = {
         if (inherits(picture, "ggplot")) picture <- ggplot2::ggplotGrob(picture)
-        alignment_gtable_edges(picture)
+        alignment_gtable_edges(picture, allow_fixed)
       },
       lattice = {
         print(picture, newpage = FALSE, panel.error = NULL)
@@ -241,6 +301,7 @@ alignment_measure <- function(adapter, size, device, capture) {
         grid::seekViewport(panels[1L])
         alignment_viewport_edges()
       })
+    if (is.list(edges)) return(edges)
     if (length(edges) != 4L || any(!is.finite(edges)) ||
         any(edges[c(2L, 4L)] <= edges[c(1L, 3L)])) {
       stop("The data panel is empty or could not be measured.")
@@ -261,8 +322,11 @@ alignment_viewport_edges <- function() {
   c(left = low$x, right = high$x, bottom = low$y, top = high$y) * 25.4
 }
 
-alignment_gtable_edges <- function(table) {
+alignment_gtable_edges <- function(table, allow_fixed = FALSE) {
   panels <- table$layout[grepl("^panel($|-)", table$layout$name), ]
+  if (allow_fixed && nrow(panels) == 1L && any(table$respect != 0)) {
+    return(alignment_fixed_gtable(table, panels))
+  }
   if (nrow(panels) != 1L || any(table$respect != 0)) {
     stop("Panel alignment requires one unconstrained ggplot panel. Use cell layout for facets or fixed aspect.")
   }
@@ -272,6 +336,27 @@ alignment_gtable_edges <- function(table) {
                                   l = panels$l, r = panels$r, name = "forma-panel-probe")
   grid::grid.draw(table)
   measurement$edges
+}
+
+alignment_fixed_gtable <- function(table, panel) {
+  width <- table$widths[panel$l]
+  height <- table$heights[panel$t]
+  if (panel$t != panel$b || panel$l != panel$r ||
+      grid::unitType(width) != "null" || grid::unitType(height) != "null") {
+    stop("Panel alignment requires a fixed-aspect panel with one flexible row and column.")
+  }
+  aspect <- as.numeric(height) / as.numeric(width)
+  if (!is.finite(aspect) || aspect <= 0) stop("The panel aspect ratio could not be measured.")
+  measure_tracks <- function(units, indices, convert) {
+    if (length(indices)) convert(sum(units[indices]), "mm", valueOnly = TRUE) else 0
+  }
+  cols <- seq_along(table$widths)
+  rows <- seq_along(table$heights)
+  insets <- c(left = measure_tracks(table$widths, cols[cols < panel$l], grid::convertWidth),
+              right = measure_tracks(table$widths, cols[cols > panel$r], grid::convertWidth),
+              bottom = measure_tracks(table$heights, rows[rows > panel$b], grid::convertHeight),
+              top = measure_tracks(table$heights, rows[rows < panel$t], grid::convertHeight))
+  list(picture = table, aspect = aspect, insets = insets)
 }
 
 #' @importFrom grid drawDetails

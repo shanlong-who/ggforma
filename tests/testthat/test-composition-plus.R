@@ -149,6 +149,56 @@ test_that("ggplus cell gaps preserve radar circles and align panel edges", {
   expect_lt(abs(diff(diameter)), 0.1)
 })
 
+test_that("ggplus aligns a fixed-aspect radar with Base R or Lattice", {
+  skip_if_not_installed("gridGraphics")
+  skip_if_not_installed("lattice")
+  skip_if_not_installed("svglite")
+  fills <- c(radar = "#EEF6F4", scatter = "#F1F5FA")
+  scores <- data.frame(a = 70, b = 60, c = 80, d = 75)
+  radar <- ggradar(scores, vars = c(a, b, c, d), limits = c(0, 100), grid = "circle") +
+    ggplot2::theme(panel.background = ggplot2::element_rect(fill = fills["radar"], colour = NA))
+  base <- function() {
+    graphics::plot(women, type = "n")
+    region <- graphics::par("usr")
+    graphics::rect(region[1L], region[3L], region[2L], region[4L],
+                   col = fills["scatter"], border = NA)
+    graphics::points(women)
+  }
+  trellis <- lattice::xyplot(weight ~ height, women, aspect = "fill", panel = function(...) {
+    grid::grid.rect(gp = grid::gpar(fill = fills["scatter"], col = NA))
+    lattice::panel.xyplot(...)
+  })
+
+  panel_edges <- function(figure) {
+    path <- tempfile(fileext = ".svg")
+    on.exit(unlink(path))
+    ggplot2::ggsave(path, figure, device = svglite::svglite,
+                    width = 150, height = 110, units = "mm")
+    doc <- xml2::read_xml(path)
+    vapply(fills, function(fill) {
+      query <- sprintf("//*[local-name()='rect' and contains(@style,'%s')]", fill)
+      rect <- xml2::xml_find_all(doc, query)
+      expect_length(rect, 1L)
+      xy <- as.numeric(xml2::xml_attrs(rect)[[1L]][c("x", "y", "width", "height")])
+      c(xy[1L], xy[1L] + xy[3L], xy[2L], xy[2L] + xy[4L]) * 25.4 / 72
+    }, numeric(4))
+  }
+
+  for (companion in list(base, trellis)) {
+    natural <- panel_edges(ggplus(radar, companion, nrow = 1, align = "panel"))
+    spaced <- panel_edges(ggplus(radar, companion, nrow = 1, align = "panel", gap = 4))
+    expect_lt(max(abs(spaced[3:4, "radar"] - spaced[3:4, "scatter"])), 0.1)
+    added <- diff(c(natural[1L, "scatter"] - natural[2L, "radar"],
+                    spaced[1L, "scatter"] - spaced[2L, "radar"]))
+    expect_lt(abs(added - 4), 0.1)
+  }
+
+  slot <- c(75, 110)
+  fixed_pair <- alignment_inputs(list(radar, radar), list(NULL, NULL), slot, NULL)
+  expect_error(alignment_parts(fixed_pair, slot, list(1:2, c(1L, 1L)), fixed_pair = TRUE),
+               "one unconstrained companion")
+})
+
 test_that("ggplus reports a panel that is too narrow on the output device", {
   p <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
   figure <- ggplus(p, p, ncol = 2, align = "panel")

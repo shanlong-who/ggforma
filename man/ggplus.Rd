@@ -9,8 +9,7 @@ ggplus(..., ncol = NULL, align = c("cell", "panel"), nrow = NULL, gap = NULL)
 \arguments{
 \item{...}{Original graphics or a single unnamed list of graphics.
 Panel mode supports Base drawings, single-panel filling Lattice plots,
-single-panel ggplots with a free aspect ratio, and gtables with a
-recognized data panel.}
+single-panel ggplots, and gtables with a recognized data panel.}
 
 \item{ncol, nrow}{Number of columns and rows. Supply either one to infer
 the other. When both are supplied, the grid must fit all inputs.
@@ -45,8 +44,13 @@ element. Apply themes, axes and other child styling before assembly.
 Annotations and other plots can be added around the assembled grid
 with patchwork. Axis ranges and tick values belong to each input.
 
-Panel alignment supports one unconstrained panel per input. The grid
-measures again when rendered at a different size. Base formulas and
+Panel alignment normally uses one unconstrained panel per input.
+A row of two plots can include one fixed-aspect single-panel ggplot
+such as a radar chart. The companion can be a single-panel Base R,
+filling Lattice or unconstrained ggplot graphic. The panel heights
+match while the fixed-aspect plot keeps its coordinate ratio.
+These pairs have a small outer margin to accommodate plot labels.
+The grid measures again when rendered at a different size. Base formulas and
 callbacks run when first drawn, and the recordings are reused on
 subsequent draws. Base capture requires 'gridGraphics'.
 A panel narrower or shorter than 15 mm triggers a warning.
