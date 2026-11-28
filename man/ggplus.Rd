@@ -35,6 +35,11 @@ Arrange plots in a regular grid. Panel alignment uses the space allocated
 on the graphics device when the figure is drawn.
 }
 \details{
+In cell mode, the gaps have fixed physical sizes and patchwork
+can adjust the plot rows and columns to respect fixed-aspect coordinates.
+For example, a single-panel radar chart can share its panel height with
+a scatter plot in the same row while keeping its circular grid.
+
 Panel mode builds an equal-cell grid inside a single patchwork
 element. Apply themes, axes and other child styling before assembly.
 Annotations and other plots can be added around the assembled grid

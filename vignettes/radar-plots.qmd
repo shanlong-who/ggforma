@@ -118,6 +118,17 @@ units. Use this cell layout for fixed-aspect Radar and reserve precise
 `align_forma()` for its supported unconstrained panels.
 See the [patchwork layout guide](https://patchwork.data-imaginist.com/articles/guides/layout.html#fixed-aspect-plots).
 
+For a row with a fixed 4 mm gap between charts, patchwork can adjust the plot
+sizes to preserve the radar's circular grid and align two single-panel
+ggplots. This example uses the scores from the first section.
+
+```{r}
+score_radar <- ggradar(scores, vars = c(Coverage, Access, Quality), group = site,
+                       limits = c(0, 100), grid = "circle")
+score_scatter <- ggplot(scores, aes(Coverage, Quality, colour = site)) + geom_point()
+ggplus(score_radar, score_scatter, nrow = 1, align = "cell", gap = 4)
+```
+
 ```{r}
 counts <- ggplot(service, aes(period, Tests)) +
   geom_col(width = 0.55, fill = "#0072B2") +

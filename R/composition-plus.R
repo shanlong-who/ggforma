@@ -20,7 +20,12 @@
 #'   to the distance between data panels.
 #' @return A patchwork composition in cell mode or a wrapped patchwork
 #'   element in panel mode. Both support patchwork's `+`, `|`, and `/`.
-#' @details Panel mode builds an equal-cell grid inside a single patchwork
+#' @details In cell mode, the gaps have fixed physical sizes and patchwork
+#'   can adjust the plot rows and columns to respect fixed-aspect coordinates.
+#'   For example, a single-panel radar chart can share its panel height with
+#'   a scatter plot in the same row while keeping its circular grid.
+#'
+#'   Panel mode builds an equal-cell grid inside a single patchwork
 #'   element. Apply themes, axes and other child styling before assembly.
 #'   Annotations and other plots can be added around the assembled grid
 #'   with patchwork. Axis ranges and tick values belong to each input.
@@ -64,8 +69,10 @@ ggplus <- function(..., ncol = NULL, align = c("cell", "panel"), nrow = NULL, ga
   ncol <- dimensions[2L]
   rows <- (seq_len(n) - 1L) %/% ncol + 1L
   columns <- (seq_len(n) - 1L) %% ncol + 1L
-  widths <- composition_tracks(ncol, gap[1L])
-  heights <- composition_tracks(nrow, gap[2L])
+  # Patchwork uses -1 null units for tracks that can respond to an aspect ratio.
+  weight <- if (align == "cell") -1 else 1
+  widths <- composition_tracks(ncol, gap[1L], weight)
+  heights <- composition_tracks(nrow, gap[2L], weight)
   grid_rows <- if (gap[2L] > 0) 2 * rows - 1 else rows
   grid_columns <- if (gap[1L] > 0) 2 * columns - 1 else columns
 
@@ -105,10 +112,10 @@ composition_gap <- function(gap) {
   unname(gap)
 }
 
-composition_tracks <- function(n, gap) {
-  if (gap == 0 || n == 1L) return(grid::unit(rep(1, n), "null"))
+composition_tracks <- function(n, gap, weight) {
+  if (gap == 0 || n == 1L) return(grid::unit(rep(weight, n), "null"))
   spacer <- seq_len(2 * n - 1) %% 2 == 0
-  grid::unit(ifelse(spacer, gap, 1), ifelse(spacer, "mm", "null"))
+  grid::unit(ifelse(spacer, gap, weight), ifelse(spacer, "mm", "null"))
 }
 
 #' @export

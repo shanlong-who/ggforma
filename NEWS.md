@@ -2,6 +2,8 @@
 
 * `ggplus()` accepts `nrow` and optional fixed gaps between adjacent cells.
   Horizontal and vertical gaps can be specified separately in millimetres.
+* Cell layouts with a gap allow patchwork to adapt rows and columns to
+  fixed-aspect plots, including radar charts beside ordinary ggplots.
 
 # ggforma 0.2.1
 

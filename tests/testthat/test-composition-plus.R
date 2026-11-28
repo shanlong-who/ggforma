@@ -106,6 +106,49 @@ test_that("ggplus inserts physical gaps and infers columns from nrow", {
   }
 })
 
+test_that("ggplus cell gaps preserve radar circles and align panel edges", {
+  skip_if_not_installed("svglite")
+  fills <- c("#EEF6F4", "#F1F5FA")
+  profiles <- data.frame(group = c("North", "South"), a = c(70, 60),
+                         b = c(60, 80), c = c(80, 65), d = c(75, 70))
+  radar <- ggradar(profiles, vars = c(a, b, c, d), group = group,
+                  limits = c(0, 100), grid = "circle")
+  scatter <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
+  plots <- Map(function(plot, fill) {
+    plot + ggplot2::theme(panel.background = ggplot2::element_rect(fill = fill, colour = NA))
+  }, list(radar, scatter), fills)
+  render <- function(gap) {
+    path <- tempfile(fileext = ".svg")
+    on.exit(unlink(path))
+    ggplot2::ggsave(path, ggplus(plots, nrow = 1, align = "cell", gap = gap),
+                    device = svglite::svglite, width = 150, height = 110, units = "mm")
+    xml2::read_xml(path)
+  }
+  panel_edges <- function(doc) {
+    vapply(fills, function(fill) {
+      query <- sprintf("//*[local-name()='rect' and contains(@style,'%s')]", fill)
+      rect <- xml2::xml_find_all(doc, query)
+      expect_length(rect, 1L)
+      xy <- as.numeric(xml2::xml_attrs(rect)[[1L]][c("x", "y", "width", "height")])
+      c(xy[1L], xy[1L] + xy[3L], xy[2L], xy[2L] + xy[4L]) * 25.4 / 72
+    }, numeric(4))
+  }
+
+  doc <- render(4)
+  before <- panel_edges(render(NULL))
+  after <- panel_edges(doc)
+  expect_lt(max(abs(after[3:4, 1L] - after[3:4, 2L])), 0.1)
+  added_space <- (after[1L, 2L] - after[2L, 1L]) - (before[1L, 2L] - before[2L, 1L])
+  expect_lt(abs(added_space - 4), 0.1)
+
+  rings <- xml2::xml_find_all(doc, "//*[local-name()='polyline' and contains(@style,'#CEDADC')]")
+  expect_length(rings, 4L)
+  points <- unlist(strsplit(xml2::xml_attr(rings, "points"), "[,[:space:]]+"))
+  xy <- matrix(as.numeric(points[nzchar(points)]), ncol = 2, byrow = TRUE)
+  diameter <- apply(xy, 2L, function(axis) diff(range(axis))) * 25.4 / 72
+  expect_lt(abs(diff(diameter)), 0.1)
+})
+
 test_that("ggplus reports a panel that is too narrow on the output device", {
   p <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
   figure <- ggplus(p, p, ncol = 2, align = "panel")
