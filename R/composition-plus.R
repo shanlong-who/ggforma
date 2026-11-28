@@ -7,11 +7,17 @@
 #'   Panel mode supports Base drawings, single-panel filling Lattice plots,
 #'   single-panel ggplots with a free aspect ratio, and gtables with a
 #'   recognized data panel.
-#' @param ncol Number of columns. The default chooses a grid for the number
-#'   of inputs.
+#' @param ncol,nrow Number of columns and rows. Supply either one to infer
+#'   the other. When both are supplied, the grid must fit all inputs.
+#'   With neither supplied, the arrangement is chosen automatically.
 #' @param align Use `"cell"` for standard patchwork layout or `"panel"`
 #'   to match the top and bottom data-panel edges within each row and the
 #'   left and right edges within each column.
+#' @param gap Extra space between adjacent cells, in millimetres. Use one
+#'   non-negative number for both directions or two numbers for horizontal
+#'   and vertical spacing, optionally named `x` and `y`. The default adds
+#'   no extra space. Axis labels, legends and plot margins still contribute
+#'   to the distance between data panels.
 #' @return A patchwork composition in cell mode or a wrapped patchwork
 #'   element in panel mode. Both support patchwork's `+`, `|`, and `/`.
 #' @details Panel mode builds an equal-cell grid inside a single patchwork
@@ -31,33 +37,89 @@
 #' @examples
 #' p <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
 #' q <- p + theme_forma()
-#' ggplus(p, q, ncol = 2, align = "panel")
+#' ggplus(p, q, nrow = 1, align = "panel", gap = 4)
 #' @export
-ggplus <- function(..., ncol = NULL, align = c("cell", "panel")) {
+ggplus <- function(..., ncol = NULL, align = c("cell", "panel"), nrow = NULL, gap = NULL) {
   inputs <- composition_inputs(list(...), NULL)
   align <- match.arg(align)
-  if (!is.null(ncol) && (!is_finite_scalar(ncol) || ncol < 1 ||
-                        ncol > .Machine$integer.max || ncol != trunc(ncol))) {
-    stop("ncol must be a positive integer.", call. = FALSE)
-  }
-  if (align == "cell") return(ggassemble(plots = inputs, ncol = ncol))
-
   n <- length(inputs)
-  if (is.null(ncol)) ncol <- grDevices::n2mfrow(n)[2L]
-  nrow <- ceiling(n / ncol)
+  for (dimension in c("ncol", "nrow")) {
+    size <- if (dimension == "ncol") ncol else nrow
+    if (!is.null(size) && (!is_finite_scalar(size) || is.complex(size) ||
+                          size < 1 || size > .Machine$integer.max || size != trunc(size))) {
+      stop(dimension, " must be a positive integer.", call. = FALSE)
+    }
+  }
+  if (!is.null(ncol) && !is.null(nrow) && as.double(ncol) * nrow < n) {
+    stop("nrow and ncol must provide at least one cell per graphic.", call. = FALSE)
+  }
+  gap <- composition_gap(gap)
+  if (align == "cell" && !any(gap > 0)) {
+    return(ggassemble(plots = inputs, ncol = ncol, nrow = nrow))
+  }
+
+  if (align == "panel" && is.null(ncol) && is.null(nrow)) ncol <- grDevices::n2mfrow(n)[2L]
+  dimensions <- ggplot2::wrap_dims(n, nrow, ncol)
+  nrow <- dimensions[1L]
+  ncol <- dimensions[2L]
   rows <- (seq_len(n) - 1L) %/% ncol + 1L
   columns <- (seq_len(n) - 1L) %% ncol + 1L
+  widths <- composition_tracks(ncol, gap[1L])
+  heights <- composition_tracks(nrow, gap[2L])
+  grid_rows <- if (gap[2L] > 0) 2 * rows - 1 else rows
+  grid_columns <- if (gap[1L] > 0) 2 * columns - 1 else columns
+
+  if (align == "cell") {
+    if (n < as.double(nrow) * ncol) {
+      inputs <- c(inputs, list(patchwork::plot_spacer()))
+      grid_rows <- c(grid_rows, length(heights))
+      grid_columns <- c(grid_columns, length(widths))
+    }
+    design <- do.call(c, Map(patchwork::area, grid_rows, grid_columns))
+    return(ggassemble(plots = inputs, widths = widths, heights = heights, design = design))
+  }
+
   picture <- grid::gTree(inputs = inputs, groups = list(columns, rows),
-                         nrow = nrow, ncol = ncol, state = new.env(parent = emptyenv()),
+                         nrow = nrow, ncol = ncol, gap = gap,
+                         layout = grid::grid.layout(length(heights), length(widths),
+                                                    widths = widths, heights = heights),
+                         rows = grid_rows, columns = grid_columns,
+                         state = new.env(parent = emptyenv()),
                          cl = "forma_panel_grid")
   wrap_elements(full = picture)
 }
 
+composition_gap <- function(gap) {
+  if (is.null(gap)) return(c(0, 0))
+  if (!is.numeric(gap) || is.complex(gap) || !is.null(dim(gap)) ||
+      !length(gap) %in% c(1L, 2L) || any(!is.finite(gap) | gap < 0)) {
+    stop("gap must be one or two finite non-negative numbers in millimetres.", call. = FALSE)
+  }
+  if (length(gap) == 1L) return(rep(unname(gap), 2L))
+  if (!is.null(names(gap))) {
+    if (!setequal(names(gap), c("x", "y"))) {
+      stop("A named gap pair must contain x and y.", call. = FALSE)
+    }
+    gap <- gap[c("x", "y")]
+  }
+  unname(gap)
+}
+
+composition_tracks <- function(n, gap) {
+  if (gap == 0 || n == 1L) return(grid::unit(rep(1, n), "null"))
+  spacer <- seq_len(2 * n - 1) %% 2 == 0
+  grid::unit(ifelse(spacer, gap, 1), ifelse(spacer, "mm", "null"))
+}
+
 #' @export
 makeContent.forma_panel_grid <- function(x) {
-  slot <- c(grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE) / x$ncol,
-            grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE) / x$nrow)
-  if (any(slot <= 0)) stop("The panel grid needs a larger drawing area.", call. = FALSE)
+  size <- c(grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE),
+            grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE))
+  dimensions <- c(x$ncol, x$nrow)
+  slot <- (size - (dimensions - 1) * x$gap) / dimensions
+  if (any(slot <= 0)) {
+    stop("The panel grid needs a larger drawing area or a smaller gap.", call. = FALSE)
+  }
   device <- alignment_scratch_device()
   if (is.null(x$state$adapted)) {
     insets <- vector("list", length(x$inputs))
@@ -66,12 +128,11 @@ makeContent.forma_panel_grid <- function(x) {
   plan <- alignment_parts(x$state$adapted, slot, x$groups, device)
   cells <- lapply(seq_along(plan$pictures), function(i) {
     grid::grobTree(plan$pictures[[i]], vp = grid::viewport(
-      layout.pos.row = x$groups[[2L]][i], layout.pos.col = x$groups[[1L]][i]
+      layout.pos.row = x$rows[i], layout.pos.col = x$columns[i]
     ))
   })
-  layout <- grid::grid.layout(x$nrow, x$ncol)
   panel_grid <- grid::gTree(children = do.call(grid::gList, cells),
-                            vp = grid::viewport(layout = layout))
+                            vp = grid::viewport(layout = x$layout))
   grid::setChildren(x, grid::gList(panel_grid))
 }
 

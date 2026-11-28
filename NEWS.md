@@ -1,3 +1,8 @@
+# ggforma 0.2.1.9000
+
+* `ggplus()` accepts `nrow` and optional fixed gaps between adjacent cells.
+  Horizontal and vertical gaps can be specified separately in millimetres.
+
 # ggforma 0.2.1
 
 * `ggplus(align = "panel")` aligns regular grids of mixed graphics using the

@@ -61,7 +61,8 @@ edges align. Print the figure to preview it, then supply the same object to
 if (can.capture) {
   women.plot <- ggplot(women, aes(height, weight)) + geom_point()
   figure <- ggplus(~plot(women), lattice::xyplot(weight ~ height, data = women),
-                   women.plot, women.plot + theme_forma(), ncol = 2, align = "panel")
+                   women.plot, women.plot + theme_forma(), nrow = 2,
+                   align = "panel", gap = c(x = 4, y = 6))
   ggsave(file.path(tempdir(), "aligned-grid.pdf"), figure,
          width = 160, height = 145, units = "mm", device = grDevices::pdf)
   figure
@@ -71,6 +72,12 @@ if (can.capture) {
 The aligned grid behaves as a single patchwork element. Add annotations or
 combine it with another figure using the usual patchwork operators. Set each
 child's theme, axis settings and labels before assembling the grid.
+
+Use `nrow` to specify the number of rows and let `ggplus()` infer the number
+of columns. Set `gap = 4` to add 4 mm between cells in both directions, or
+use `gap = c(x = 4, y = 6)` for 4 mm between columns and 6 mm between
+rows. Gaps are additional to space occupied by axes, titles and plot margins.
+With no `gap` argument, the layout uses the original spacing.
 
 ### Set exact child dimensions
 

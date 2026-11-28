@@ -51,6 +51,11 @@ test_that("ggplus supports cell layout and native patchwork operators", {
   expect_s3_class(ggplus(list(p, p), ncol = 2), "patchwork")
   expect_error(ggplus(p, ncol = 0), "positive integer")
   expect_error(ggplus(p, ncol = 1.5), "positive integer")
+  expect_error(ggplus(p, nrow = Inf), "nrow must be a positive integer")
+  expect_error(ggplus(p, p, nrow = 1, ncol = 1), "one cell per graphic")
+  expect_error(ggplus(p, gap = -1), "non-negative")
+  expect_error(ggplus(p, gap = c(1, NA_real_)), "finite")
+  expect_error(ggplus(p, gap = c(x = 1, x = 2)), "contain x and y")
   expect_error(ggplus(p, align = "other"), "arg")
 
   figure <- ggplus(p, p + theme_forma(), ncol = 2, align = "panel")
@@ -63,6 +68,41 @@ test_that("ggplus supports cell layout and native patchwork operators", {
                     width = 250, height = 180, units = "mm")
     expect_gt(file.info(path)$size, 1000)
     unlink(path)
+  }
+})
+
+test_that("ggplus inserts physical gaps and infers columns from nrow", {
+  skip_if_not_installed("svglite")
+  fills <- c("#E4F0EA", "#E7EDF7", "#FBF0D9", "#EDE2F2")
+  plots <- lapply(fills, function(fill) {
+    ggplot2::ggplot(women, ggplot2::aes(height, weight)) +
+      ggplot2::geom_point() + ggplot2::theme_void() +
+      ggplot2::theme(panel.background = ggplot2::element_rect(fill = fill, colour = NA),
+                     plot.margin = ggplot2::margin(0, 0, 0, 0))
+  })
+  for (align in c("cell", "panel")) {
+    for (gap in list(c(y = 6, x = 4), 4, c(x = 0, y = 6))) {
+      path <- tempfile(fileext = ".svg")
+      figure <- ggplus(plots, nrow = 2, align = align, gap = gap)
+      ggplot2::ggsave(path, figure, device = svglite::svglite,
+                      width = 169, height = 135, units = "mm")
+      doc <- xml2::read_xml(path)
+      unlink(path)
+      boxes <- vapply(fills, function(fill) {
+        query <- sprintf("//*[local-name()='rect' and contains(@style,'%s')]", fill)
+        nodes <- xml2::xml_find_all(doc, query)
+        expect_length(nodes, 1L)
+        as.numeric(vapply(c("x", "y", "width", "height"), function(key) {
+          xml2::xml_attr(nodes, key)
+        }, ""))
+      }, numeric(4)) * 25.4 / 72
+      measured <- c(
+        x = unname(boxes[1L, 2L] - sum(boxes[c(1L, 3L), 1L])),
+        y = unname(boxes[2L, 3L] - sum(boxes[c(2L, 4L), 1L]))
+      )
+      expected <- if (length(gap) == 1L) rep(gap, 2) else unname(gap[c("x", "y")])
+      expect_lt(max(abs(measured - expected)), 0.1)
+    }
   }
 })
 

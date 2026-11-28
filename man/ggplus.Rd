@@ -4,7 +4,7 @@
 \alias{ggplus}
 \title{Combine graphics with optional data-panel alignment}
 \usage{
-ggplus(..., ncol = NULL, align = c("cell", "panel"))
+ggplus(..., ncol = NULL, align = c("cell", "panel"), nrow = NULL, gap = NULL)
 }
 \arguments{
 \item{...}{Original graphics or a single unnamed list of graphics.
@@ -12,12 +12,19 @@ Panel mode supports Base drawings, single-panel filling Lattice plots,
 single-panel ggplots with a free aspect ratio, and gtables with a
 recognized data panel.}
 
-\item{ncol}{Number of columns. The default chooses a grid for the number
-of inputs.}
+\item{ncol, nrow}{Number of columns and rows. Supply either one to infer
+the other. When both are supplied, the grid must fit all inputs.
+With neither supplied, the arrangement is chosen automatically.}
 
 \item{align}{Use \code{"cell"} for standard patchwork layout or \code{"panel"}
 to match the top and bottom data-panel edges within each row and the
 left and right edges within each column.}
+
+\item{gap}{Extra space between adjacent cells, in millimetres. Use one
+non-negative number for both directions or two numbers for horizontal
+and vertical spacing, optionally named \code{x} and \code{y}. The default adds
+no extra space. Axis labels, legends and plot margins still contribute
+to the distance between data panels.}
 }
 \value{
 A patchwork composition in cell mode or a wrapped patchwork
@@ -45,7 +52,7 @@ Other devices use standard PDF measurements.
 \examples{
 p <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
 q <- p + theme_forma()
-ggplus(p, q, ncol = 2, align = "panel")
+ggplus(p, q, nrow = 1, align = "panel", gap = 4)
 }
 \seealso{
 \code{\link[=align_forma]{align_forma()}}, \code{\link[=ggassemble]{ggassemble()}}, \code{\link[=as_forma]{as_forma()}}
