@@ -1,7 +1,7 @@
 Package: ggforma
 Type: Package
 Title: Professional Graphics and Typography for 'ggplot2'
-Version: 0.2.1.9000
+Version: 0.2.2
 Authors@R: person("Shanlong", "Ding", email = "dings@who.int",
     role = c("aut", "cre"), comment = c(ORCID = "0000-0001-9048-6670"))
 Description: Create multidimensional mosaic plots and Cartesian pie and ring

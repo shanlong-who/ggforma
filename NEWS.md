@@ -1,4 +1,4 @@
-# ggforma 0.2.1.9000
+# ggforma 0.2.2
 
 * `ggplus()` accepts `nrow` and optional fixed gaps between adjacent cells.
   Horizontal and vertical gaps can be specified separately in millimetres.

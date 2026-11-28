@@ -20,19 +20,19 @@ install.packages("ggforma")
 
 ### GitHub
 
-Install the tagged [0.2.1 release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.1) from GitHub:
+Install the tagged [0.2.2 release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2) from GitHub:
 
 ```r
 install.packages("remotes")
-remotes::install_github("shanlong-who/ggforma@v0.2.1")
+remotes::install_github("shanlong-who/ggforma@v0.2.2")
 ```
 
 ### Local source package
 
-If the package dependencies are already installed, run this from the directory containing the 0.2.1 source archive:
+If the package dependencies are already installed, run this from the directory containing the 0.2.2 source archive:
 
 ```r
-install.packages("ggforma_0.2.1.tar.gz", repos = NULL, type = "source")
+install.packages("ggforma_0.2.2.tar.gz", repos = NULL, type = "source")
 ```
 
 ## Start with an ordinary ggplot
@@ -111,6 +111,12 @@ Choose `theme_forma(preset = "journal")` for compact print figures or match `mod
 ## Combine graphics for a report
 
 Use `ggplus(..., ncol = 2, align = "panel")` to align a grid of Base R, Lattice and ggplot2 graphics. The same object adapts to the space available in a preview or export. The [English guide](https://shanlong-who.github.io/ggforma/articles/composition.html) and [Chinese guide](https://shanlong-who.github.io/ggforma/zh/articles/composition.html) include a runnable two-by-two example.
+
+Use `nrow` to set the number of rows, and `gap` to add space between cells
+in millimetres. For a single-panel radar and a Base R, Lattice or ggplot
+scatter plot in one row, `ggplus(radar, scatter, nrow = 1, align = "panel",
+gap = 4)` aligns the data-panel heights while keeping the circular radar
+grid. See the [composition vignette](vignettes/composition.qmd) for runnable examples.
 
 Use `as_forma()` to bring a Base R or Lattice plot into a patchwork. `|` makes a row, `/` makes a column and `+` adds layouts and annotations. For Base capture, install the optional gridGraphics package.
 
