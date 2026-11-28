@@ -53,9 +53,15 @@
 "design-comparison","png",7.5,4.35,144,"Arial","English",50841
 "design-comparison","svg",7.5,4.35,NA,"Arial","English",132005
 "design-comparison","pdf",7.5,4.35,NA,"Arial","English",32493
-"composition-alignment","png",7.48031496062992,5.90551181102362,144,"Local sans serif","English",63166
-"composition-alignment","svg",7.48031496062992,5.90551181102362,NA,"Local sans serif","English",25671
-"composition-alignment","pdf",7.48031496062992,5.90551181102362,NA,"Local sans serif","English",17780
+"composition-alignment","png",7.48031496062992,5.90551181102362,144,"Local sans serif","English",62830
+"composition-alignment","svg",7.48031496062992,5.90551181102362,NA,"Local sans serif","English",25669
+"composition-alignment","pdf",7.48031496062992,5.90551181102362,NA,"Local sans serif","English",17831
+"composition-radar-base","png",5.90551181102362,4.33070866141732,144,"Local sans serif","English",63870
+"composition-radar-base","svg",5.90551181102362,4.33070866141732,NA,"Local sans serif","English",34429
+"composition-radar-base","pdf",5.90551181102362,4.33070866141732,NA,"Local sans serif","English",43720
+"composition-radar-lattice","png",5.90551181102362,4.33070866141732,144,"Local sans serif","English",61810
+"composition-radar-lattice","svg",5.90551181102362,4.33070866141732,NA,"Local sans serif","English",35110
+"composition-radar-lattice","pdf",5.90551181102362,4.33070866141732,NA,"Local sans serif","English",43087
 "radar-profiles","png",9.1,4.35,144,"Local sans serif","English",136714
 "radar-profiles","svg",9.1,4.35,NA,"Local sans serif","English",205156
-"radar-profiles","pdf",9.1,4.35,NA,"Local sans serif","English",54365
+"radar-profiles","pdf",9.1,4.35,NA,"Local sans serif","English",54363

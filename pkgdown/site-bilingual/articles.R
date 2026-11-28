@@ -53,7 +53,9 @@ build_articles <- function(site, examples) {
     "选择适合报告、期刊或演示的主题，让同一类别在不同图中使用同一种颜色。",
     "检查设备、字体和导出的 PNG、SVG、PDF，排查屏幕与文件的差异。")
   build_feature_guides(site, examples)
-  slugs <- c(guides, vapply(examples, function(x) x$guide, ""))
+  feature.slugs <- vapply(examples, function(x) x$guide, "")
+  primary <- examples[!duplicated(feature.slugs)]
+  slugs <- c(guides, unique(feature.slugs))
   descriptions.en <- c(
     "Start from a ggplot, make your first Mosaic or donut, and export it.",
     "Compare categorical counts and inspect departures from a fitted model.",
@@ -66,9 +68,9 @@ build_articles <- function(site, examples) {
   for (i in seq_along(c("en", "zh"))) {
     lang <- c("en", "zh")[i]
     title <- c("User guides", "使用教程")[i]
-    names <- c(if (i == 1L) titles.en else titles, vapply(examples, function(x) x$title[i], ""))
+    names <- c(if (i == 1L) titles.en else titles, vapply(primary, feature_guide_title, "", i = i))
     descriptions.all <- c(if (i == 1L) descriptions.en else descriptions,
-                          vapply(examples, function(x) x$description.short[i], ""))
+                          vapply(primary, function(x) x$description.short[i], ""))
     items <- sprintf('<li><a href="%s.html">%s</a><p>%s</p></li>',
                      slugs, html_escape(names), html_escape(descriptions.all))
     body <- paste(c(paste0("<h1>", title, "</h1><ol>"), items, "</ol>"), collapse = "\n")

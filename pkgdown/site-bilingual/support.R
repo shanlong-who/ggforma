@@ -101,8 +101,12 @@ build_support_pages <- function(site) {
     '<li><a href="articles/composition.html">拼图与绘图区对齐</a></li><li><a href="articles/radar-plots.html">画雷达图</a></li>',
     '<li><a href="reference/index.html">按用途查找函数</a></li></ul>')
   write_shell(site, "zh/technical.html", "zh", "技术概览", body)
-  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma 0.2.1',
+  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma 0.2.2',
     if (candidate) " 本地候选版", '</h2>',
+    '<ul><li>ggplus() 可用 nrow 指定行数，用 gap 按毫米设定行间和列间留白。</li>',
+    '<li>单面板雷达图可与 Base R 或 Lattice 散点图并排，保持圆形并对齐绘图区。</li></ul>',
+    '<p><a href="../articles/composition.html">查看拼图教程</a> · <a href="',
+    release_url(), '">查看 GitHub 发布说明</a></p><h2>ggforma 0.2.1</h2>',
     '<ul><li>用 ggplus() 对齐不同绘图系统的绘图区，预览时随窗口调整，导出时只需指定整张图的宽高。</li>',
     '<li>对齐 Base R 图形时默认收紧边距，保留显式 par() 设置。绘图区太小时会给出提示。</li></ul>',
     '<p><a href="../articles/composition.html">查看 2×2 拼图示例</a></p><h2>ggforma 0.2.0</h2>',

@@ -4,8 +4,6 @@ Two sites have four indicators in two reporting periods. Each spoke uses its own
 
 ![Compare service profiles with a radar chart](../gallery/figures/radar-profiles.png)
 
-## Try the example
-
 Give ggradar() one row per site and period. The table passed to limits sets the lower and upper bounds in each indicator's original units. Use facet to compare periods. The dashed outline and diamonds mark targets, and the band shows benchmark ranges.
 
 ```r

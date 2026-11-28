@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Align a 2 × 2 grid with ggplus() · ggforma</title><link rel="alternate" hreflang="en" href="../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../zh/articles/composition.html"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../forma-site.css"><link rel="stylesheet" href="../forma-title.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="../index.html">ggforma</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html">Gallery</a><a href="../articles/index.html" aria-current="page">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/articles/composition.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>Align a 2 × 2 grid with ggplus()</h1><img class="forma-title-logo" src="../logo.png" width="104" height="104" alt=""></div><p>Base R, Lattice and two ggplot2 styles show the same height and weight data. In each row the top and bottom edges line up. In each column the left and right edges line up.</p><figure class="feature-figure"><img src="../gallery/figures/composition-alignment.png" alt="Base R, Lattice and two ggplot2 styles show the same height and weight data. In each row the top and bottom edges line up. In each column the left and right edges line up."><figcaption><a href="../gallery/figures/composition-alignment.png">PNG</a> · <a href="../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">Open in the gallery</a></figcaption></figure><h2>Try the example</h2><p>Install gridGraphics to capture Base R plots. Pass the four original plots to ggplus() and set ncol = 2 and align = &quot;panel&quot;. The script saves a PNG and leaves the figure available for preview and export.</p><pre><code>library(ggforma)
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compose and align plots with ggplus() · ggforma</title><link rel="alternate" hreflang="en" href="../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../zh/articles/composition.html"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../forma-site.css"><link rel="stylesheet" href="../forma-title.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="../index.html">ggforma</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html">Gallery</a><a href="../articles/index.html" aria-current="page">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/articles/composition.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>Compose and align plots with ggplus()</h1><img class="forma-title-logo" src="../logo.png" width="104" height="104" alt=""></div>
+<section id="composition-alignment"><h2>Align a 2 × 2 grid with ggplus()</h2><p>Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions.</p><figure class="feature-figure"><img src="../gallery/figures/composition-alignment.png" alt="Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions."><figcaption><a href="../gallery/figures/composition-alignment.png">PNG</a> · <a href="../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">Open in the gallery</a></figcaption></figure><p>Install gridGraphics for Base R capture. Pass the four original plots to ggplus(). With nrow = 2, ggplus() works out the number of columns. Set gap = c(x = 4, y = 6) for 4 mm between columns and 6 mm between rows.</p><pre><code>library(ggforma)
 library(ggplot2)
 library(lattice)
 library(patchwork)
@@ -8,7 +9,8 @@ p1 &lt;- ~plot(women)
 p2 &lt;- xyplot(weight ~ height, data = women)
 p3 &lt;- ggplot(women, aes(height, weight)) + geom_point()
 p4 &lt;- p3 + theme_forma()
-figure &lt;- ggplus(p1, p2, p3, p4, ncol = 2, align = &quot;panel&quot;)
+figure &lt;- ggplus(p1, p2, p3, p4, nrow = 2, align = &quot;panel&quot;,
+                 gap = c(x = 4, y = 6))
 
 # Enter figure in the R console to preview it.
 
@@ -40,4 +42,81 @@ fixed &lt;- ((p[[1]] | p[[2]]) / (p[[3]] | p[[4]])) +
 ggsave(&quot;women-fixed.pdf&quot;, fixed, width = 174, height = 148,
        units = &quot;mm&quot;, device = grDevices::pdf)
 </code></pre>
-</main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.1">0.2.1 GitHub release</a></small></div><nav aria-label="More information"><a href="../technical.html">Technical overview</a><a href="../news/index.html">News</a><a href="../authors.html">Author and citation</a><a href="../LICENSE-text.html">Licence</a></nav></footer></body></html>
+</section>
+<section id="composition-radar-base"><h2>Align a radar chart with a Base R scatter plot</h2><p>The radar compares average scores for two clinic networks. The Base R scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom.</p><figure class="feature-figure"><img src="../gallery/figures/composition-radar-base.png" alt="The radar compares average scores for two clinic networks. The Base R scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom."><figcaption><a href="../gallery/figures/composition-radar-base.png">PNG</a> · <a href="../gallery/figures/composition-radar-base.svg">SVG</a> · <a href="../gallery/figures/composition-radar-base.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-base">Open in the gallery</a></figcaption></figure><p>Use a one-sided formula for the Base R scatter plot. Install gridGraphics for Base R capture.</p><pre><code>library(ggforma)
+library(ggplot2)
+
+clinics &lt;- data.frame(
+  Network = rep(c(&quot;North&quot;, &quot;South&quot;), each = 8),
+  Coverage = c(69, 78, 85, 79, 89, 85, 82, 91, 53, 62, 64, 69, 72, 75, 77, 78),
+  Testing = c(60, 62, 65, 70, 73, 65, 72, 75, 68, 70, 74, 75, 74, 82, 83, 89),
+  Outreach = c(77, 83, 86, 82, 89, 88, 78, 85, 70, 76, 78, 72, 81, 77, 83, 81),
+  Followup = c(62, 77, 75, 63, 85, 80, 73, 88, 54, 61, 58, 69, 67, 72, 70, 73)
+)
+profiles &lt;- aggregate(. ~ Network, clinics, mean)
+colours &lt;- setNames(forma_palette(9)[c(6, 7)], c(&quot;North&quot;, &quot;South&quot;))
+radar &lt;- ggradar(profiles, vars = c(Coverage, Testing, Outreach, Followup),
+                 group = Network, limits = c(0, 100), grid = &quot;circle&quot;) +
+  labs(title = &quot;Average clinic profiles&quot;) +
+  theme(panel.background = element_rect(fill = &quot;#EEF6F4&quot;, colour = NA))
+
+# Install gridGraphics for Base R capture.
+scatter &lt;- ~{
+  par(mar = c(3.6, 3.8, 2.5, 0.8), mgp = c(2.15, 0.65, 0),
+      las = 1, cex = 0.85, tcl = -0.2)
+  plot(Followup ~ Coverage, data = clinics, type = &quot;n&quot;, bty = &quot;n&quot;,
+       main = &quot;Clinic scores · Base R&quot;, xlab = &quot;Coverage score&quot;, ylab = &quot;Follow-up score&quot;)
+  region &lt;- par(&quot;usr&quot;)
+  rect(region[1], region[3], region[2], region[4], col = &quot;#F1F5FA&quot;, border = NA)
+  points(Followup ~ Coverage, data = clinics, pch = 16, col = colours[clinics$Network])
+}
+
+figure &lt;- ggplus(radar, scatter, nrow = 1, align = &quot;panel&quot;, gap = 4)
+
+# Enter figure in the R console to preview it.
+render_example &lt;- function(file, device = ragg::agg_png) {
+  ggsave(file, figure, width = 150, height = 110, units = &quot;mm&quot;,
+         device = device, dpi = 144, bg = &quot;white&quot;)
+}
+
+png.file &lt;- file.path(tempdir(), &quot;composition-radar-base.png&quot;)
+render_example(png.file)
+png.file</code></pre><p><a href="../gallery/code/composition-radar-base.R">Download R script</a></p><p>Use nrow = 1, align = &quot;panel&quot; and gap = 4. This layout pairs one single-panel fixed-aspect ggplot with one flexible plot. The two plots can swap places. The 4 mm gap adds space between the cells, alongside room for axes and margins.</p></section>
+<section id="composition-radar-lattice"><h2>Align a radar chart with a Lattice scatter plot</h2><p>The radar compares average scores for two clinic networks. The Lattice scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom.</p><figure class="feature-figure"><img src="../gallery/figures/composition-radar-lattice.png" alt="The radar compares average scores for two clinic networks. The Lattice scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom."><figcaption><a href="../gallery/figures/composition-radar-lattice.png">PNG</a> · <a href="../gallery/figures/composition-radar-lattice.svg">SVG</a> · <a href="../gallery/figures/composition-radar-lattice.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-lattice">Open in the gallery</a></figcaption></figure><p>Pass the original xyplot() object and set aspect = &quot;fill&quot; so the scatter panel can adjust its height.</p><pre><code>library(ggforma)
+library(ggplot2)
+library(lattice)
+library(grid)
+
+clinics &lt;- data.frame(
+  Network = rep(c(&quot;North&quot;, &quot;South&quot;), each = 8),
+  Coverage = c(69, 78, 85, 79, 89, 85, 82, 91, 53, 62, 64, 69, 72, 75, 77, 78),
+  Testing = c(60, 62, 65, 70, 73, 65, 72, 75, 68, 70, 74, 75, 74, 82, 83, 89),
+  Outreach = c(77, 83, 86, 82, 89, 88, 78, 85, 70, 76, 78, 72, 81, 77, 83, 81),
+  Followup = c(62, 77, 75, 63, 85, 80, 73, 88, 54, 61, 58, 69, 67, 72, 70, 73)
+)
+profiles &lt;- aggregate(. ~ Network, clinics, mean)
+colours &lt;- setNames(forma_palette(9)[c(6, 7)], c(&quot;North&quot;, &quot;South&quot;))
+radar &lt;- ggradar(profiles, vars = c(Coverage, Testing, Outreach, Followup),
+                 group = Network, limits = c(0, 100), grid = &quot;circle&quot;) +
+  labs(title = &quot;Average clinic profiles&quot;) +
+  theme(panel.background = element_rect(fill = &quot;#EEF6F4&quot;, colour = NA))
+
+scatter &lt;- xyplot(Followup ~ Coverage, data = clinics, aspect = &quot;fill&quot;,
+                  main = &quot;Clinic scores · Lattice&quot;,
+                  xlab = &quot;Coverage score&quot;, ylab = &quot;Follow-up score&quot;,
+                  panel = function(x, y, subscripts, ...) {
+                    grid.rect(gp = gpar(fill = &quot;#F1F5FA&quot;, col = NA))
+                    panel.xyplot(x, y, pch = 16, col = colours[clinics$Network[subscripts]], ...)
+                  }, par.settings = list(axis.line = list(col = &quot;transparent&quot;)))
+
+figure &lt;- ggplus(radar, scatter, nrow = 1, align = &quot;panel&quot;, gap = 4)
+
+# Enter figure in the R console to preview it.
+render_example &lt;- function(file, device = ragg::agg_png) {
+  ggsave(file, figure, width = 150, height = 110, units = &quot;mm&quot;,
+         device = device, dpi = 144, bg = &quot;white&quot;)
+}
+
+png.file &lt;- file.path(tempdir(), &quot;composition-radar-lattice.png&quot;)
+render_example(png.file)
+png.file</code></pre><p><a href="../gallery/code/composition-radar-lattice.R">Download R script</a></p><p>Use nrow = 1, align = &quot;panel&quot; and gap = 4. This layout pairs one single-panel fixed-aspect ggplot with one flexible plot. The two plots can swap places. The 4 mm gap adds space between the cells, alongside room for axes and margins.</p></section></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2">0.2.2 GitHub release</a></small></div><nav aria-label="More information"><a href="../technical.html">Technical overview</a><a href="../news/index.html">News</a><a href="../authors.html">Author and citation</a><a href="../LICENSE-text.html">Licence</a></nav></footer></body></html>

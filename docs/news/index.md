@@ -1,5 +1,14 @@
 # Changelog
 
+## ggforma 0.2.2
+
+* `ggplus()` accepts `nrow` and optional fixed gaps between adjacent cells.
+  Horizontal and vertical gaps can be specified separately in millimetres.
+* Cell layouts with a gap allow patchwork to adapt rows and columns to
+  fixed-aspect plots, including radar charts beside ordinary ggplots.
+* Panel alignment supports a two-plot row with one fixed-aspect single-panel
+  ggplot beside an unconstrained Base R, Lattice or ggplot graphic.
+
 ## ggforma 0.2.1
 
 * `ggplus(align = "panel")` aligns regular grids of mixed graphics using the

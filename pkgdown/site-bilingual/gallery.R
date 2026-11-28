@@ -90,7 +90,7 @@ build_gallery <- function(site, examples, release.rows) {
   zh.title <- c(zh.title, feature_text("title", 2L))
   en.text <- c(en.text, feature_text("description", 1L))
   zh.text <- c(zh.text, feature_text("description", 2L))
-  groups <- c(groups, 6L, 7L)
+  groups <- c(groups, ifelse(vapply(examples, function(x) x$guide, "") == "composition", 6L, 7L))
   tags <- c(tags, "composition", "radar")
   en.group <- c(en.group, "Composition and alignment", "Radar charts")
   zh.group <- c(zh.group, "拼图与绘图区对齐", "雷达图")
@@ -120,7 +120,7 @@ build_gallery <- function(site, examples, release.rows) {
         if (id %in% feature.ids) {
           exports <- example_exports(id, examples[[id]])
           versions <- "release-versions.txt"
-          guide <- a(paste0("../articles/", examples[[id]]$guide, ".html"),
+          guide <- a(paste0("../articles/", examples[[id]]$guide, ".html#", id),
                      pick("Read the guide", "阅读教程"))
         } else {
           original.code <- xml2::xml_find_first(original, sprintf("//article[@id='%s']/details[2]//code", id))

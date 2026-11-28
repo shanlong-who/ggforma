@@ -2,22 +2,31 @@ release_examples <- function() {
   list(
     "composition-alignment" = list(
       guide = "composition", width = 190 / 25.4, height = 150 / 25.4, svglite = TRUE,
+      guide.title = c("Compose and align plots with ggplus()", "用 ggplus() 拼图并对齐绘图区"),
       title = c("Align a 2 × 2 grid with ggplus()", "用 ggplus() 对齐四张图"),
       description = c(
-        "Base R, Lattice and two ggplot2 styles show the same height and weight data. In each row the top and bottom edges line up. In each column the left and right edges line up.",
-        "这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。同一行的绘图区上下对齐，同一列的绘图区左右对齐。"
+        "Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions.",
+        "这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。用 nrow 排成两行，再用 gap 在列间增加 4 毫米留白、行间增加 6 毫米。各图的绘图区按行列对齐。"
       ),
       instructions = c(
-        "Install gridGraphics to capture Base R plots. Pass the four original plots to ggplus() and set ncol = 2 and align = \"panel\". The script saves a PNG and leaves the figure available for preview and export.",
-        "先安装 gridGraphics，以便捕获 Base R 图形。把四张原图交给 ggplus()，设 ncol = 2 和 align = \"panel\"。脚本会生成一张 PNG，同时留下 figure 对象，可用它预览或继续导出。"
+        "Install gridGraphics for Base R capture. Pass the four original plots to ggplus(). With nrow = 2, ggplus() works out the number of columns. Set gap = c(x = 4, y = 6) for 4 mm between columns and 6 mm between rows.",
+        "先安装 gridGraphics，以便捕获 Base R 图形。把四张原图交给 ggplus()，用 nrow = 2 指定两行，列数会自动算出。gap = c(x = 4, y = 6) 表示列间增加 4 毫米留白，行间增加 6 毫米。"
       ),
       detail = c(
         "Base R drawings start with compact margins. Any par() settings in your drawing code take precedence. A panel narrower or shorter than 15 mm triggers a warning with its size and the limiting plots.",
         "Base R 图默认使用紧凑边距。绘图代码里自己设的 par() 优先。绘图区的宽或高低于 15 mm 时，提示会给出实际尺寸，并指出哪张图占用了空间。"
       ),
-      description.short = c("Preview and export one aligned grid without specifying a slot.",
-                            "同一个对象即可预览和导出，无需手填子图尺寸。"),
+      description.short = c("Set rows and spacing, then align ordinary and fixed-aspect plots.",
+                            "指定行数和留白，练习对齐普通图和固定宽高比的雷达图。"),
       extra = composition_supplement()
+    ),
+    "composition-radar-base" = mixed_radar_example(
+      "Base R", "Use a one-sided formula for the Base R scatter plot. Install gridGraphics for Base R capture.",
+      "Base R 散点图用单侧公式传入。先安装 gridGraphics，ggplus() 才能捕获 Base R 图形。"
+    ),
+    "composition-radar-lattice" = mixed_radar_example(
+      "Lattice", "Pass the original xyplot() object and set aspect = \"fill\" so the scatter panel can adjust its height.",
+      "直接传入 xyplot() 绘制的 Lattice 图，并设 aspect = \"fill\"，让散点图的绘图区高度可以调整。"
     ),
     "radar-profiles" = list(
       guide = "radar-plots", width = 9.1, height = 4.35,
@@ -37,6 +46,28 @@ release_examples <- function() {
       description.short = c("Compare sites and periods with a separate scale for each indicator.",
                             "用各项指标自己的量程，对比不同地点和报告期。")
     )
+  )
+}
+
+mixed_radar_example <- function(system, instructions, instructions.zh) {
+  list(
+    guide = "composition", width = 150 / 25.4, height = 110 / 25.4, svglite = TRUE,
+    title = c(paste("Align a radar chart with a", system, "scatter plot"),
+              paste0("对齐雷达图与 ", system, " 散点图")),
+    description = c(
+      paste("The radar compares average scores for two clinic networks. The", system,
+            "scatter plot shows scores by clinic. The radar stays circular,",
+            "and the shaded data panels line up at the top and bottom."),
+      paste0("左图用雷达图比较两组诊所的平均得分，右图用 ", system,
+             " 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。")
+    ),
+    instructions = c(instructions, instructions.zh),
+    detail = c(
+      "Use nrow = 1, align = \"panel\" and gap = 4. This layout pairs one single-panel fixed-aspect ggplot with one flexible plot. The two plots can swap places. The 4 mm gap adds space between the cells, alongside room for axes and margins.",
+      "用 nrow = 1 把两张图排成一行，设 align = \"panel\" 对齐绘图区，gap = 4 增加 4 毫米留白。两张图都应只有一个面板，其中一张保持固定宽高比。左右可以互换，坐标轴和图形边距仍占各自的空间。"
+    ),
+    description.short = c("Align the panel edges while keeping the radar grid circular.",
+                          "保留圆形雷达网格，同时对齐两张图的绘图区。")
   )
 }
 
@@ -109,39 +140,50 @@ build_release_examples <- function(site, examples) {
   do.call(rbind, rows)
 }
 
+feature_guide_title <- function(feature, i) {
+  if (is.null(feature$guide.title)) feature$title[i] else feature$guide.title[i]
+}
+
 build_feature_guides <- function(site, examples) {
-  for (id in names(examples)) {
-    feature <- examples[[id]]
+  slugs <- vapply(examples, function(x) x$guide, "")
+  for (guide in unique(slugs)) {
+    ids <- names(examples)[slugs == guide]
     for (i in seq_along(c("en", "zh"))) {
       lang <- c("en", "zh")[i]
       folder <- c("", "zh/")[i]
-      target <- paste0(folder, "articles/", feature$guide, ".html")
+      target <- paste0(folder, "articles/", guide, ".html")
       root <- root_prefix(target)
-      code.path <- paste0("gallery/code/", id, ".R")
-      code <- paste(readLines(file.path(site, code.path), encoding = "UTF-8"), collapse = "\n")
-      image <- paste0(root, "gallery/figures/", id)
-      title <- feature$title[i]
-      extra <- feature$extra[[i]]
-      body <- paste0('<h1>', html_escape(title), '</h1><p>',
-                     html_escape(feature$description[i]), '</p><figure class="feature-figure"><img src="', image,
-                     '.png" alt="', html_escape(feature$description[i]), '">',
-                     '<figcaption><a href="', image, '.png">PNG</a> · <a href="', image,
-                     '.svg">SVG</a> · <a href="', image, '.pdf">PDF</a> · <a href="',
-                     '../gallery/index.html#', id, '">', c("Open in the gallery", "在相册中查看")[i],
-                     '</a></figcaption></figure><h2>', c("Try the example", "运行示例")[i], '</h2><p>',
-                     html_escape(feature$instructions[i]), '</p><pre><code>', html_escape(code),
-                     '</code></pre><p><a href="', root, code.path, '">',
-                     c("Download R script", "下载 R 脚本")[i], '</a></p><p>',
-                     html_escape(feature$detail[i]), '</p>',
-                     commonmark::markdown_html(paste(extra, collapse = "\n")))
+      title <- feature_guide_title(examples[[ids[1L]]], i)
+      sections <- lapply(ids, function(id) {
+        feature <- examples[[id]]
+        code.path <- paste0("gallery/code/", id, ".R")
+        code <- paste(readLines(file.path(site, code.path), encoding = "UTF-8"), collapse = "\n")
+        image <- paste0(root, "gallery/figures/", id)
+        extra <- feature$extra[[i]]
+        heading <- if (length(ids) > 1L) paste0("<h2>", html_escape(feature$title[i]), "</h2>")
+        html <- paste0('<section id="', id, '">', heading, '<p>',
+                       html_escape(feature$description[i]), '</p><figure class="feature-figure"><img src="', image,
+                       '.png" alt="', html_escape(feature$description[i]), '">',
+                       '<figcaption><a href="', image, '.png">PNG</a> · <a href="', image,
+                       '.svg">SVG</a> · <a href="', image, '.pdf">PDF</a> · <a href="',
+                       '../gallery/index.html#', id, '">', c("Open in the gallery", "在相册中查看")[i],
+                       '</a></figcaption></figure><p>', html_escape(feature$instructions[i]),
+                       '</p><pre><code>', html_escape(code), '</code></pre><p><a href="', root, code.path,
+                       '">', c("Download R script", "下载 R 脚本")[i], '</a></p><p>',
+                       html_escape(feature$detail[i]), '</p>',
+                       commonmark::markdown_html(paste(extra, collapse = "\n")), '</section>')
+        markdown <- c(if (length(ids) > 1L) c(paste("##", feature$title[i]), ""),
+                      feature$description[i], "",
+                      paste0("![", feature$title[i], "](../gallery/figures/", id, ".png)"), "",
+                      feature$instructions[i], "", "```r", code, "```", "", feature$detail[i], "", extra, "")
+        list(html = html, markdown = markdown)
+      })
+      body <- c(paste0("<h1>", html_escape(title), "</h1>"),
+                vapply(sections, function(x) x$html, ""))
       write_shell(site, target, lang, title, body, active = "articles")
       if (i == 1L) {
-        markdown <- c(paste("#", title), "", feature$description[i], "",
-                      paste0("![", title, "](../gallery/figures/", id, ".png)"), "",
-                      "## Try the example", "", feature$instructions[i], "",
-                      "```r", code, "```", "", feature$detail[i], "", extra)
-        markdown <- trimws(paste(markdown, collapse = "\n"), which = "right")
-        writeLines(enc2utf8(markdown), file.path(site, "articles", paste0(feature$guide, ".md")),
+        markdown <- c(paste("#", title), "", unlist(lapply(sections, function(x) x$markdown)))
+        writeLines(enc2utf8(markdown), file.path(site, "articles", paste0(guide, ".md")),
                    useBytes = TRUE)
       }
     }

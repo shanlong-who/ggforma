@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gallery · ggforma</title><link rel="alternate" hreflang="en" href="../gallery/index.html"><link rel="alternate" hreflang="zh-CN" href="../zh/gallery/index.html"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../forma-site.css"><link rel="stylesheet" href="../forma-title.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="../index.html">ggforma</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html" aria-current="page">Gallery</a><a href="../articles/index.html">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/gallery/index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><main id="main" class="reading"><header><div class="forma-title-row"><h1>Gallery</h1><img class="forma-title-logo" src="../logo.png" width="104" height="104" alt=""></div><p>Explore 20 figures. Each example includes runnable R code and PNG, SVG and PDF files. PNG was drawn with ragg at 144 dpi. SVG and PDF use Cairo or svglite.</p></header><nav class="gallery-index" aria-label="Gallery sections"><a href="#mosaic">Mosaic plots</a> · <a href="#pie-charts">Pie and donut charts</a> · <a href="#typography">Typography and formulas</a> · <a href="#languages">Multilingual figures</a> · <a href="#design">Themes and palettes</a> · <a href="#composition">Composition and alignment</a> · <a href="#radar">Radar charts</a></nav><section class="gallery-section" id="mosaic"><h2>Mosaic plots</h2><article class="gallery-example" id="mosaic-2d"><h3>Hair colour and eye colour</h3><p>Column widths show the shares of hair colours. Within each column, compare the eye-colour shares by height. With zero gaps, tile area equals the cell's share of the whole table.</p><a href="figures/mosaic-2d.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="figures/mosaic-2d.png" alt="Column widths show the shares of hair colours. Within each column, compare the eye-colour shares by height. With zero gaps, tile area equals the cell&#39;s share of the whole table."></a><p class="gallery-meta">English · Arial · 7.5 × 4.35 inches</p><p class="gallery-downloads"><a href="figures/mosaic-2d.png">PNG</a> · <a href="figures/mosaic-2d.svg">SVG</a> · <a href="figures/mosaic-2d.pdf">PDF</a> · <a href="code/mosaic-2d.R">Download R script</a> · <a href="versions.txt">Software versions</a></p><details><summary>View R code</summary><pre><code>library(ggplot2)
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gallery · ggforma</title><link rel="alternate" hreflang="en" href="../gallery/index.html"><link rel="alternate" hreflang="zh-CN" href="../zh/gallery/index.html"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../forma-site.css"><link rel="stylesheet" href="../forma-title.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="../index.html">ggforma</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html" aria-current="page">Gallery</a><a href="../articles/index.html">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/gallery/index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><main id="main" class="reading"><header><div class="forma-title-row"><h1>Gallery</h1><img class="forma-title-logo" src="../logo.png" width="104" height="104" alt=""></div><p>Explore 22 figures. Each example includes runnable R code and PNG, SVG and PDF files. PNG was drawn with ragg at 144 dpi. SVG and PDF use Cairo or svglite.</p></header><nav class="gallery-index" aria-label="Gallery sections"><a href="#mosaic">Mosaic plots</a> · <a href="#pie-charts">Pie and donut charts</a> · <a href="#typography">Typography and formulas</a> · <a href="#languages">Multilingual figures</a> · <a href="#design">Themes and palettes</a> · <a href="#composition">Composition and alignment</a> · <a href="#radar">Radar charts</a></nav><section class="gallery-section" id="mosaic"><h2>Mosaic plots</h2><article class="gallery-example" id="mosaic-2d"><h3>Hair colour and eye colour</h3><p>Column widths show the shares of hair colours. Within each column, compare the eye-colour shares by height. With zero gaps, tile area equals the cell's share of the whole table.</p><a href="figures/mosaic-2d.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1080" height="626" src="figures/mosaic-2d.png" alt="Column widths show the shares of hair colours. Within each column, compare the eye-colour shares by height. With zero gaps, tile area equals the cell&#39;s share of the whole table."></a><p class="gallery-meta">English · Arial · 7.5 × 4.35 inches</p><p class="gallery-downloads"><a href="figures/mosaic-2d.png">PNG</a> · <a href="figures/mosaic-2d.svg">SVG</a> · <a href="figures/mosaic-2d.pdf">PDF</a> · <a href="code/mosaic-2d.R">Download R script</a> · <a href="versions.txt">Software versions</a></p><details><summary>View R code</summary><pre><code>library(ggplot2)
 library(ggforma)
 
 counts &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
@@ -173,7 +173,7 @@ invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></
 library(grid)
 library(systemfonts)
 
-options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), serif = c("Georgia", 
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), serif = c("Georgia",
 "Liberation Serif", "DejaVu Serif"))
 installed &lt;- system_fonts()$family
 fonts &lt;- vapply(options, function(x) {
@@ -358,8 +358,8 @@ invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></
 library(grid)
 library(systemfonts)
 
-options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), ar = c("Arial", 
-"Noto Sans Arabic", "DejaVu Sans"), he = c("Arial", "Noto Sans Hebrew", 
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), ar = c("Arial",
+"Noto Sans Arabic", "DejaVu Sans"), he = c("Arial", "Noto Sans Hebrew",
 "DejaVu Sans"))
 installed &lt;- system_fonts()$family
 fonts &lt;- vapply(options, function(x) {
@@ -411,9 +411,9 @@ invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></
 library(grid)
 library(systemfonts)
 
-options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), zh = c("Microsoft YaHei", 
-"Noto Sans CJK SC", "PingFang SC"), ja = c("Yu Gothic", "Noto Sans CJK JP", 
-"Hiragino Sans"), ko = c("Malgun Gothic", "Noto Sans CJK KR", 
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), zh = c("Microsoft YaHei",
+"Noto Sans CJK SC", "PingFang SC"), ja = c("Yu Gothic", "Noto Sans CJK JP",
+"Hiragino Sans"), ko = c("Malgun Gothic", "Noto Sans CJK KR",
 "Apple SD Gothic Neo"))
 installed &lt;- system_fonts()$family
 fonts &lt;- vapply(options, function(x) {
@@ -464,8 +464,8 @@ invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></
 library(grid)
 library(systemfonts)
 
-options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), lo = c("Leelawadee UI", 
-"Noto Sans Lao", "Lao Sangam MN"), th = c("Leelawadee UI", "Noto Sans Thai", 
+options &lt;- list(sans = c("Arial", "Liberation Sans", "DejaVu Sans"), lo = c("Leelawadee UI",
+"Noto Sans Lao", "Lao Sangam MN"), th = c("Leelawadee UI", "Noto Sans Thai",
 "Thonburi"))
 installed &lt;- system_fonts()$family
 fonts &lt;- vapply(options, function(x) {
@@ -545,7 +545,7 @@ draw_example &lt;- function(ext) {
   on.exit(grDevices::dev.off())
   source('design-comparison.R', local = new.env(), echo = FALSE, print.eval = TRUE, encoding = 'UTF-8')
 }
-invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article></section><section class="gallery-section" id="composition"><h2>Composition and alignment</h2><article class="gallery-example" id="composition-alignment"><h3>Align a 2 × 2 grid with ggplus()</h3><p>Base R, Lattice and two ggplot2 styles show the same height and weight data. In each row the top and bottom edges line up. In each column the left and right edges line up.</p><a href="figures/composition-alignment.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1077" height="850" src="figures/composition-alignment.png" alt="Base R, Lattice and two ggplot2 styles show the same height and weight data. In each row the top and bottom edges line up. In each column the left and right edges line up."></a><p class="gallery-meta">English · Local sans serif · 7.48 × 5.91 inches</p><p class="gallery-downloads"><a href="figures/composition-alignment.png">PNG</a> · <a href="figures/composition-alignment.svg">SVG</a> · <a href="figures/composition-alignment.pdf">PDF</a> · <a href="code/composition-alignment.R">Download R script</a> · <a href="release-versions.txt">Software versions</a> · <a href="../articles/composition.html">Read the guide</a></p><details><summary>View R code</summary><pre><code>library(ggforma)
+invisible(lapply(c('png', 'svg', 'pdf'), draw_example))</code></pre></details></article></section><section class="gallery-section" id="composition"><h2>Composition and alignment</h2><article class="gallery-example" id="composition-alignment"><h3>Align a 2 × 2 grid with ggplus()</h3><p>Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions.</p><a href="figures/composition-alignment.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1077" height="850" src="figures/composition-alignment.png" alt="Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions."></a><p class="gallery-meta">English · Local sans serif · 7.48 × 5.91 inches</p><p class="gallery-downloads"><a href="figures/composition-alignment.png">PNG</a> · <a href="figures/composition-alignment.svg">SVG</a> · <a href="figures/composition-alignment.pdf">PDF</a> · <a href="code/composition-alignment.R">Download R script</a> · <a href="release-versions.txt">Software versions</a> · <a href="../articles/composition.html#composition-alignment">Read the guide</a></p><details><summary>View R code</summary><pre><code>library(ggforma)
 library(ggplot2)
 library(lattice)
 library(patchwork)
@@ -555,7 +555,8 @@ p1 &lt;- ~plot(women)
 p2 &lt;- xyplot(weight ~ height, data = women)
 p3 &lt;- ggplot(women, aes(height, weight)) + geom_point()
 p4 &lt;- p3 + theme_forma()
-figure &lt;- ggplus(p1, p2, p3, p4, ncol = 2, align = "panel")
+figure &lt;- ggplus(p1, p2, p3, p4, nrow = 2, align = "panel",
+                 gap = c(x = 4, y = 6))
 
 # Enter figure in the R console to preview it.
 
@@ -568,7 +569,86 @@ png.file &lt;- file.path(tempdir(), "composition-alignment.png")
 render_example(png.file)
 png.file</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code>source("composition-alignment.R")
 render_example("composition-alignment.svg", svglite::svglite)
-render_example("composition-alignment.pdf", grDevices::cairo_pdf)</code></pre></details></article></section><section class="gallery-section" id="radar"><h2>Radar charts</h2><article class="gallery-example" id="radar-profiles"><h3>Compare service profiles with a radar chart</h3><p>Two sites have four indicators in two reporting periods. Each spoke uses its own units and keeps the same scale in both panels.</p><a href="figures/radar-profiles.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1310" height="626" src="figures/radar-profiles.png" alt="Two sites have four indicators in two reporting periods. Each spoke uses its own units and keeps the same scale in both panels."></a><p class="gallery-meta">English · Local sans serif · 9.1 × 4.35 inches</p><p class="gallery-downloads"><a href="figures/radar-profiles.png">PNG</a> · <a href="figures/radar-profiles.svg">SVG</a> · <a href="figures/radar-profiles.pdf">PDF</a> · <a href="code/radar-profiles.R">Download R script</a> · <a href="release-versions.txt">Software versions</a> · <a href="../articles/radar-plots.html">Read the guide</a></p><details><summary>View R code</summary><pre><code>library(ggforma)
+render_example("composition-alignment.pdf", grDevices::cairo_pdf)</code></pre></details></article><article class="gallery-example" id="composition-radar-base"><h3>Align a radar chart with a Base R scatter plot</h3><p>The radar compares average scores for two clinic networks. The Base R scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom.</p><a href="figures/composition-radar-base.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="850" height="624" src="figures/composition-radar-base.png" alt="The radar compares average scores for two clinic networks. The Base R scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom."></a><p class="gallery-meta">English · Local sans serif · 5.91 × 4.33 inches</p><p class="gallery-downloads"><a href="figures/composition-radar-base.png">PNG</a> · <a href="figures/composition-radar-base.svg">SVG</a> · <a href="figures/composition-radar-base.pdf">PDF</a> · <a href="code/composition-radar-base.R">Download R script</a> · <a href="release-versions.txt">Software versions</a> · <a href="../articles/composition.html#composition-radar-base">Read the guide</a></p><details><summary>View R code</summary><pre><code>library(ggforma)
+library(ggplot2)
+
+clinics &lt;- data.frame(
+  Network = rep(c("North", "South"), each = 8),
+  Coverage = c(69, 78, 85, 79, 89, 85, 82, 91, 53, 62, 64, 69, 72, 75, 77, 78),
+  Testing = c(60, 62, 65, 70, 73, 65, 72, 75, 68, 70, 74, 75, 74, 82, 83, 89),
+  Outreach = c(77, 83, 86, 82, 89, 88, 78, 85, 70, 76, 78, 72, 81, 77, 83, 81),
+  Followup = c(62, 77, 75, 63, 85, 80, 73, 88, 54, 61, 58, 69, 67, 72, 70, 73)
+)
+profiles &lt;- aggregate(. ~ Network, clinics, mean)
+colours &lt;- setNames(forma_palette(9)[c(6, 7)], c("North", "South"))
+radar &lt;- ggradar(profiles, vars = c(Coverage, Testing, Outreach, Followup),
+                 group = Network, limits = c(0, 100), grid = "circle") +
+  labs(title = "Average clinic profiles") +
+  theme(panel.background = element_rect(fill = "#EEF6F4", colour = NA))
+
+# Install gridGraphics for Base R capture.
+scatter &lt;- ~{
+  par(mar = c(3.6, 3.8, 2.5, 0.8), mgp = c(2.15, 0.65, 0),
+      las = 1, cex = 0.85, tcl = -0.2)
+  plot(Followup ~ Coverage, data = clinics, type = "n", bty = "n",
+       main = "Clinic scores · Base R", xlab = "Coverage score", ylab = "Follow-up score")
+  region &lt;- par("usr")
+  rect(region[1], region[3], region[2], region[4], col = "#F1F5FA", border = NA)
+  points(Followup ~ Coverage, data = clinics, pch = 16, col = colours[clinics$Network])
+}
+
+figure &lt;- ggplus(radar, scatter, nrow = 1, align = "panel", gap = 4)
+
+# Enter figure in the R console to preview it.
+render_example &lt;- function(file, device = ragg::agg_png) {
+  ggsave(file, figure, width = 150, height = 110, units = "mm",
+         device = device, dpi = 144, bg = "white")
+}
+
+png.file &lt;- file.path(tempdir(), "composition-radar-base.png")
+render_example(png.file)
+png.file</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code>source("composition-radar-base.R")
+render_example("composition-radar-base.svg", svglite::svglite)
+render_example("composition-radar-base.pdf", grDevices::cairo_pdf)</code></pre></details></article><article class="gallery-example" id="composition-radar-lattice"><h3>Align a radar chart with a Lattice scatter plot</h3><p>The radar compares average scores for two clinic networks. The Lattice scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom.</p><a href="figures/composition-radar-lattice.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="850" height="624" src="figures/composition-radar-lattice.png" alt="The radar compares average scores for two clinic networks. The Lattice scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom."></a><p class="gallery-meta">English · Local sans serif · 5.91 × 4.33 inches</p><p class="gallery-downloads"><a href="figures/composition-radar-lattice.png">PNG</a> · <a href="figures/composition-radar-lattice.svg">SVG</a> · <a href="figures/composition-radar-lattice.pdf">PDF</a> · <a href="code/composition-radar-lattice.R">Download R script</a> · <a href="release-versions.txt">Software versions</a> · <a href="../articles/composition.html#composition-radar-lattice">Read the guide</a></p><details><summary>View R code</summary><pre><code>library(ggforma)
+library(ggplot2)
+library(lattice)
+library(grid)
+
+clinics &lt;- data.frame(
+  Network = rep(c("North", "South"), each = 8),
+  Coverage = c(69, 78, 85, 79, 89, 85, 82, 91, 53, 62, 64, 69, 72, 75, 77, 78),
+  Testing = c(60, 62, 65, 70, 73, 65, 72, 75, 68, 70, 74, 75, 74, 82, 83, 89),
+  Outreach = c(77, 83, 86, 82, 89, 88, 78, 85, 70, 76, 78, 72, 81, 77, 83, 81),
+  Followup = c(62, 77, 75, 63, 85, 80, 73, 88, 54, 61, 58, 69, 67, 72, 70, 73)
+)
+profiles &lt;- aggregate(. ~ Network, clinics, mean)
+colours &lt;- setNames(forma_palette(9)[c(6, 7)], c("North", "South"))
+radar &lt;- ggradar(profiles, vars = c(Coverage, Testing, Outreach, Followup),
+                 group = Network, limits = c(0, 100), grid = "circle") +
+  labs(title = "Average clinic profiles") +
+  theme(panel.background = element_rect(fill = "#EEF6F4", colour = NA))
+
+scatter &lt;- xyplot(Followup ~ Coverage, data = clinics, aspect = "fill",
+                  main = "Clinic scores · Lattice",
+                  xlab = "Coverage score", ylab = "Follow-up score",
+                  panel = function(x, y, subscripts, ...) {
+                    grid.rect(gp = gpar(fill = "#F1F5FA", col = NA))
+                    panel.xyplot(x, y, pch = 16, col = colours[clinics$Network[subscripts]], ...)
+                  }, par.settings = list(axis.line = list(col = "transparent")))
+
+figure &lt;- ggplus(radar, scatter, nrow = 1, align = "panel", gap = 4)
+
+# Enter figure in the R console to preview it.
+render_example &lt;- function(file, device = ragg::agg_png) {
+  ggsave(file, figure, width = 150, height = 110, units = "mm",
+         device = device, dpi = 144, bg = "white")
+}
+
+png.file &lt;- file.path(tempdir(), "composition-radar-lattice.png")
+render_example(png.file)
+png.file</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code>source("composition-radar-lattice.R")
+render_example("composition-radar-lattice.svg", svglite::svglite)
+render_example("composition-radar-lattice.pdf", grDevices::cairo_pdf)</code></pre></details></article></section><section class="gallery-section" id="radar"><h2>Radar charts</h2><article class="gallery-example" id="radar-profiles"><h3>Compare service profiles with a radar chart</h3><p>Two sites have four indicators in two reporting periods. Each spoke uses its own units and keeps the same scale in both panels.</p><a href="figures/radar-profiles.png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="1310" height="626" src="figures/radar-profiles.png" alt="Two sites have four indicators in two reporting periods. Each spoke uses its own units and keeps the same scale in both panels."></a><p class="gallery-meta">English · Local sans serif · 9.1 × 4.35 inches</p><p class="gallery-downloads"><a href="figures/radar-profiles.png">PNG</a> · <a href="figures/radar-profiles.svg">SVG</a> · <a href="figures/radar-profiles.pdf">PDF</a> · <a href="code/radar-profiles.R">Download R script</a> · <a href="release-versions.txt">Software versions</a> · <a href="../articles/radar-plots.html#radar-profiles">Read the guide</a></p><details><summary>View R code</summary><pre><code>library(ggforma)
 library(ggplot2)
 
 # Example indicators for two sites and two reporting periods.
@@ -609,4 +689,4 @@ png.file &lt;- file.path(tempdir(), "radar-profiles.png")
 render_example(png.file)
 png.file</code></pre></details><details><summary>Reproduce all three exports</summary><pre><code>source("radar-profiles.R")
 render_example("radar-profiles.svg", grDevices::svg)
-render_example("radar-profiles.pdf", grDevices::cairo_pdf)</code></pre></details></article></section></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.1">0.2.1 GitHub release</a></small></div><nav aria-label="More information"><a href="../technical.html">Technical overview</a><a href="../news/index.html">News</a><a href="../authors.html">Author and citation</a><a href="../LICENSE-text.html">Licence</a></nav></footer></body></html>
+render_example("radar-profiles.pdf", grDevices::cairo_pdf)</code></pre></details></article></section></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2">0.2.2 GitHub release</a></small></div><nav aria-label="More information"><a href="../technical.html">Technical overview</a><a href="../news/index.html">News</a><a href="../authors.html">Author and citation</a><a href="../LICENSE-text.html">Licence</a></nav></footer></body></html>

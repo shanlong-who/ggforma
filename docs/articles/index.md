@@ -7,5 +7,5 @@
 - [Multilingual visualization](multilingual.html) · Use local dictionaries, fonts, bidirectional text and regional formats.
 - [Themes and palettes](themes-and-palettes.html) · Choose a report, journal or presentation theme and a consistent palette.
 - [Graphics devices and troubleshooting](devices.html) · Inspect font coverage and export PNG, SVG and PDF.
-- [Align a 2 × 2 grid with ggplus()](composition.html) · Preview and export one aligned grid without specifying a slot.
+- [Compose and align plots with ggplus()](composition.html) · Set rows and spacing, then align ordinary and fixed-aspect plots.
 - [Compare service profiles with a radar chart](radar-plots.html) · Compare sites and periods with a separate scale for each indicator.

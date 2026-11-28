@@ -34,7 +34,7 @@ update_site_metadata <- function(site, examples) {
 
   metadata <- file.path(site, "pkgdown.yml")
   info <- yaml::read_yaml(metadata)
-  guides <- vapply(examples, function(x) x$guide, "")
+  guides <- unique(vapply(examples, function(x) x$guide, ""))
   info$articles[guides] <- paste0(guides, ".html")
   yaml::write_yaml(info, metadata)
   pages <- list.files(site, pattern = "[.]html$", recursive = TRUE)
