@@ -1,39 +1,30 @@
 # ggforma <img src="man/figures/logo.png" align="right" width="104" alt="The ggforma double-cat hex logo" />
 
-**Professional Graphics and Typography for ggplot2**
+Add multilingual text and equations to ggplot2 charts, then align them with Base R and Lattice graphics.
 
-ggforma helps R users draw statistical charts, combine styled text with equations, and display labels in a reader's language. It works with ordinary ggplot2 plots and uses local fonts and graphics devices. Mosaic and Pie charts retain the original data identifiers when the displayed language changes.
+[Gallery](https://shanlong-who.github.io/ggforma/gallery/index.html) · [中文图廊](https://shanlong-who.github.io/ggforma/zh/gallery/index.html) · [Getting started](https://shanlong-who.github.io/ggforma/articles/ggforma.html) · [Function reference](https://shanlong-who.github.io/ggforma/reference/index.html)
 
 ![Three ggforma examples: a signed residual Mosaic, a donut showing frequencies, and styled text with a vector equation.](man/figures/overview.png)
 
-## Installation
+## Install in R 4.3 or later
 
-ggforma requires R 4.3.0 or later.
-
-### CRAN
-
-Once ggforma is available on CRAN, install the version listed there with:
+Use the [0.2.2 release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2) to reproduce the examples.
 
 ```r
-install.packages("ggforma")
+# install.packages("remotes")
+remotes::install_github("shanlong-who/ggforma@v0.2.2", upgrade = "never")
 ```
 
-### GitHub
-
-Install the tagged [0.2.2 release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2) from GitHub:
-
-```r
-install.packages("remotes")
-remotes::install_github("shanlong-who/ggforma@v0.2.2")
-```
-
-### Local source package
+<details>
+<summary>Install a local source archive</summary>
 
 If the package dependencies are already installed, run this from the directory containing the 0.2.2 source archive:
 
 ```r
 install.packages("ggforma_0.2.2.tar.gz", repos = NULL, type = "source")
 ```
+
+</details>
 
 ## Start with an ordinary ggplot
 
@@ -49,6 +40,50 @@ ggplot(cars, aes(wt, mpg, colour = cylinders, shape = cylinders)) +
   theme_forma(preset = "report", grid = "y")
 ```
 
+## One dataset, three graphics systems
+
+The same 32 cars appear in each panel. Compare the vertical extent of the plotting regions even though the titles, ticks and margins differ.
+
+![Three aligned scatter plots of fuel economy against car weight, drawn with Base R, Lattice and ggplot2.](man/figures/readme-graphics.png)
+
+For Base R capture, install the optional `gridGraphics` package. Pass the **formula directly** to `ggplus()` and set `align = "panel"`. The gap is in millimetres.
+
+```r
+# install.packages("gridGraphics")
+library(ggplot2)
+library(ggforma)
+library(lattice)
+
+base <- ~ plot(mtcars$wt, mtcars$mpg, pch = 16, col = "#0072B2",
+               main = "Base R", xlab = "Weight (1,000 lb)", ylab = "Miles per gallon")
+trellis <- lattice::xyplot(mpg ~ wt, mtcars, pch = 16, col = "#009E73",
+                           main = "Lattice", xlab = "Weight (1,000 lb)", ylab = "Miles per gallon")
+scatter <- ggplot(mtcars, aes(wt, mpg)) +
+  geom_point(colour = "#D55E00", size = 2) +
+  labs(title = "ggplot2", x = "Weight (1,000 lb)", y = "Miles per gallon") +
+  theme_forma(preset = "report", grid = "y")
+figure <- ggplus(base, trellis, scatter, ncol = 3, align = "panel", gap = 5)
+figure
+```
+
+The preview uses an 11.5 × 3.65 inch canvas. Use `nrow` or `ncol` to change the layout. Keep a radar chart in a flexible cell so its grid stays circular.
+
+### Using patchwork instead
+
+Use `as_forma()` to bring a Base R or Lattice plot into a patchwork. `|` makes a row, `/` makes a column and `+` adds layouts and annotations.
+
+```r
+scatter <- ggplot(mtcars, aes(wt, mpg)) + geom_point()
+base <- as_forma(~ hist(mtcars$mpg, main = "Fuel economy"))
+(base | scatter) + annotation_forma(
+  title = "**Motor Trend** road tests", tag_levels = "A"
+)
+```
+
+Use `align_forma()` to match the actual data-panel edges of supported single-panel plots. Choose the target size and device before measuring. The [composition vignette](https://shanlong-who.github.io/ggforma/articles/composition.html) shows the full workflow, including bilingual titles, a formula, subplot tags and a rich-text footnote.
+
+[Composition guide](https://shanlong-who.github.io/ggforma/articles/composition.html) · [中文指南](https://shanlong-who.github.io/ggforma/zh/articles/composition.html)
+
 ## Mosaic and Pie
 
 `ggmosaic()` divides a contingency table into areas. With zero gaps each tile's area equals its observed share. Model residuals add a signed measure of departure from the expected counts. `ggpie()` accepts raw rows or a frequency column. A named palette or fixed scale limits preserve the same category colours across views.
@@ -58,7 +93,7 @@ eyes <- marginSums(HairEyeColor, c("Hair", "Eye"))
 ggmosaic(eyes, shade = "hcl", cuts = c(2, 4), labeling = "border", label = NULL)
 
 visits <- data.frame(site = c("N", "S"), count = c(60, 40))
-ggpie(visits, "site", "count", hole = 0.5, center_label = "100",
+ggforma::ggpie(visits, "site", "count", hole = 0.5, center_label = "100",
       .legend = TRUE, label = "percent")
 ```
 
@@ -87,7 +122,7 @@ Use `reference` for target values and `intervals` for an axis-keyed range
 that repeats in every facet. Use `geom_radar_band()` with the shared
 specification to draw intervals that vary across panels or series.
 
-Read the installed guide with `vignette("radar-plots", package = "ggforma")`.
+See the [radar guide](https://shanlong-who.github.io/ggforma/articles/radar-plots.html).
 Use `ggassemble()` or patchwork `|`, `/` and `+` to combine Radar with other
 plots. Keep Radar in a flexible layout cell so its grid keeps its shape.
 
@@ -100,35 +135,16 @@ ggplot(mtcars, aes(wt, mpg)) + geom_point() +
   labs(title = "**Fuel economy** and $hat(beta)$") +
   theme(plot.title = element_markup(format = "mixed"))
 
+visits <- data.frame(site = c("N", "S"), count = c(60, 40))
 terms <- data.frame(variable = "site", id = c("N", "S"),
                     lang = "fr", label = c("Nord", "Sud"))
-ggpie(visits, "site", "count", .legend = TRUE) +
+ggforma::ggpie(visits, "site", "count", .legend = TRUE) +
   locale_forma("fr", dictionary = terms)
 ```
 
 Choose `theme_forma(preset = "journal")` for compact print figures or match `mode = "dark"` on both theme and scale for slides. Use `font_check()` for the actual text and local family and `forma_device_info()` for the active device. Windows RStudio users can select the AGG graphics backend for positioned glyphs.
 
-## Combine graphics for a report
-
-Use `ggplus(..., ncol = 2, align = "panel")` to align a grid of Base R, Lattice and ggplot2 graphics. The same object adapts to the space available in a preview or export. The [English guide](https://shanlong-who.github.io/ggforma/articles/composition.html) and [Chinese guide](https://shanlong-who.github.io/ggforma/zh/articles/composition.html) include a runnable two-by-two example.
-
-Use `nrow` to set the number of rows, and `gap` to add space between cells
-in millimetres. For a single-panel radar and a Base R, Lattice or ggplot
-scatter plot in one row, `ggplus(radar, scatter, nrow = 1, align = "panel",
-gap = 4)` aligns the data-panel heights while keeping the circular radar
-grid. See the [composition vignette](vignettes/composition.qmd) for runnable examples.
-
-Use `as_forma()` to bring a Base R or Lattice plot into a patchwork. `|` makes a row, `/` makes a column and `+` adds layouts and annotations. For Base capture, install the optional gridGraphics package.
-
-```r
-scatter <- ggplot(mtcars, aes(wt, mpg)) + geom_point()
-base <- as_forma(~ hist(mtcars$mpg, main = "Fuel economy"))
-(base | scatter) + annotation_forma(
-  title = "**Motor Trend** road tests", tag_levels = "A"
-)
-```
-
-Use `align_forma()` to match the actual data-panel edges of supported single-panel plots. Choose the target size and device before measuring. The [composition vignette](vignettes/composition.qmd) shows the full workflow, including bilingual titles, a formula, subplot tags and a rich-text footnote.
+Mosaic and Pie retain the original category identifiers when the displayed language changes.
 
 ## Scope and acknowledgements
 
@@ -136,8 +152,8 @@ The package uses a documented subset of Markdown, inline HTML/CSS and plotmath. 
 
 The MIT-licensed package builds on ggplot2, grid, systemfonts and textshaping and uses vcd's public conditional simulation interface for optional calibrated shading. vcd informed the Mosaic design. ggtext and ggtypst informed the review of rich text and mathematical graphics. Included Unicode locale data have separate attribution and terms in the installed COPYRIGHTS and UNICODE-LICENSE files. The maintainer supplied the double-cat logo.
 
-Open the **Getting started** vignette locally, followed by the articles on Mosaic, Pie, composition, typography, multilingual visualization, themes and graphics devices.
+## Guides and support
 
-```r
-vignette("ggforma", package = "ggforma")
-```
+Browse the [online articles](https://shanlong-who.github.io/ggforma/articles/index.html) for typography, languages, charts and graphics devices. If you built the vignettes locally, use `vignette("ggforma", package = "ggforma")`.
+
+Use `citation("ggforma")` to cite the package. For [issues](https://github.com/shanlong-who/ggforma/issues), include the example, device, fonts and `sessionInfo()`.
