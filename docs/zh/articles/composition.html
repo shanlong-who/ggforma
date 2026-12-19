@@ -1,5 +1,6 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用 ggplus() 拼图并对齐绘图区 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/composition.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html">ggforma</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/composition.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>用 ggplus() 拼图并对齐绘图区</h1><img class="forma-title-logo" src="../../logo.png" width="104" height="104" alt=""></div>
-<section id="composition-alignment"><h2>用 ggplus() 对齐四张图</h2><p>这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。用 nrow 排成两行，再用 gap 在列间增加 4 毫米留白、行间增加 6 毫米。各图的绘图区按行列对齐。</p><figure class="feature-figure"><img src="../../gallery/figures/composition-alignment.png" alt="这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。用 nrow 排成两行，再用 gap 在列间增加 4 毫米留白、行间增加 6 毫米。各图的绘图区按行列对齐。"><figcaption><a href="../../gallery/figures/composition-alignment.png">PNG</a> · <a href="../../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">在相册中查看</a></figcaption></figure><p>先安装 gridGraphics，以便捕获 Base R 图形。把四张原图交给 ggplus()，用 nrow = 2 指定两行，列数会自动算出。gap = c(x = 4, y = 6) 表示列间增加 4 毫米留白，行间增加 6 毫米。</p><pre><code>library(ggforma)
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用 ggplus() 拼图并对齐绘图区 · ggforma</title><link rel="alternate" hreflang="en" href="../../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../../zh/articles/composition.html"><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="../../forma-site.css"><link rel="stylesheet" href="../../forma-title.css"></head><body><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="mast-inner"><a class="brand" href="../../zh/index.html"><img width="52" height="52" alt="" src="../../logo.png">ggforma</a><a class="version" href="../../zh/news/index.html">0.3.0 · GitHub</a><nav aria-label="网站导航"><a href="../../zh/index.html">首页</a><a href="../../zh/gallery/index.html">相册</a><a href="../../zh/articles/index.html" aria-current="page">教程</a><a href="../../zh/reference/index.html">函数手册</a><a href="../../zh/languages.html">语言支持</a></nav><a class="switch" data-language-switch href="../../articles/composition.html" hreflang="en" lang="en">English</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>用 ggplus() 拼图并对齐绘图区</h1></div>
+<p><a href="#checked-export">跳到布局检查和导出示例</a></p>
+<section id="composition-alignment"><h2>用 ggplus() 对齐四张图</h2><p>这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。用 nrow 排成两行，再用 gap 在列间增加 4 毫米留白、行间增加 6 毫米。各图的绘图区按行列对齐。</p><figure class="feature-figure"><a href="../../gallery/figures/composition-alignment.png"><img src="../../gallery/figures/composition-alignment.png" alt="这四张图用 Base R、Lattice 和两种 ggplot2 样式展示同一组身高体重数据。用 nrow 排成两行，再用 gap 在列间增加 4 毫米留白、行间增加 6 毫米。各图的绘图区按行列对齐。"></a><figcaption><a href="../../gallery/figures/composition-alignment.png">查看 PNG 原图</a> · <a href="../../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">在相册中查看</a></figcaption></figure><p>先安装 gridGraphics，以便捕获 Base R 图形。把四张原图交给 ggplus()，用 nrow = 2 指定两行，列数会自动算出。gap = c(x = 4, y = 6) 表示列间增加 4 毫米留白，行间增加 6 毫米。</p><pre><code>library(ggforma)
 library(ggplot2)
 library(lattice)
 library(patchwork)
@@ -14,36 +15,54 @@ figure &lt;- ggplus(p1, p2, p3, p4, nrow = 2, align = &quot;panel&quot;,
 
 # Enter figure in the R console to preview it.
 
-render_example &lt;- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 190, height = 150, units = &quot;mm&quot;,
-         device = device, dpi = 144, bg = &quot;white&quot;)
+render_example &lt;- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 190, height = 150,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file &lt;- file.path(tempdir(), &quot;composition-alignment.png&quot;)
-render_example(png.file)
-png.file</code></pre><p><a href="../../gallery/code/composition-alignment.R">下载 R 脚本</a></p><p>Base R 图默认使用紧凑边距。绘图代码里自己设的 par() 优先。绘图区的宽或高低于 15 mm 时，提示会给出实际尺寸，并指出哪张图占用了空间。</p><h2>用同一个对象预览和导出</h2>
-<p>在 R 控制台运行下面这行。改变 Plots 窗格大小时，会按可用空间重新计算绘图区。</p>
-<pre><code class="language-r">figure
+png.file &lt;- tempfile(&quot;composition-alignment-&quot;, fileext = &quot;.png&quot;)
+report &lt;- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 4L)
+png.file</code></pre><p><a href="../../gallery/code/composition-alignment.R" download>下载 R 脚本</a></p><p>Base R 图默认使用紧凑边距。绘图代码里自己设的 par() 优先。绘图区的宽或高低于 15 mm 时，提示会给出实际尺寸，并指出哪张图占用了空间。</p><div id="checked-export"><h2>按最终尺寸检查布局</h2>
+<p>先运行上方的四图示例。在 R 控制台输入 <code>figure</code> 即可预览。改变绘图窗格的尺寸时，程序会重新测量绘图区。用 <a href="../reference/save_forma.html">check_forma()</a> 试画一页 190 × 150 毫米的 PDF，不保留文件。</p>
+<pre><code class="language-r">check &lt;- check_forma(figure, width = 190, height = 150,
+                     device = grDevices::cairo_pdf, details = TRUE)
+positions &lt;- forma_layout(check)
+positions[c(&quot;occurrence_id&quot;, &quot;engine&quot;, &quot;row&quot;, &quot;col&quot;, &quot;width_mm&quot;, &quot;height_mm&quot;)]
+check$diagnostics
 </code></pre>
-<p>导出时沿用这个对象，只需指定整张图的宽高，无需填写每张子图的 slot。</p>
-<pre><code class="language-r">ggsave(&quot;women-aligned.png&quot;, figure, width = 190, height = 150,
-       units = &quot;mm&quot;, dpi = 144, device = ragg::agg_png)
-ggsave(&quot;women-aligned.svg&quot;, figure, width = 190, height = 150,
-       units = &quot;mm&quot;, device = svglite::svglite)
-ggsave(&quot;women-aligned.pdf&quot;, figure, width = 190, height = 150,
-       units = &quot;mm&quot;, device = grDevices::cairo_pdf)
+<p><a href="../reference/forma_layout.html">forma_layout()</a> 返回以页面左下角为原点的毫米坐标。同一张图出现多次时，每次都有独立的 <code>occurrence_id</code>。用它可以关联本次报告的设备表和求解结果。捕获的图形用测量结果推算边界。网格外的普通图形可以正常显示，但不一定出现在表中。</p>
+<h2>保存图形</h2>
+<p><a href="../reference/save_forma.html">save_forma()</a> 会在导出时自行检查，因此可以跳过上一步试画。下面的 PDF 和试画使用相同设备，PNG 用 ragg，SVG 用 svglite。</p>
+<pre><code class="language-r">saved &lt;- save_forma(&quot;women-aligned.pdf&quot;, figure, width = 190, height = 150,
+                    device = grDevices::cairo_pdf, details = TRUE)
+saved$summary
+saved$devices
+save_forma(&quot;women-aligned.png&quot;, figure, width = 190, height = 150, dpi = 144)
+save_forma(&quot;women-aligned.svg&quot;, figure, width = 190, height = 150)
 </code></pre>
-<h2>固定子图尺寸与 patchwork 拼法</h2>
-<p>如果每张子图需要固定的物理尺寸，或想查看对齐前后的边界坐标，可以用 <code>align_forma()</code>。<code>|</code> 把两张图并排，<code>/</code> 把两排图上下放在一起，<code>+</code> 可以加总标题。也可以把 <code>ggplus()</code> 生成的整组图继续与其他图拼接。</p>
+<p>再次运行时请换用新文件名。确认要替换已有文件时才设 <code>overwrite = TRUE</code>。打开每个导出文件，检查标签、缺字和裁剪情况。</p>
+<h2>固定每张子图的尺寸</h2>
+<p>用 <a href="../reference/align_forma.html">align_forma()</a> 指定每张子图的宽高。对齐前后的坐标都从各自区域的左下角算起。整页还要为总标题和边距预留空间。测量和导出时应使用同一设备，下面两步都用默认 PDF 设备。</p>
 <pre><code class="language-r">plan &lt;- align_forma(p1, p2, p3, p4, axis = &quot;both&quot;, slot = c(80, 65))
+forma_layout(plan, &quot;original&quot;)
+forma_layout(plan, &quot;planned&quot;)
 p &lt;- plan$plots
 fixed &lt;- ((p[[1]] | p[[2]]) / (p[[3]] | p[[4]])) +
   plot_annotation(title = &quot;Height and weight&quot;)
-ggsave(&quot;women-fixed.pdf&quot;, fixed, width = 174, height = 148,
-       units = &quot;mm&quot;, device = grDevices::pdf)
+save_forma(&quot;women-fixed.pdf&quot;, fixed, width = 220, height = 200)
 </code></pre>
-</section>
-<section id="composition-radar-base"><h2>对齐雷达图与 Base R 散点图</h2><p>左图用雷达图比较两组诊所的平均得分，右图用 Base R 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。</p><figure class="feature-figure"><img src="../../gallery/figures/composition-radar-base.png" alt="左图用雷达图比较两组诊所的平均得分，右图用 Base R 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。"><figcaption><a href="../../gallery/figures/composition-radar-base.png">PNG</a> · <a href="../../gallery/figures/composition-radar-base.svg">SVG</a> · <a href="../../gallery/figures/composition-radar-base.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-base">在相册中查看</a></figcaption></figure><p>Base R 散点图用单侧公式传入。先安装 gridGraphics，ggplus() 才能捕获 Base R 图形。</p><pre><code>library(ggforma)
+<h3>找出页面太窄的原因</h3>
+<p>本例页面放不下两张各宽 80 毫米的子图。捕获尺寸错误，对比所需宽度与可用宽度。可以加宽页面，也可以缩小子图尺寸后重新对齐。</p>
+<pre><code class="language-r">result &lt;- tryCatch(
+  check_forma(fixed, width = 120, height = 200, details = TRUE),
+  ggforma_insufficient_space = function(e) e$report
+)
+result$diagnostics[c(&quot;message&quot;, &quot;required_width_mm&quot;, &quot;available_width_mm&quot;)]
+</code></pre>
+<p>从旧版本升级时，请用原始图形重新创建对齐方案和网格。Base 图形的录制和重放应在同一个 R 会话中完成。</p>
+</div></section>
+<section id="composition-radar-base"><h2>对齐雷达图与 Base R 散点图</h2><p>左图用雷达图比较两组诊所的平均得分，右图用 Base R 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。</p><figure class="feature-figure"><a href="../../gallery/figures/composition-radar-base.png"><img src="../../gallery/figures/composition-radar-base.png" alt="左图用雷达图比较两组诊所的平均得分，右图用 Base R 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。"></a><figcaption><a href="../../gallery/figures/composition-radar-base.png">查看 PNG 原图</a> · <a href="../../gallery/figures/composition-radar-base.svg">SVG</a> · <a href="../../gallery/figures/composition-radar-base.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-base">在相册中查看</a></figcaption></figure><p>Base R 散点图用单侧公式传入。先安装 gridGraphics，ggplus() 才能捕获 Base R 图形。</p><pre><code>library(ggforma)
 library(ggplot2)
 
 clinics &lt;- data.frame(
@@ -74,15 +93,16 @@ scatter &lt;- ~{
 figure &lt;- ggplus(radar, scatter, nrow = 1, align = &quot;panel&quot;, gap = 4)
 
 # Enter figure in the R console to preview it.
-render_example &lt;- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 150, height = 110, units = &quot;mm&quot;,
-         device = device, dpi = 144, bg = &quot;white&quot;)
+render_example &lt;- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 150, height = 110,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file &lt;- file.path(tempdir(), &quot;composition-radar-base.png&quot;)
-render_example(png.file)
-png.file</code></pre><p><a href="../../gallery/code/composition-radar-base.R">下载 R 脚本</a></p><p>用 nrow = 1 把两张图排成一行，设 align = &quot;panel&quot; 对齐绘图区，gap = 4 增加 4 毫米留白。两张图都应只有一个面板，其中一张保持固定宽高比。左右可以互换，坐标轴和图形边距仍占各自的空间。</p></section>
-<section id="composition-radar-lattice"><h2>对齐雷达图与 Lattice 散点图</h2><p>左图用雷达图比较两组诊所的平均得分，右图用 Lattice 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。</p><figure class="feature-figure"><img src="../../gallery/figures/composition-radar-lattice.png" alt="左图用雷达图比较两组诊所的平均得分，右图用 Lattice 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。"><figcaption><a href="../../gallery/figures/composition-radar-lattice.png">PNG</a> · <a href="../../gallery/figures/composition-radar-lattice.svg">SVG</a> · <a href="../../gallery/figures/composition-radar-lattice.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-lattice">在相册中查看</a></figcaption></figure><p>直接传入 xyplot() 绘制的 Lattice 图，并设 aspect = &quot;fill&quot;，让散点图的绘图区高度可以调整。</p><pre><code>library(ggforma)
+png.file &lt;- tempfile(&quot;composition-radar-base-&quot;, fileext = &quot;.png&quot;)
+report &lt;- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 2L)
+png.file</code></pre><p><a href="../../gallery/code/composition-radar-base.R" download>下载 R 脚本</a></p><p>用 nrow = 1 把两张图排成一行，设 align = &quot;panel&quot; 对齐绘图区，gap = 4 增加 4 毫米留白。两张图都应只有一个面板，其中一张保持固定宽高比。左右可以互换，坐标轴和图形边距仍占各自的空间。</p></section>
+<section id="composition-radar-lattice"><h2>对齐雷达图与 Lattice 散点图</h2><p>左图用雷达图比较两组诊所的平均得分，右图用 Lattice 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。</p><figure class="feature-figure"><a href="../../gallery/figures/composition-radar-lattice.png"><img src="../../gallery/figures/composition-radar-lattice.png" alt="左图用雷达图比较两组诊所的平均得分，右图用 Lattice 散点图展示各家诊所的得分。雷达网格保持圆形，两张图的浅色绘图区上下对齐。"></a><figcaption><a href="../../gallery/figures/composition-radar-lattice.png">查看 PNG 原图</a> · <a href="../../gallery/figures/composition-radar-lattice.svg">SVG</a> · <a href="../../gallery/figures/composition-radar-lattice.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-lattice">在相册中查看</a></figcaption></figure><p>直接传入 xyplot() 绘制的 Lattice 图，并设 aspect = &quot;fill&quot;，让散点图的绘图区高度可以调整。</p><pre><code>library(ggforma)
 library(ggplot2)
 library(lattice)
 library(grid)
@@ -112,11 +132,12 @@ scatter &lt;- xyplot(Followup ~ Coverage, data = clinics, aspect = &quot;fill&qu
 figure &lt;- ggplus(radar, scatter, nrow = 1, align = &quot;panel&quot;, gap = 4)
 
 # Enter figure in the R console to preview it.
-render_example &lt;- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 150, height = 110, units = &quot;mm&quot;,
-         device = device, dpi = 144, bg = &quot;white&quot;)
+render_example &lt;- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 150, height = 110,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file &lt;- file.path(tempdir(), &quot;composition-radar-lattice.png&quot;)
-render_example(png.file)
-png.file</code></pre><p><a href="../../gallery/code/composition-radar-lattice.R">下载 R 脚本</a></p><p>用 nrow = 1 把两张图排成一行，设 align = &quot;panel&quot; 对齐绘图区，gap = 4 增加 4 毫米留白。两张图都应只有一个面板，其中一张保持固定宽高比。左右可以互换，坐标轴和图形边距仍占各自的空间。</p></section></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2">0.2.2 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>
+png.file &lt;- tempfile(&quot;composition-radar-lattice-&quot;, fileext = &quot;.png&quot;)
+report &lt;- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 2L)
+png.file</code></pre><p><a href="../../gallery/code/composition-radar-lattice.R" download>下载 R 脚本</a></p><p>用 nrow = 1 把两张图排成一行，设 align = &quot;panel&quot; 对齐绘图区，gap = 4 增加 4 毫米留白。两张图都应只有一个面板，其中一张保持固定宽高比。左右可以互换，坐标轴和图形边距仍占各自的空间。</p></section></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/tree/main">0.3.0 GitHub 源码</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

@@ -1,3 +1,44 @@
+# ggforma 0.3.0
+
+* Fixed tables with their own viewport or graphical parameters require
+  cell layout. Measurement failures preserve the original drawing error
+  even when warnings are errors. Two-element matrix slots retain their
+  shape and report both dimensions on failure.
+
+* Both fixed and adaptive layouts check that data panels fit their cells
+  in both directions. Increasing the alignment tolerance cannot bypass
+  the slot size check. Fixed-aspect pairs verify the final panel tracks
+  and reject unsupported flexible rows and columns.
+* Static managed children of native ggplots and gtables have the same
+  coverage. Rotated placements report the enclosing page rectangle.
+  External device conditions retain their classes and failure reports
+  have stable table schemas even when the device cannot open.
+* Rebuild old layouts from their inputs. Detailed checks warn about
+  metadata-free fixed slots. Incompatible Base caches stop before any
+  callback is repeated. Numeric grid indices and matrix insets from
+  earlier versions remain supported.
+
+* `forma_layout()` reads original and planned panel edges from a fixed
+  alignment plan and page coordinates from a detailed draw report.
+* `check_forma()` and `save_forma()` accept `details = TRUE`. Each managed
+  panel placement has its own ID, dimensions, device information and
+  solver metrics. Default return values are unchanged.
+* Failed detailed draws carry a partial report. In particular,
+  `ggforma_insufficient_space` identifies the requested and available
+  dimensions of an undersized fixed slot. Known raster DPI changes warn.
+* Base R, Lattice, ggplot2, gtable and manual Grid panels now share a
+  measurement contract. A successful Base recording survives a failed
+  grid preparation and is reused on retry. The adapters are internal.
+
+# ggforma 0.2.3
+
+* `check_forma()` tests a composition at its intended output size.
+  `save_forma()` draws once and closes the device before moving the file
+  into place. Existing files are protected by default.
+* Failed panel draws now warn about incomplete output, even when a plot
+  printer catches the error. Fixed slots report available dimensions and
+  warn if the drawing device differs from the measurement device.
+
 # ggforma 0.2.2
 
 * `ggplus()` accepts `nrow` and optional fixed gaps between adjacent cells.

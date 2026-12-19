@@ -24,50 +24,75 @@ figure <- ggplus(p1, p2, p3, p4, nrow = 2, align = "panel",
 
 # Enter figure in the R console to preview it.
 
-render_example <- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 190, height = 150, units = "mm",
-         device = device, dpi = 144, bg = "white")
+render_example <- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 190, height = 150,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file <- file.path(tempdir(), "composition-alignment.png")
-render_example(png.file)
+png.file <- tempfile("composition-alignment-", fileext = ".png")
+report <- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 4L)
 png.file
 ```
 
 Base R drawings start with compact margins. Any par() settings in your drawing code take precedence. A panel narrower or shorter than 15 mm triggers a warning with its size and the limiting plots.
 
-## Preview and export the same figure
+## Check a layout at its final size
 
-Enter this line in the R console. The panels are measured again when the Plots pane changes size.
-
-```r
-figure
-```
-
-Export the same object with the overall figure dimensions. No per-panel slot is needed.
+Run the four-plot example above. Enter `figure` in the R console to preview it. The panel grid measures again when you resize the Plots pane. Try [check_forma()](../reference/save_forma.html) to test a 190 × 150 mm PDF page without keeping a file.
 
 ```r
-ggsave("women-aligned.png", figure, width = 190, height = 150,
-       units = "mm", dpi = 144, device = ragg::agg_png)
-ggsave("women-aligned.svg", figure, width = 190, height = 150,
-       units = "mm", device = svglite::svglite)
-ggsave("women-aligned.pdf", figure, width = 190, height = 150,
-       units = "mm", device = grDevices::cairo_pdf)
+check <- check_forma(figure, width = 190, height = 150,
+                     device = grDevices::cairo_pdf, details = TRUE)
+positions <- forma_layout(check)
+positions[c("occurrence_id", "engine", "row", "col", "width_mm", "height_mm")]
+check$diagnostics
 ```
 
-## Keep a fixed size or use patchwork operators
+Read [forma_layout()](../reference/forma_layout.html) in millimetres from the lower left of the page. Each managed placement has its own `occurrence_id`. Use that ID to join the device and solver tables within this report. Captured panels use projected edges. Ordinary plots outside the managed grid can draw without appearing in the table.
 
-Use `align_forma()` when each child needs a fixed physical width and height or when you want to inspect the measured edges. Use `|` for a row, `/` for a stack and `+` to add an annotation. You can also combine an entire `ggplus()` grid with another plot.
+## Save the figure
+
+[save_forma()](../reference/save_forma.html) checks the drawing during export, so a separate check is optional. The PDF example uses the same device as the check. PNG uses ragg and SVG uses svglite.
+
+```r
+saved <- save_forma("women-aligned.pdf", figure, width = 190, height = 150,
+                    device = grDevices::cairo_pdf, details = TRUE)
+saved$summary
+saved$devices
+save_forma("women-aligned.png", figure, width = 190, height = 150, dpi = 144)
+save_forma("women-aligned.svg", figure, width = 190, height = 150)
+```
+
+Choose new filenames when repeating this example. Set `overwrite = TRUE` only if you intend to replace a file. Open each export and check the labels, glyphs and any clipping.
+
+## Give each plot a fixed slot
+
+Use [align_forma()](../reference/align_forma.html) for fixed physical dimensions. Its original and planned edges start at each slot’s lower left. Leave room for the outer title and margins. Use the same device for measurement and export. This example uses the default PDF device for both.
 
 ```r
 plan <- align_forma(p1, p2, p3, p4, axis = "both", slot = c(80, 65))
+forma_layout(plan, "original")
+forma_layout(plan, "planned")
 p <- plan$plots
 fixed <- ((p[[1]] | p[[2]]) / (p[[3]] | p[[4]])) +
   plot_annotation(title = "Height and weight")
-ggsave("women-fixed.pdf", fixed, width = 174, height = 148,
-       units = "mm", device = grDevices::pdf)
+save_forma("women-fixed.pdf", fixed, width = 220, height = 200)
 ```
 
+### Diagnose a page that is too narrow
+
+Here the page is too narrow for two 80 mm slots. Catch the size error and compare the requested and available cell widths. Increase the page width or rebuild the plan with smaller slots.
+
+```r
+result <- tryCatch(
+  check_forma(fixed, width = 120, height = 200, details = TRUE),
+  ggforma_insufficient_space = function(e) e$report
+)
+result$diagnostics[c("message", "required_width_mm", "available_width_mm")]
+```
+
+When upgrading from an earlier version, rebuild saved plans and grids from their original inputs. Keep Base recordings in the same R session.
 
 ## Align a radar chart with a Base R scatter plot
 
@@ -109,13 +134,14 @@ scatter <- ~{
 figure <- ggplus(radar, scatter, nrow = 1, align = "panel", gap = 4)
 
 # Enter figure in the R console to preview it.
-render_example <- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 150, height = 110, units = "mm",
-         device = device, dpi = 144, bg = "white")
+render_example <- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 150, height = 110,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file <- file.path(tempdir(), "composition-radar-base.png")
-render_example(png.file)
+png.file <- tempfile("composition-radar-base-", fileext = ".png")
+report <- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 2L)
 png.file
 ```
 
@@ -161,14 +187,17 @@ scatter <- xyplot(Followup ~ Coverage, data = clinics, aspect = "fill",
 figure <- ggplus(radar, scatter, nrow = 1, align = "panel", gap = 4)
 
 # Enter figure in the R console to preview it.
-render_example <- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 150, height = 110, units = "mm",
-         device = device, dpi = 144, bg = "white")
+render_example <- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 150, height = 110,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file <- file.path(tempdir(), "composition-radar-lattice.png")
-render_example(png.file)
+png.file <- tempfile("composition-radar-lattice-", fileext = ".png")
+report <- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 2L)
 png.file
 ```
 
 Use nrow = 1, align = "panel" and gap = 4. This layout pairs one single-panel fixed-aspect ggplot with one flexible plot. The two plots can swap places. The 4 mm gap adds space between the cells, alongside room for axes and margins.
+
+

@@ -77,10 +77,10 @@ annotate_formula(x, y, label, ...)
 - mapping:
 
   Set of aesthetic mappings created by
-  [`aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html). If specified and
-  `inherit.aes = TRUE` (the default), it is combined with the default
-  mapping at the top level of the plot. You must supply `mapping` if
-  there is no plot mapping.
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html). If
+  specified and `inherit.aes = TRUE` (the default), it is combined with
+  the default mapping at the top level of the plot. You must supply
+  `mapping` if there is no plot mapping.
 
 - data:
 
@@ -88,12 +88,12 @@ annotate_formula(x, y, label, ...)
 
   If `NULL`, the default, the data is inherited from the plot data as
   specified in the call to
-  [`ggplot()`](https://rdrr.io/pkg/ggplot2/man/ggplot.html).
+  [`ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html).
 
   A `data.frame`, or other object, will override the plot data. All
   objects will be fortified to produce a data frame. See
-  [`fortify()`](https://rdrr.io/pkg/ggplot2/man/fortify.html) for which
-  variables will be created.
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  for which variables will be created.
 
   A `function` will be called with a single argument, the plot data. The
   return value must be a `data.frame`, and will be used as the layer
@@ -111,11 +111,12 @@ annotate_formula(x, y, label, ...)
 
   - A string naming the stat. To give the stat as a string, strip the
     function name of the `stat_` prefix. For example, to use
-    [`stat_count()`](https://rdrr.io/pkg/ggplot2/man/geom_bar.html),
+    [`stat_count()`](https://ggplot2.tidyverse.org/reference/geom_bar.html),
     give the stat as `"count"`.
 
   - For more information and other ways to specify the stat, see the
-    [layer stat](https://rdrr.io/pkg/ggplot2/man/layer_stats.html)
+    [layer
+    stat](https://ggplot2.tidyverse.org/reference/layer_stats.html)
     documentation.
 
 - position:
@@ -125,18 +126,18 @@ annotate_formula(x, y, label, ...)
   the display. The `position` argument accepts the following:
 
   - The result of calling a position function, such as
-    [`position_jitter()`](https://rdrr.io/pkg/ggplot2/man/position_jitter.html).
+    [`position_jitter()`](https://ggplot2.tidyverse.org/reference/position_jitter.html).
     This method allows for passing extra arguments to the position.
 
   - A string naming the position adjustment. To give the position as a
     string, strip the function name of the `position_` prefix. For
     example, to use
-    [`position_jitter()`](https://rdrr.io/pkg/ggplot2/man/position_jitter.html),
+    [`position_jitter()`](https://ggplot2.tidyverse.org/reference/position_jitter.html),
     give the position as `"jitter"`.
 
   - For more information and other ways to specify the position, see the
     [layer
-    position](https://rdrr.io/pkg/ggplot2/man/layer_positions.html)
+    position](https://ggplot2.tidyverse.org/reference/layer_positions.html)
     documentation.
 
 - ...:
@@ -182,7 +183,7 @@ annotate_formula(x, y, label, ...)
   with them. This is most useful for helper functions that define both
   data and aesthetics and shouldn't inherit behaviour from the default
   plot specification, e.g.
-  [`annotation_borders()`](https://rdrr.io/pkg/ggplot2/man/annotation_borders.html).
+  [`annotation_borders()`](https://ggplot2.tidyverse.org/reference/annotation_borders.html).
 
 - align:
 

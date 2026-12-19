@@ -34,9 +34,9 @@ flags. `resolved_family` names the physical family that supplied each
 glyph and `primary_index` identifies the primary face in a font
 collection. A registered family alias can select a face with a different
 physical name. Query installed faces with
-[`systemfonts::system_fonts()`](https://rdrr.io/pkg/systemfonts/man/system_fonts.html)
+[`systemfonts::system_fonts()`](https://systemfonts.r-lib.org/reference/system_fonts.html)
 and registered families with
-[`systemfonts::registry_fonts()`](https://rdrr.io/pkg/systemfonts/man/register_font.html).
+[`systemfonts::registry_fonts()`](https://systemfonts.r-lib.org/reference/register_font.html).
 
 ## See also
 

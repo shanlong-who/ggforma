@@ -77,9 +77,9 @@ stat_mosaic(
 - mapping:
 
   Mappings from
-  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html). Use
-  computed values with
-  [`ggplot2::after_stat()`](https://rdrr.io/pkg/ggplot2/man/aes_eval.html).
+  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
+  Use computed values with
+  [`ggplot2::after_stat()`](https://ggplot2.tidyverse.org/reference/aes_eval.html).
   A mapped group does not split a panel's table.
 
 - data:

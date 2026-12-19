@@ -1,0 +1,101 @@
+name: Check current ggforma source
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  LANGUAGE: en
+  R_CLI_NUM_COLORS: '0'
+  _R_CHECK_FORCE_SUGGESTS_: 'true'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      sha256: ${{ steps.archive.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+          extra-packages: any::V8, any::jsonlite
+      - name: Check bilingual Pages output against the source topics
+        run: Rscript --vanilla validation/layout-0.3.0/site-check.R docs
+      - name: Build the current checkout with vignettes
+        id: archive
+        shell: bash
+        run: |
+          R CMD build --no-manual .
+          sha256sum ggforma_*.tar.gz | tee SHA256SUMS
+          echo "sha256=$(cut -d ' ' -f 1 SHA256SUMS)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-${{ github.sha }}
+          path: |
+            ggforma_*.tar.gz
+            SHA256SUMS
+          if-no-files-found: error
+
+  check:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15]
+        r: [release]
+        include:
+          - os: ubuntu-24.04
+            r: '4.3.0'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Provide X11 libraries for the macOS Cairo device
+        if: runner.os == 'macOS'
+        run: brew install --cask xquartz
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+          extra-packages: any::digest, any::V8
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-${{ github.sha }}
+          path: candidate
+      - name: Verify and check the shared source archive
+        env:
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+        shell: Rscript {0}
+        run: |
+          version <- read.dcf("DESCRIPTION", fields = "Version")[[1L]]
+          archive <- file.path("candidate", paste0("ggforma_", version, ".tar.gz"))
+          sha <- digest::digest(file = archive, algo = "sha256")
+          print(sha)
+          stopifnot(identical(sha, Sys.getenv("EXPECTED_SHA256")))
+          binary <- if (.Platform$OS.type == "windows") "R.exe" else "R"
+          status <- system2(file.path(R.home("bin"), binary), c("CMD", "check", "--no-manual", archive))
+          stopifnot(status == 0L)
+      - name: Validate installed tests and mixed-engine exports
+        run: Rscript --vanilla .github/validation/current-proof.R ggforma.Rcheck device-proof
+      - name: Retain diagnostics and device evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-${{ matrix.os }}-R-${{ matrix.r }}-${{ github.sha }}
+          path: |
+            candidate/SHA256SUMS
+            ggforma.Rcheck/00check.log
+            ggforma.Rcheck/00install.out
+            ggforma.Rcheck/tests/*.Rout*
+            device-proof/

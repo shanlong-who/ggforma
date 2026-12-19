@@ -3,8 +3,8 @@
 Each panel is split by mapped pie ID or centre. The stat aggregates
 repeated category IDs and normalizes the resulting sectors inside each
 pie. Use equal axis units, e.g.
-[`coord_fixed()`](https://rdrr.io/pkg/ggplot2/man/coord_fixed.html), for
-circular pies. The high-level [`ggpie()`](ggpie.md) sets equal units
+[`coord_fixed()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html),
+for circular pies. The high-level [`ggpie()`](ggpie.md) sets equal units
 automatically.
 
 ## Usage
@@ -66,12 +66,12 @@ stat_pie(
 - mapping:
 
   A mapping from
-  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html). Map the
-  category to `slice` or to `fill`. Map optional nonnegative `weight`,
-  `pie_id`, centre `x0` and `y0`, outer radius `r`, inner radius `r0` or
-  per-sector `explode`. Each pie has one centre and pair of radii.
-  Mapped values take precedence over corresponding numeric defaults.
-  Without a weight each row counts once.
+  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
+  Map the category to `slice` or to `fill`. Map optional nonnegative
+  `weight`, `pie_id`, centre `x0` and `y0`, outer radius `r`, inner
+  radius `r0` or per-sector `explode`. Each pie has one centre and pair
+  of radii. Mapped values take precedence over corresponding numeric
+  defaults. Without a weight each row counts once.
 
 - data:
 
@@ -95,6 +95,8 @@ stat_pie(
 
   Default centre in data units. Position scales must be continuous with
   the identity transform. Pie sectors use linear Cartesian coordinates.
+  Supply centres and radii that keep both sides of each diameter finite
+  and distinguishable from the centre in double precision.
 
 - r, r0:
 
@@ -167,8 +169,8 @@ A ggplot2 layer object.
 
 ## Computed variables
 
-[`after_stat()`](https://rdrr.io/pkg/ggplot2/man/aes_eval.html) can
-access `count`, `total`, `prop` (0 to 1), `percent` (0 to 100),
+[`after_stat()`](https://ggplot2.tidyverse.org/reference/aes_eval.html)
+can access `count`, `total`, `prop` (0 to 1), `percent` (0 to 100),
 `percent_label`, `count_label`, `total_label`, `start`, `end`, `mid`,
 `label_x`, `label_y`, `r` and `r0`. The stat also sets `x` and `y` to
 the label anchors. Zero-weight sectors inside a positive-total pie have

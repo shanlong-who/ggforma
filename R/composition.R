@@ -81,8 +81,14 @@ composition_device <- function(width, height, draw, open = NULL) {
   previous <- grDevices::dev.cur()
   devices <- grDevices::dev.list()
   file <- if (!is.null(open)) tempfile("ggforma-panel-")
+  completed <- FALSE
   on.exit({
-    for (device in rev(setdiff(grDevices::dev.list(), devices))) grDevices::dev.off(device)
+    for (device in rev(setdiff(grDevices::dev.list(), devices))) {
+      # Grid can leave a device locked when drawing aborts. A cleanup
+      # warning must not replace the primary error under warn = 2.
+      if (completed) grDevices::dev.off(device)
+      else tryCatch(suppressWarnings(grDevices::dev.off(device)), error = function(e) NULL)
+    }
     if (previous %in% grDevices::dev.list()) grDevices::dev.set(previous)
     if (!is.null(file)) unlink(file)
   })
@@ -96,7 +102,9 @@ composition_device <- function(width, height, draw, open = NULL) {
   if (length(opened) != 1L || !device %in% opened) {
     stop("The capture device function must open a graphics device and leave it active.", call. = FALSE)
   }
-  draw(device)
+  result <- draw(device)
+  completed <- TRUE
+  result
 }
 
 composition_echo <- function(record, newpage = TRUE) {

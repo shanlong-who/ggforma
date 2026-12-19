@@ -62,5 +62,5 @@ diverging scale for deviations around a meaningful centre.
 explicitly. Model-specific Mosaic residual shading also defines signed
 breaks and a legend. Set that shading at construction. A complete theme
 replaces the chart’s plot-specific settings. Use ggplot2’s
-[`theme()`](https://rdrr.io/pkg/ggplot2/man/theme.html) for a small
-adjustment to a finished Pie or Mosaic.
+[`theme()`](https://ggplot2.tidyverse.org/reference/theme.html) for a
+small adjustment to a finished Pie or Mosaic.

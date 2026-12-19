@@ -49,14 +49,22 @@ A row of two plots can include one fixed-aspect single-panel ggplot
 such as a radar chart. The companion can be a single-panel Base R,
 filling Lattice or unconstrained ggplot graphic. The panel heights
 match while the fixed-aspect plot keeps its coordinate ratio.
+A fixed table must respect the whole layout and have just one
+flexible track in each direction, occupied by the data panel.
+The data panel must fit the assigned cell on both axes.
 These pairs have a small outer margin to accommodate plot labels.
 The grid measures again when rendered at a different size. Base formulas and
 callbacks run when first drawn, and the recordings are reused on
 subsequent draws. Base capture requires 'gridGraphics'.
+Rebuild grids created before 0.3.0 from the original inputs. An older
+cached Base recording raises \code{ggforma_legacy_recording} before any
+callback is run again. Base recordings belong to their R session.
 A panel narrower or shorter than 15 mm triggers a warning.
 Measurement uses the corresponding scratch backend for standard PDF,
 Cairo PDF, ragg PNG, svglite SVG and native Windows screen output.
-Other devices use standard PDF measurements.
+Other devices use standard PDF measurements. If a panel fails to draw,
+the output can be incomplete. Use \code{\link[=save_forma]{save_forma()}} for checked export,
+including when nesting a panel grid inside another layout.
 }
 \examples{
 p <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()

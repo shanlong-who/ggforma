@@ -8,29 +8,23 @@ installation_section <- function(lang) {
     path <- paste0(pick("", "../"), "downloads/", archive)
     return(paste0('<div class="section level2"><h2 id="installation">', pick("Installation", "安装"),
       '</h2><p>', paste("ggforma", version), ' ',
-      pick("is available here as a local candidate. R 4.3.0 or later is required.",
-           "为本地候选版，需要 R 4.3.0 或更高版本。"),
+      pick("is a local candidate. The layout reports in these guides require this build and R 4.3.0 or later. The public release may have different functions.",
+           "为本地候选版。要使用本站介绍的布局报告，请安装此版本，并使用 R 4.3.0 或更高版本。已发布的版本可能缺少部分功能。"),
       '</p><p><a href="', path, '">', pick("Download the checked source package", "下载已通过检查的源码包"),
       '</a>', pick(". With the dependencies installed, run this command in the download folder.",
                     "。安装好依赖包后，在下载目录中运行下面的代码。"),
-      '</p><pre><code>', html_escape(command), '</code></pre><p>',
+      '</p><pre><code>', html_escape(command), '\npackageVersion("ggforma")</code></pre><p>',
       '<a href="https://github.com/shanlong-who/ggforma/releases/latest">',
       pick("Latest public GitHub release", "查看已发布的 GitHub 版本"), '</a></p></div>'))
   }
-  install <- paste0('install.packages("remotes")\n',
-                    'remotes::install_github("shanlong-who/ggforma@v', version, '")')
-  download <- paste0(sub("/tag/", "/download/", release_url(), fixed = TRUE), "/", archive)
   paste0('<div class="section level2"><h2 id="installation">', pick("Installation", "安装"),
-         '</h2><p>', pick("Requires R 4.3.0 or later. Get the version used in these tutorials from ",
-                          "需要 R 4.3.0 或更高版本。本站教程使用的版本可在 "),
-         '<a href="', release_url(), '">GitHub Release v', version, '</a>',
-         pick(".", " 下载。"), '</p><h3>', pick("Install the tagged version", "安装指定版本"),
-         '</h3><pre><code>', html_escape(install), '</code></pre><p>',
-         pick("If the dependencies are already installed, download the ",
-              "如果依赖包已装好，也可以下载"),
-         '<a href="', download, '">', pick("verified source archive", "已校验的源码包"), '</a>',
-         pick(" and run this command from its download folder.", "，然后在下载目录中运行下面的代码。"),
-         '</p><pre><code>', html_escape(command), '</code></pre></div>')
+    '</h2><p>', pick("Use R 4.3.0 or later. These guides use ggforma ", "需要 R 4.3.0 或更高版本。本站教程使用 ggforma "),
+    version, pick(" from the ", "，请从 "), '<a href="', source_url(), '">',
+    pick("GitHub main branch", "GitHub 主分支"), '</a>', pick(".", " 安装。"),
+    '</p><pre><code>', html_escape(paste(source_install(), collapse = "\n")), '</code></pre><p>',
+    pick("For the Base R, lattice, PNG and SVG examples, install these optional packages.",
+         "如需运行 Base R、lattice 拼图和 PNG、SVG 导出示例，请安装以下可选依赖包。"),
+    '</p><pre><code>', example_install(), '</code></pre></div>')
 }
 
 update_english_support <- function(site) {
@@ -42,6 +36,22 @@ update_english_support <- function(site) {
   xml2::xml_replace(old, xml2::xml_find_first(new, "//body/div"))
   text <- as.character(page)
   writeLines(enc2utf8(text), path, useBytes = TRUE)
+
+  path <- file.path(site, "news/index.html")
+  page <- xml2::read_html(path, encoding = "UTF-8", options = "NONET")
+  heading <- xml2::xml_find_first(page, "//h2[contains(@class, 'pkg-version')]")
+  if (inherits(heading, "xml_missing") || !grepl(site_version(), xml_text(heading), fixed = TRUE)) {
+    stop("Rebuild the English changelog for ggforma ", site_version(), ".", call. = FALSE)
+  }
+  destination <- "../technical.html#installation"
+  label <- if (candidate) "Install the local candidate" else "Install from GitHub"
+  links <- paste0('<p class="release-links"><a href="', destination, '">', label,
+                  '</a> · <a href="../articles/composition.html#checked-export">',
+                  'Check a layout and export a figure</a></p>')
+  old <- xml_find_first(page, "//p[@class='release-links']")
+  if (!inherits(old, "xml_missing")) xml_remove(old)
+  xml_add_sibling(heading, xml_find_first(read_html(links), "//body/p"), .where = "after")
+  writeLines(enc2utf8(as.character(page)), path, useBytes = TRUE)
 
   path <- file.path(site, "authors.html")
   text <- readLines(path, encoding = "UTF-8", warn = FALSE)
@@ -98,15 +108,27 @@ build_support_pages <- function(site) {
     '<p>如果发色与眼睛颜色无关，各种组合应该有多少人？图块面积表示实际人数，颜色表示这个人数比模型预期的多还是少。</p>',
     '<ul><li><a href="articles/ggforma.html">入门与基本用法</a></li><li><a href="articles/typography.html">文字与行内公式</a></li>',
     '<li><a href="articles/multilingual.html">翻译字典与本地字体</a></li><li><a href="articles/devices.html">导出 PNG、SVG 与 PDF</a></li>',
-    '<li><a href="articles/composition.html">拼图与绘图区对齐</a></li><li><a href="articles/radar-plots.html">画雷达图</a></li>',
+    '<li><a href="articles/composition.html">拼图与绘图区对齐</a></li>',
+    '<li><a href="articles/composition.html#checked-export">检查布局并导出</a></li>',
+    '<li><a href="articles/radar-plots.html">画雷达图</a></li>',
     '<li><a href="reference/index.html">按用途查找函数</a></li></ul>')
   write_shell(site, "zh/technical.html", "zh", "技术概览", body)
-  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma 0.2.2',
+  write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma ', site_version(),
     if (candidate) " 本地候选版", '</h2>',
+    '<p><a href="', "../technical.html#installation", '">',
+    if (candidate) "安装本地候选版" else "从 GitHub 安装",
+    '</a> · <a href="../articles/composition.html#checked-export">检查布局并导出</a></p>',
+    '<ul><li>用 <a href="../reference/forma_layout.html">forma_layout()</a> 查看对齐前后的位置，或查看最终页面上各个绘图区的边界和尺寸。</li>',
+    '<li><a href="../reference/save_forma.html">check_forma() 和 save_forma()</a> 支持 details = TRUE，可生成包含图形设备、求解结果和诊断信息的报告。绘制失败时可查看已完成部分的测量结果。</li>',
+    '<li>检查绘图区是否能放入指定区域。遇到旧版布局对象时，建议用原始图形重新生成方案。</li></ul>',
+    '<h2>ggforma 0.2.3 开发版</h2><ul>',
+    '<li>用 check_forma() 试画最终尺寸，用 save_forma() 保存。只有在绘制成功且设备正常关闭后，才会将文件移到目标位置。</li>',
+    '<li>未能画完整张图时发出警告。若固定区域太小，会给出所需尺寸和可用尺寸。</li></ul>',
+    '<h2>ggforma 0.2.2</h2>',
     '<ul><li>ggplus() 可用 nrow 指定行数，用 gap 按毫米设定行间和列间留白。</li>',
     '<li>单面板雷达图可与 Base R 或 Lattice 散点图并排，保持圆形并对齐绘图区。</li></ul>',
     '<p><a href="../articles/composition.html">查看拼图教程</a> · <a href="',
-    release_url(), '">查看 GitHub 发布说明</a></p><h2>ggforma 0.2.1</h2>',
+    'https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2">查看 GitHub 发布说明</a></p><h2>ggforma 0.2.1</h2>',
     '<ul><li>用 ggplus() 对齐不同绘图系统的绘图区，预览时随窗口调整，导出时只需指定整张图的宽高。</li>',
     '<li>对齐 Base R 图形时默认收紧边距，保留显式 par() 设置。绘图区太小时会给出提示。</li></ul>',
     '<p><a href="../articles/composition.html">查看 2×2 拼图示例</a></p><h2>ggforma 0.2.0</h2>',

@@ -1,5 +1,5 @@
 name: Check frozen 0.1.0 archive
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 permissions:
   contents: read
 jobs:

@@ -16,8 +16,8 @@ release_examples <- function() {
         "Base R drawings start with compact margins. Any par() settings in your drawing code take precedence. A panel narrower or shorter than 15 mm triggers a warning with its size and the limiting plots.",
         "Base R 图默认使用紧凑边距。绘图代码里自己设的 par() 优先。绘图区的宽或高低于 15 mm 时，提示会给出实际尺寸，并指出哪张图占用了空间。"
       ),
-      description.short = c("Set rows and spacing, then align ordinary and fixed-aspect plots.",
-                            "指定行数和留白，练习对齐普通图和固定宽高比的雷达图。"),
+      description.short = c("Align mixed plots, inspect panel dimensions and check the final export.",
+                            "对齐不同绘图系统的绘图区，查看边界和尺寸，检查拼图并导出。"),
       extra = composition_supplement()
     ),
     "composition-radar-base" = mixed_radar_example(
@@ -72,42 +72,73 @@ mixed_radar_example <- function(system, instructions, instructions.zh) {
 }
 
 composition_supplement <- function() {
-  preview <- c("```r", "figure", "```", "")
+  preview <- c("```r", "check <- check_forma(figure, width = 190, height = 150,",
+               "                     device = grDevices::cairo_pdf, details = TRUE)",
+               'positions <- forma_layout(check)',
+               'positions[c("occurrence_id", "engine", "row", "col", "width_mm", "height_mm")]',
+               "check$diagnostics", "```", "")
   exports <- c("```r",
-    'ggsave("women-aligned.png", figure, width = 190, height = 150,',
-    '       units = "mm", dpi = 144, device = ragg::agg_png)',
-    'ggsave("women-aligned.svg", figure, width = 190, height = 150,',
-    '       units = "mm", device = svglite::svglite)',
-    'ggsave("women-aligned.pdf", figure, width = 190, height = 150,',
-    '       units = "mm", device = grDevices::cairo_pdf)',
+    'saved <- save_forma("women-aligned.pdf", figure, width = 190, height = 150,',
+    '                    device = grDevices::cairo_pdf, details = TRUE)',
+    'saved$summary',
+    'saved$devices',
+    'save_forma("women-aligned.png", figure, width = 190, height = 150, dpi = 144)',
+    'save_forma("women-aligned.svg", figure, width = 190, height = 150)',
     "```", "")
   fixed <- c("```r",
     'plan <- align_forma(p1, p2, p3, p4, axis = "both", slot = c(80, 65))',
+    'forma_layout(plan, "original")',
+    'forma_layout(plan, "planned")',
     'p <- plan$plots',
     'fixed <- ((p[[1]] | p[[2]]) / (p[[3]] | p[[4]])) +',
     '  plot_annotation(title = "Height and weight")',
-    'ggsave("women-fixed.pdf", fixed, width = 174, height = 148,',
-    '       units = "mm", device = grDevices::pdf)',
+    'save_forma("women-fixed.pdf", fixed, width = 220, height = 200)',
+    "```", "")
+  failure <- c("```r",
+    'result <- tryCatch(',
+    '  check_forma(fixed, width = 120, height = 200, details = TRUE),',
+    '  ggforma_insufficient_space = function(e) e$report',
+    ')',
+    'result$diagnostics[c("message", "required_width_mm", "available_width_mm")]',
     "```", "")
   list(
-    c("## Preview and export the same figure", "",
-      "Enter this line in the R console. The panels are measured again when the Plots pane changes size.", "",
-      preview, "Export the same object with the overall figure dimensions. No per-panel slot is needed.", "",
-      exports, "## Keep a fixed size or use patchwork operators", "",
-      "Use `align_forma()` when each child needs a fixed physical width and height or when you want to inspect the measured edges. Use `|` for a row, `/` for a stack and `+` to add an annotation. You can also combine an entire `ggplus()` grid with another plot.", "",
-      fixed),
-    c("## 用同一个对象预览和导出", "",
-      "在 R 控制台运行下面这行。改变 Plots 窗格大小时，会按可用空间重新计算绘图区。", "",
-      preview, "导出时沿用这个对象，只需指定整张图的宽高，无需填写每张子图的 slot。", "",
-      exports, "## 固定子图尺寸与 patchwork 拼法", "",
-      "如果每张子图需要固定的物理尺寸，或想查看对齐前后的边界坐标，可以用 `align_forma()`。`|` 把两张图并排，`/` 把两排图上下放在一起，`+` 可以加总标题。也可以把 `ggplus()` 生成的整组图继续与其他图拼接。", "",
-      fixed)
+    c("## Check a layout at its final size", "",
+      "Run the four-plot example above. Enter `figure` in the R console to preview it. The panel grid measures again when you resize the Plots pane. Try [check_forma()](../reference/save_forma.html) to test a 190 × 150 mm PDF page without keeping a file.", "",
+      preview,
+      "Read [forma_layout()](../reference/forma_layout.html) in millimetres from the lower left of the page. Each managed placement has its own `occurrence_id`. Use that ID to join the device and solver tables within this report. Captured panels use projected edges. Ordinary plots outside the managed grid can draw without appearing in the table.", "",
+      "## Save the figure", "",
+      "[save_forma()](../reference/save_forma.html) checks the drawing during export, so a separate check is optional. The PDF example uses the same device as the check. PNG uses ragg and SVG uses svglite.", "",
+      exports,
+      "Choose new filenames when repeating this example. Set `overwrite = TRUE` only if you intend to replace a file. Open each export and check the labels, glyphs and any clipping.", "",
+      "## Give each plot a fixed slot", "",
+      "Use [align_forma()](../reference/align_forma.html) for fixed physical dimensions. Its original and planned edges start at each slot’s lower left. Leave room for the outer title and margins. Use the same device for measurement and export. This example uses the default PDF device for both.", "",
+      fixed,
+      "### Diagnose a page that is too narrow", "",
+      "Here the page is too narrow for two 80 mm slots. Catch the size error and compare the requested and available cell widths. Increase the page width or rebuild the plan with smaller slots.", "",
+      failure,
+      "When upgrading from an earlier version, rebuild saved plans and grids from their original inputs. Keep Base recordings in the same R session."),
+    c("## 按最终尺寸检查布局", "",
+      "先运行上方的四图示例。在 R 控制台输入 `figure` 即可预览。改变绘图窗格的尺寸时，程序会重新测量绘图区。用 [check_forma()](../reference/save_forma.html) 试画一页 190 × 150 毫米的 PDF，不保留文件。", "",
+      preview,
+      "[forma_layout()](../reference/forma_layout.html) 返回以页面左下角为原点的毫米坐标。同一张图出现多次时，每次都有独立的 `occurrence_id`。用它可以关联本次报告的设备表和求解结果。捕获的图形用测量结果推算边界。网格外的普通图形可以正常显示，但不一定出现在表中。", "",
+      "## 保存图形", "",
+      "[save_forma()](../reference/save_forma.html) 会在导出时自行检查，因此可以跳过上一步试画。下面的 PDF 和试画使用相同设备，PNG 用 ragg，SVG 用 svglite。", "",
+      exports,
+      "再次运行时请换用新文件名。确认要替换已有文件时才设 `overwrite = TRUE`。打开每个导出文件，检查标签、缺字和裁剪情况。", "",
+      "## 固定每张子图的尺寸", "",
+      "用 [align_forma()](../reference/align_forma.html) 指定每张子图的宽高。对齐前后的坐标都从各自区域的左下角算起。整页还要为总标题和边距预留空间。测量和导出时应使用同一设备，下面两步都用默认 PDF 设备。", "",
+      fixed,
+      "### 找出页面太窄的原因", "",
+      "本例页面放不下两张各宽 80 毫米的子图。捕获尺寸错误，对比所需宽度与可用宽度。可以加宽页面，也可以缩小子图尺寸后重新对齐。", "",
+      failure,
+      "从旧版本升级时，请用原始图形重新创建对齐方案和网格。Base 图形的录制和重放应在同一个 R 会话中完成。")
   )
 }
 
 example_exports <- function(id, feature) {
   svg <- if (isTRUE(feature$svglite)) "svglite::svglite" else "grDevices::svg"
-  paste0('source("', id, '.R")\n',
+  paste0('source("', id, '.R", encoding = "UTF-8")\n',
+         'render_example("', id, '.png")\n',
          'render_example("', id, '.svg", ', svg, ')\n',
          'render_example("', id, '.pdf", grDevices::cairo_pdf)')
 }
@@ -125,8 +156,9 @@ build_release_examples <- function(site, examples) {
     stopifnot(file.copy(script, file.path(assets, "code"), overwrite = TRUE),
               file.copy(env$png.file, targets[1L], overwrite = TRUE))
     dimensions <- examples[[id]]
-    env$render_example(targets[2L], if (isTRUE(dimensions$svglite)) svglite::svglite else grDevices::svg)
-    env$render_example(targets[3L], grDevices::cairo_pdf)
+    svg <- if (isTRUE(dimensions$svglite)) svglite::svglite else grDevices::svg
+    env$render_example(targets[2L], svg, overwrite = TRUE)
+    env$render_example(targets[3L], grDevices::cairo_pdf, overwrite = TRUE)
     data.frame(id = id, device = c("png", "svg", "pdf"),
                width_in = dimensions$width, height_in = dimensions$height,
                dpi = c(144, NA, NA), font_families = "Local sans serif",
@@ -161,17 +193,21 @@ build_feature_guides <- function(site, examples) {
         image <- paste0(root, "gallery/figures/", id)
         extra <- feature$extra[[i]]
         heading <- if (length(ids) > 1L) paste0("<h2>", html_escape(feature$title[i]), "</h2>")
+        view <- c("Open full-size PNG", "查看 PNG 原图")[i]
         html <- paste0('<section id="', id, '">', heading, '<p>',
-                       html_escape(feature$description[i]), '</p><figure class="feature-figure"><img src="', image,
-                       '.png" alt="', html_escape(feature$description[i]), '">',
-                       '<figcaption><a href="', image, '.png">PNG</a> · <a href="', image,
+                       html_escape(feature$description[i]), '</p><figure class="feature-figure">',
+                       '<a href="', image, '.png"><img src="', image,
+                       '.png" alt="', html_escape(feature$description[i]), '"></a>',
+                       '<figcaption><a href="', image, '.png">', view, '</a> · <a href="', image,
                        '.svg">SVG</a> · <a href="', image, '.pdf">PDF</a> · <a href="',
                        '../gallery/index.html#', id, '">', c("Open in the gallery", "在相册中查看")[i],
                        '</a></figcaption></figure><p>', html_escape(feature$instructions[i]),
                        '</p><pre><code>', html_escape(code), '</code></pre><p><a href="', root, code.path,
-                       '">', c("Download R script", "下载 R 脚本")[i], '</a></p><p>',
+                       '" download>', c("Download R script", "下载 R 脚本")[i], '</a></p><p>',
                        html_escape(feature$detail[i]), '</p>',
-                       commonmark::markdown_html(paste(extra, collapse = "\n")), '</section>')
+                       if (id == "composition-alignment") paste0('<div id="checked-export">',
+                         commonmark::markdown_html(paste(extra, collapse = "\n")), '</div>'),
+                       '</section>')
         markdown <- c(if (length(ids) > 1L) c(paste("##", feature$title[i]), ""),
                       feature$description[i], "",
                       paste0("![", feature$title[i], "](../gallery/figures/", id, ".png)"), "",
@@ -179,6 +215,8 @@ build_feature_guides <- function(site, examples) {
         list(html = html, markdown = markdown)
       })
       body <- c(paste0("<h1>", html_escape(title), "</h1>"),
+                if (guide == "composition") paste0('<p><a href="#checked-export">',
+                  c("Jump to layout checks and export", "跳到布局检查和导出示例")[i], '</a></p>'),
                 vapply(sections, function(x) x$html, ""))
       write_shell(site, target, lang, title, body, active = "articles")
       if (i == 1L) {

@@ -25,16 +25,11 @@ radar <- ggradar(scores, vars = all_of(axes), group = site, facet = period,
   labs(title = "How service profiles changed", colour = NULL,
        caption = "Dashed outline and diamonds mark targets. Shading shows benchmark ranges.")
 
-png_device <- function(filename, width, height, bg = "white", ...) {
-  ragg::agg_png(filename, width = width, height = height, units = "in",
-                res = 144, background = bg)
+render_example <- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, radar, width = 9.1 * 25.4, height = 4.35 * 25.4,
+             device = device, dpi = 144, overwrite = overwrite)
 }
 
-render_example <- function(file, device = png_device) {
-  ggsave(file, radar, width = 9.1, height = 4.35, units = "in",
-         device = device, bg = "white")
-}
-
-png.file <- file.path(tempdir(), "radar-profiles.png")
+png.file <- tempfile("radar-profiles-", fileext = ".png")
 render_example(png.file)
 png.file

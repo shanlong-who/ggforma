@@ -1,0 +1,86 @@
+# Run from the package root with the public site, or a preview and its archive.
+library(xml2)
+
+args <- commandArgs(TRUE)
+stopifnot(length(args) %in% 1:2)
+resolve <- function(path) normalizePath(path, winslash = "/", mustWork = TRUE)
+site <- resolve(args[1L])
+version <- read.dcf("DESCRIPTION", fields = "Version")[[1L]]
+if (length(args) == 2L) {
+  archive <- resolve(args[2L])
+  stopifnot(basename(archive) == paste0("ggforma_", version, ".tar.gz"))
+  copies <- c(archive, file.path(site, "downloads", basename(archive)))
+  stopifnot(all(file.exists(copies)), length(unique(tools::md5sum(copies))) == 1L)
+} else {
+  for (path in c("technical.html", "zh/technical.html", "llms.txt", "index.md")) {
+    content <- readLines(file.path(site, path), encoding = "UTF-8", warn = FALSE)
+    stopifnot(any(grepl("shanlong-who/ggforma@main", content, fixed = TRUE)),
+              !any(grepl(paste0("releases/tag/v", version), content, fixed = TRUE)))
+  }
+}
+pages <- list.files(site, recursive = TRUE, pattern = "[.]html$")
+english <- pages[!startsWith(pages, "zh/")]
+stopifnot(setequal(pages, c(english, paste0("zh/", english))))
+docs <- lapply(file.path(site, pages), read_html, encoding = "UTF-8")
+names(docs) <- pages
+targets <- lapply(docs, function(d) {
+  c(xml_attr(xml_find_all(d, "//*[@id]"), "id"), xml_attr(xml_find_all(d, "//a[@name]"), "name"))
+})
+search <- jsonlite::read_json(file.path(site, "search.json"), simplifyVector = TRUE)
+for (i in seq_len(nrow(search))) {
+  relative <- substring(search$path[i], 2L)
+  stopifnot(relative %in% pages, !nzchar(search$id[i]) || search$id[i] %in% targets[[relative]])
+}
+lines <- readLines(file.path(site, "llms.txt"), encoding = "UTF-8")
+local <- unlist(regmatches(lines, gregexpr("\\]\\([^):# ]+[.]md\\)", lines)))
+stopifnot(length(local) > 0L, all(file.exists(file.path(site, substring(local, 3L, nchar(local) - 1L)))))
+for (script in c("home-figure.R", "alignment-demo.R")) {
+  invisible(parse(file.path(site, "home-figures", script), encoding = "UTF-8"))
+}
+links <- anchors <- 0L
+for (page in pages) {
+  d <- docs[[page]]
+  zh <- startsWith(page, "zh/")
+  other <- if (zh) sub("^zh/", "", page) else paste0("zh/", page)
+  switch <- xml_find_all(d, "//*[@data-language-switch]")
+  badge <- xml_find_all(d, "//header//a[@class='version']")
+  dir <- file.path(site, dirname(page))
+  stopifnot(length(switch) == 1L, length(badge) == 1L, startsWith(xml_text(badge), version),
+            resolve(file.path(dir, xml_attr(switch, "href"))) == resolve(file.path(site, other)),
+            length(xml_find_all(d, "//img[not(@alt)]")) == 0L,
+            length(xml_find_all(d, "//h1")) == 1L)
+  refs <- c(xml_attr(xml_find_all(d, "//a[@href] | //link[@href]"), "href"),
+            xml_attr(xml_find_all(d, "//*[@src]"), "src"))
+  for (ref in refs[!grepl("^([a-zA-Z]+:|//)", refs)]) {
+    link <- URLdecode(sub("[?#].*$", "", ref))
+    path <- if (!nzchar(link)) file.path(site, page) else file.path(dir, link)
+    if (dir.exists(path)) path <- file.path(path, "index.html")
+    if (!file.exists(path)) stop(page, " has a missing file at ", ref)
+    links <- links + 1L
+    id <- sub("^[^#]*#", "", ref)
+    if (id != ref && nzchar(id) && endsWith(path, ".html")) {
+      target <- substring(resolve(path), nchar(site) + 2L)
+      if (!URLdecode(id) %in% targets[[target]]) stop(page, " has a broken fragment at ", ref)
+      anchors <- anchors + 1L
+    }
+  }
+}
+topics <- sub("[.]Rd$", ".html", list.files("man", pattern = "[.]Rd$"))
+for (prefix in c("", "zh/")) {
+  ref <- paste0(prefix, "reference/")
+  stopifnot(setequal(list.files(file.path(site, ref), pattern = "[.]html$"), c(topics, "index.html")))
+  finder <- xml_find_all(docs[[paste0(ref, "index.html")]], "//li[@data-key]")
+  stopifnot(setequal(xml_attr(xml_find_first(finder, "./a"), "href"), topics),
+            any(grepl("check_forma()", xml_attr(finder, "data-key"), fixed = TRUE)))
+  gallery <- docs[[paste0(prefix, "gallery/index.html")]]
+  ids <- xml_attr(xml_find_all(gallery, "//article[@class='gallery-example']"), "id")
+  stopifnot(length(ids) == 22L, !anyDuplicated(ids),
+            length(xml_find_all(gallery, "//button[@class='copy-code']")) == length(ids))
+  for (id in ids) {
+    files <- file.path(site, "gallery/figures", paste(id, c("png", "svg", "pdf"), sep = "."))
+    stopifnot(all(file.size(files) > 0))
+    invisible(parse(file.path(site, "gallery/code", paste0(id, ".R")), encoding = "UTF-8"))
+  }
+}
+cat(length(pages), "pages,", links, "links,", anchors, "fragments,", length(topics),
+    "topics and", length(ids), "examples per language passed.\n")

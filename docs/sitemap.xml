@@ -26,6 +26,7 @@
   <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_dictionary.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_format.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_labels.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_layout.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_palette.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/reference/forma_translate.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/reference/formula_grob.html</loc></url>
@@ -50,6 +51,7 @@
   <url><loc>https://shanlong-who.github.io/ggforma/reference/mosaic_layout.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/reference/mosaic_max_test.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/reference/radar_spec.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/reference/save_forma.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/reference/theme_forma.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/technical.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/articles/composition.html</loc></url>
@@ -78,6 +80,7 @@
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_dictionary.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_format.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_labels.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_layout.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_palette.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/forma_translate.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/formula_grob.html</loc></url>
@@ -102,6 +105,7 @@
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/mosaic_layout.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/mosaic_max_test.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/radar_spec.html</loc></url>
+  <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/save_forma.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/reference/theme_forma.html</loc></url>
   <url><loc>https://shanlong-who.github.io/ggforma/zh/technical.html</loc></url>
 </urlset>

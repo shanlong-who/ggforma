@@ -1,13 +1,12 @@
-# Recreate the landing-page figure from the installed release candidate.
+# Recreate the landing-page figure from the installed package.
 library(ggforma)
 library(ggplot2)
 library(ragg)
 library(systemfonts)
 
 args <- commandArgs(TRUE)
-out <- if (length(args)) args[1L] else "pkgdown/site-bilingual/figures"
+out <- if (length(args)) args[1L] else "ggforma-figures"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
-stopifnot(as.character(packageVersion("ggforma")) == "0.1.0")
 counts <- marginSums(datasets::HairEyeColor, c("Hair", "Eye"))
 stopifnot(sum(counts) == 592, sum(counts["Blond", ]) == 127, counts["Blond", "Blue"] == 94)
 terms <- data.frame(variable = rep(c("Hair", "Eye"), each = 4),
@@ -18,10 +17,10 @@ fills <- setNames(pal[c(7, 6, 2, 4)], dimnames(counts)$Eye)
 stopifnot(!anyNA(fills))
 available <- system_fonts()$family
 candidate <- intersect(c("Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC"), available)
-if (!length(candidate)) stop("Select an installed font covering Simplified Chinese.")
+if (!length(candidate)) message("Drawing English only. Install a Simplified Chinese font for the second figure.")
 base <- ggmosaic(counts, shade = "category", category = "Eye", highlighting_fill = fills,
                  gap = 0, label = NULL, labeling = "none", border = "white", linewidth = .65)
-for (lang in c("en", "zh")) {
+for (lang in c("en", if (length(candidate)) "zh")) {
   zh <- lang == "zh"
   face <- if (zh) candidate[1L] else "sans"
   labels <- if (zh) terms$label[1:4] else dimnames(counts)$Hair

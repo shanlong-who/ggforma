@@ -29,11 +29,12 @@ scatter <- ~{
 figure <- ggplus(radar, scatter, nrow = 1, align = "panel", gap = 4)
 
 # Enter figure in the R console to preview it.
-render_example <- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 150, height = 110, units = "mm",
-         device = device, dpi = 144, bg = "white")
+render_example <- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 150, height = 110,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file <- file.path(tempdir(), "composition-radar-base.png")
-render_example(png.file)
+png.file <- tempfile("composition-radar-base-", fileext = ".png")
+report <- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 2L)
 png.file

@@ -1,11 +1,13 @@
 # Set the display locale of a plot
 
-Add the component with `p + locale_forma(...)`. Complete ggforma charts
-localize their own layers, original category scales and owned facet
-strips. Statistical calculations, data keys, coordinates and facet
-membership use the original data. An author-supplied scale or facet
-keeps its own labels. Additional layers and theme overrides are carried
-into the returned plot.
+Add the component with `p + locale_forma(...)`. Complete Mosaic and Pie
+charts localize their own layers, original category scales and facet
+strips. Radar uses the standard ggplot label registration described
+below. The spoke names, raw ticks and value labels remain as supplied to
+the Radar plot. Statistical calculations, data keys, coordinates and
+facet membership use the original data. An author-supplied scale or
+facet keeps its own labels. Additional layers and theme overrides are
+carried into the returned plot.
 
 ## Usage
 
@@ -50,10 +52,10 @@ On any standard ggplot you can register literal title or axis-label IDs
 with `labels`. For example, `labels = c(title = "visits")` looks up the
 ID `visits` in dictionary context `plot.title`. Later locale switches
 use that ID. A subsequent
-[`labs()`](https://rdrr.io/pkg/ggplot2/man/labs.html) override takes
-precedence until the field is explicitly registered again. Third-party
-layer text, custom label callbacks and mathematical expressions remain
-under the author's control.
+[`labs()`](https://ggplot2.tidyverse.org/reference/labs.html) override
+takes precedence until the field is explicitly registered again.
+Third-party layer text, custom label callbacks and mathematical
+expressions remain under the author's control.
 
 ## See also
 

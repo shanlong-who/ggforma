@@ -60,5 +60,5 @@ A grid text grob containing a plotmath expression.
 
 ``` r
 formula_grob("frac(x[i] - mu, sigma)")
-#> text[GRID.text.155] 
+#> text[GRID.text.826] 
 ```

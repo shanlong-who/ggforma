@@ -92,6 +92,15 @@
 <text x='38.24' y='71.95' style='font-size: 11.50px; font-weight: bold;fill: #212121; font-family: "Arial";' textLength='122.22px' lengthAdjust='spacingAndGlyphs'>Average clinic profiles</text>
 </g>
 <defs>
+  <clipPath id='cpMzguMjR8MTgwLjAzfDc3Ljg1fDIxNy4zOQ=='>
+    <rect x='38.24' y='77.85' width='141.79' height='139.54' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMzguMjR8MTgwLjAzfDc3Ljg1fDIxNy4zOQ==)'>
+</g>
+<g clip-path='url(#cpMC4wMHw0MjUuMjB8MC4wMHwzMTEuODE=)'>
+</g>
+<defs>
   <clipPath id='cpMjE4LjI3fDQxMy44Nnw4LjUwfDMwMy4zMQ=='>
     <rect x='218.27' y='8.50' width='195.59' height='294.80' />
   </clipPath>

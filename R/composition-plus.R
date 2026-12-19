@@ -34,14 +34,22 @@
 #'   such as a radar chart. The companion can be a single-panel Base R,
 #'   filling Lattice or unconstrained ggplot graphic. The panel heights
 #'   match while the fixed-aspect plot keeps its coordinate ratio.
+#'   A fixed table must respect the whole layout and have just one
+#'   flexible track in each direction, occupied by the data panel.
+#'   The data panel must fit the assigned cell on both axes.
 #'   These pairs have a small outer margin to accommodate plot labels.
 #'   The grid measures again when rendered at a different size. Base formulas and
 #'   callbacks run when first drawn, and the recordings are reused on
 #'   subsequent draws. Base capture requires 'gridGraphics'.
+#'   Rebuild grids created before 0.3.0 from the original inputs. An older
+#'   cached Base recording raises `ggforma_legacy_recording` before any
+#'   callback is run again. Base recordings belong to their R session.
 #'   A panel narrower or shorter than 15 mm triggers a warning.
 #'   Measurement uses the corresponding scratch backend for standard PDF,
 #'   Cairo PDF, ragg PNG, svglite SVG and native Windows screen output.
-#'   Other devices use standard PDF measurements.
+#'   Other devices use standard PDF measurements. If a panel fails to draw,
+#'   the output can be incomplete. Use [save_forma()] for checked export,
+#'   including when nesting a panel grid inside another layout.
 #' @seealso [align_forma()], [ggassemble()], [as_forma()]
 #' @examples
 #' p <- ggplot2::ggplot(women, ggplot2::aes(height, weight)) + ggplot2::geom_point()
@@ -71,8 +79,8 @@ ggplus <- function(..., ncol = NULL, align = c("cell", "panel"), nrow = NULL, ga
   dimensions <- ggplot2::wrap_dims(n, nrow, ncol)
   nrow <- dimensions[1L]
   ncol <- dimensions[2L]
-  rows <- (seq_len(n) - 1L) %/% ncol + 1L
-  columns <- (seq_len(n) - 1L) %% ncol + 1L
+  rows <- as.integer((seq_len(n) - 1L) %/% ncol + 1L)
+  columns <- as.integer((seq_len(n) - 1L) %% ncol + 1L)
   # Patchwork uses -1 null units for tracks that can respond to an aspect ratio.
   weight <- if (align == "cell") -1 else 1
   widths <- composition_tracks(ncol, gap[1L], weight)
@@ -129,17 +137,32 @@ makeContent.forma_panel_grid <- function(x) {
   dimensions <- c(x$ncol, x$nrow)
   slot <- (size - (dimensions - 1) * x$gap) / dimensions
   if (any(slot <= 0)) {
-    stop("The panel grid needs a larger drawing area or a smaller gap.", call. = FALSE)
+    forma_abort("ggforma_insufficient_space",
+                "The panel grid needs a larger drawing area or a smaller gap.", available = size)
   }
   device <- alignment_scratch_device()
-  if (is.null(x$state$adapted)) {
-    insets <- vector("list", length(x$inputs))
-    x$state$adapted <- alignment_inputs(x$inputs, insets, slot, device)
+  insets <- vector("list", length(x$inputs))
+  adapted <- alignment_inputs(x$inputs, insets, slot, device, state = x$state)
+  if (!is.null(x$tracking)) {
+    for (i in seq_along(adapted)) {
+      x$tracking[[i]]$info$engine <- adapted[[i]]$engine
+    }
   }
   fixed_pair <- x$nrow == 1L && x$ncol == 2L && length(x$inputs) == 2L
-  plan <- alignment_parts(x$state$adapted, slot, x$groups, device, fixed_pair = fixed_pair)
+  plan <- alignment_parts(adapted, slot, x$groups, device, fixed_pair = fixed_pair)
+  if (!is.null(x$tracking)) {
+    effective <- slot
+    if (!is.null(plan$padding)) effective <- slot - plan$padding * c(1, 2)
+    records <- panel_records(adapted, plan, effective, x$groups,
+                             fallback = is.null(device) && names(grDevices::dev.cur()) != "pdf")
+    for (i in seq_along(records)) {
+      x$tracking[[i]]$info <- records[[i]]
+      x$tracking[[i]]$available <- effective
+    }
+  }
   cells <- lapply(seq_along(plan$pictures), function(i) {
-    grid::grobTree(plan$pictures[[i]], vp = grid::viewport(
+    picture <- tracked_picture(plan$pictures[[i]], x$tracking[[i]])
+    grid::grobTree(picture, vp = grid::viewport(
       layout.pos.row = x$rows[i], layout.pos.col = x$columns[i],
       clip = if (i %in% plan$clip) "on" else "inherit"
     ))

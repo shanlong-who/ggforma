@@ -13,11 +13,12 @@ figure <- ggplus(p1, p2, p3, p4, nrow = 2, align = "panel",
 
 # Enter figure in the R console to preview it.
 
-render_example <- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 190, height = 150, units = "mm",
-         device = device, dpi = 144, bg = "white")
+render_example <- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 190, height = 150,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file <- file.path(tempdir(), "composition-alignment.png")
-render_example(png.file)
+png.file <- tempfile("composition-alignment-", fileext = ".png")
+report <- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 4L)
 png.file

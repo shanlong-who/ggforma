@@ -128,6 +128,122 @@ if (can.capture) {
 }
 ```
 
+## Read panel positions
+
+Use a plan when you know the physical size of each slot. The two plots
+below have different title heights. Compare the original edges with the
+planned edges after matching the vertical extent of the data panels.
+
+```{r}
+two <- align_forma(
+  plots = list(plain = scatter, titled = scatter + labs(title = "Weight\nand fuel economy")),
+  slot = c(95, 75), axis = "y"
+)
+columns <- c("input_name", "stage", "bottom_mm", "top_mm", "height_mm")
+forma_layout(two, "original")[columns]
+forma_layout(two)[columns]
+```
+
+Here each origin is the lower left of a slot. After nesting, each
+occurrence has a different location on the output page. The next check
+uses the same pair twice. The lower pair has more space around its slots.
+
+```{r}
+pair <- two$plots[[1]] | two$plots[[2]]
+figure <- (pair / pair) + plot_layout(heights = c(1, 1.3))
+report <- check_forma(figure, width = 240, height = 230, details = TRUE)
+print(report)
+positions <- forma_layout(report)
+positions[c("occurrence_id", "input_name", "left_mm", "bottom_mm", "height_mm")]
+report$solver
+report$devices
+stopifnot(nrow(positions) == 4L, all(positions$status == "rendered"))
+```
+
+Use `occurrence_id` to match the rows of these tables within one report.
+The original graphic ID can occur more than once. Labels can be duplicated
+or translated without changing the input index. Row and column numbers
+refer to the local adaptive grid, excluding gaps. They are unknown for
+fixed slots placed by patchwork.
+
+The report covers managed slots and grids only. For example, in
+`pair / scatter` the lower native scatter plot draws normally and the
+report covers the two upper panels. An ordinary ggplot can have a
+successful check with zero managed panels.
+
+Static managed children inside an ordinary ggplot are also tracked. A
+dynamic drawing callback can create content after this inspection.
+Rotated placements use the bounding box of all four corners. Grid can
+still warn about clipping in a rotated viewport.
+
+### Diagnose a narrow page
+
+Catch a size error by class. Inspect its report before changing the figure.
+
+```{r}
+failure <- tryCatch(
+  check_forma(pair, width = 150, height = 100, details = TRUE),
+  ggforma_insufficient_space = function(e) e
+)
+stopifnot(inherits(failure, "ggforma_insufficient_space"))
+failure$report$diagnostics[c("source_index", "required_width_mm",
+                             "available_width_mm", "width_shortage_mm")]
+forma_layout(failure$report)[c("input_name", "status")]
+```
+
+The shortage applies to the individual cell. The whole page may need a
+larger increase because patchwork redistributes space. Test the revised
+size. Completed panels retain their measurements. A failed or unmeasured
+panel has missing page edges. No check replaces the output file.
+
+An explicit panel size also has to fit. Two 120 mm panels cannot share
+a 160 mm page. In this example the check fails before a file is saved.
+The larger page leaves room for axes, margins and both panels.
+
+```{r}
+wide <- scatter + theme(panel.widths = grid::unit(120, "mm"))
+wide.pair <- ggplus(wide, wide, nrow = 1, align = "panel")
+too.small <- tryCatch(
+  check_forma(wide.pair, 160, 100, details = TRUE),
+  ggforma_insufficient_space = identity
+)
+stopifnot(inherits(too.small, "ggforma_insufficient_space"))
+too.small$report$diagnostics[c("source_index", "width_shortage_mm")]
+larger <- check_forma(wide.pair, 320, 100, details = TRUE)
+stopifnot(larger$layout$right_mm[1] <= larger$layout$left_mm[2])
+```
+
+Check both axes even when the requested alignment concerns only one.
+Increasing `tolerance` changes edge matching. It does not relax the slot
+size requirement. Fixed slots allow 0.1 mm for device rounding. For a
+fixed-aspect pair, the fixed table must have full aspect respect and a
+single flexible row and column. Use cell layout for more complex tables.
+
+### Upgrade a saved composition
+
+Keep the original plots and the code that created them. Recreate old
+plans with `align_forma()` and grids with `ggplus()`. Older fixed slots
+without metadata warn during a detailed check and have no report rows.
+An incompatible Base cache raises `ggforma_legacy_recording` before the
+callback can run again. Base recordings belong to their original session.
+Custom device errors can still be caught by their original class.
+If the device fails to open, the report has no measured output dimensions.
+
+### Understand the measurements
+
+* `viewport` records a panel on the output device. `projected` places the
+  measured edges of a captured drawing in its actual slot. `manual` uses
+  the supplied insets. Inspect raster files at their final resolution.
+* The solver residual measures the largest miss along a constrained edge
+  before export. Analytical fixed-aspect fits have no iterative residual.
+  A small residual says nothing about clipped annotations or missing glyphs.
+* Check `report$devices` for fallback measurement and DPI. Matching names
+  cannot verify every font or device option. Use the same custom opener
+  for fixed measurement and export.
+* The adaptive grid measures each placement again. It reuses successfully
+  recorded Base callbacks across checks, retries and exports of the same
+  object. Build a new figure when a callback needs to run again.
+
 ## Add publication annotations
 
 Give the outer patchwork the complete title and subtitle strings. The example chooses a locally available font that covers the Chinese subtitle. If your system lacks those glyphs, the example uses an English subtitle. Use `font_check()` with the actual title and inspect the `path`, `fallback`, and `missing` columns.
@@ -177,14 +293,17 @@ if (can.capture) {
   for (extension in names(devices)) {
     device <- devices[[extension]]
     figure <- paper_figure(aligned_row(device))
-    ggsave(file.path(out, paste0("publication.", extension)),
-           figure, device = device, width = 286, height = 135,
-           units = "mm", bg = "white")
+    path <- tempfile("publication-", tmpdir = out, fileext = paste0(".", extension))
+    saved <- save_forma(path, figure, width = 286, height = 135,
+                        device = device, details = TRUE)
+    stopifnot(saved$summary$rendered_panels == 3L)
   }
 }
 ```
 
 Open the files at the intended publication size. Check that the panels share their top and bottom edges and that the title, formula, tags and footnote fit. If the slot does not fit, enlarge the output, reduce the annotation footprint or realign for smaller slots. If positioned glyphs are unavailable in your plotting pane, use a compatible file device. SVG and PDF can retain vector graphics while drawing some glyphs as paths.
+
+For nested figures, both the width and the height of each cell must fit the requested slot. Try `check_forma(figure, width = 286, height = 135, device = device)` to test a size without keeping a file. A regular `print()` or `ggsave()` can return after a drawing warning with only part of the figure visible. Treat an incomplete-output warning as a failed export. `save_forma()` renders once to a temporary file and moves it into place only after a successful draw and device close. Choose a new filename or explicitly set `overwrite = TRUE` to replace an existing file.
 
 Automatic alignment covers one Base panel, one filling Lattice panel, or one unconstrained ggplot panel per slot. Use ordinary composition for facets, fixed-aspect ggplots and multipanel Base pages. Keep Base and Lattice styling in the original drawing and use patchwork for the arrangement and surrounding annotations.
 

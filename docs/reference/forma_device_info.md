@@ -27,7 +27,7 @@ positioned-glyph capability (TRUE, FALSE or NA) and advice.
 ``` r
 forma_device_info()
 #>                    device number active positioned_glyphs
-#> 1 agg_record_8c9419374b4d      2   TRUE              TRUE
+#> 1 agg_record_26042ee54deb      2   TRUE              TRUE
 #>                                                                                    advice
 #> 1 The device reports positioned glyph support. Use font_check() to inspect font coverage.
 ```

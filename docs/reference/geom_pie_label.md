@@ -45,12 +45,12 @@ geom_pie_label(
 - mapping:
 
   A mapping from
-  [`ggplot2::aes()`](https://rdrr.io/pkg/ggplot2/man/aes.html). Map the
-  category to `slice` or to `fill`. Map optional nonnegative `weight`,
-  `pie_id`, centre `x0` and `y0`, outer radius `r`, inner radius `r0` or
-  per-sector `explode`. Each pie has one centre and pair of radii.
-  Mapped values take precedence over corresponding numeric defaults.
-  Without a weight each row counts once.
+  [`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html).
+  Map the category to `slice` or to `fill`. Map optional nonnegative
+  `weight`, `pie_id`, centre `x0` and `y0`, outer radius `r`, inner
+  radius `r0` or per-sector `explode`. Each pie has one centre and pair
+  of radii. Mapped values take precedence over corresponding numeric
+  defaults. Without a weight each row counts once.
 
 - data:
 
@@ -91,12 +91,14 @@ geom_pie_label(
   boxes are considered in descending sector proportion, with ties
   resolved in table order. A centre uses its pie total as priority. The
   candidates remain available from
-  [`ggplot2::layer_data()`](https://rdrr.io/pkg/ggplot2/man/ggplot_build.html).
+  [`ggplot2::layer_data()`](https://ggplot2.tidyverse.org/reference/ggplot_build.html).
 
 - x0, y0:
 
   Default centre in data units. Position scales must be continuous with
   the identity transform. Pie sectors use linear Cartesian coordinates.
+  Supply centres and radii that keep both sides of each diameter finite
+  and distinguishable from the centre in double precision.
 
 - r, r0:
 

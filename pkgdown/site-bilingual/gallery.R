@@ -80,7 +80,7 @@ build_gallery <- function(site, examples, release.rows) {
   original <- xml2::read_html(file.path(source.dir, "index.html"), encoding = "UTF-8", options = "NONET")
   esc <- function(x) as.character(htmltools::htmlEscape(x))
   ht <- function(...) paste0(..., collapse = "")
-  a <- function(path, title) ht('<a href="', path, '">', esc(title), '</a>')
+  a <- function(path, title) ht('<a href="', path, '"', if (endsWith(path, ".R")) " download", '>', esc(title), '</a>')
   feature.ids <- names(examples)
   charts <- c(charts, feature.ids)
   rows <- rbind(rows, release.rows[release.rows$device == "png", ])
@@ -100,17 +100,40 @@ build_gallery <- function(site, examples, release.rows) {
     zh <- lang == "zh"
     pick <- function(en, cn) if (zh) cn else en
     title <- pick("Gallery", "相册")
+    copy.action <- paste(
+      "const code = this.nextElementSibling.querySelector('code');",
+      "const select = () => {const s = window.getSelection();",
+      "s.selectAllChildren(code); this.textContent = this.dataset.selected;};",
+      "if (navigator.clipboard && navigator.clipboard.writeText) {",
+      "navigator.clipboard.writeText(code.textContent).then(() => {",
+      "this.textContent = this.dataset.copied;}, select);",
+      "} else {select();}"
+    )
+    copy.button <- ht('<button type="button" class="copy-code" data-copied="', pick("Copied", "已复制"),
+      '" data-selected="', pick("Selected. Press Ctrl+C or ⌘C", "已选中，请按 Ctrl+C 或 ⌘C"), '" onclick="',
+      htmltools::htmlEscape(copy.action, attribute = TRUE), '">', pick("Copy R code", "复制 R 代码"), '</button>')
     name <- pick(en.title, zh.title)
     text <- pick(en.text, zh.text)
     heading <- pick(en.group, zh.group)
     prefix <- if (zh) "../../gallery/" else ""
     target <- if (zh) "zh/gallery/index.html" else "gallery/index.html"
-    contents <- vapply(seq_along(tags), function(g) a(paste0("#", tags[g]), heading[g]), "")
-    intro <- pick(sprintf("Explore %d figures. Each example includes runnable R code and PNG, SVG and PDF files. PNG was drawn with ragg at 144 dpi. SVG and PDF use Cairo or svglite.", length(charts)),
-                  sprintf("这里收录了 %d 个可复现的示例。每幅图均提供可运行的 R 代码及 PNG、SVG 和 PDF 文件。PNG 由 ragg 以 144 dpi 绘制，SVG 和 PDF 使用 Cairo 或 svglite。", length(charts)))
-    body <- ht('<header><h1>', title, '</h1><p>', intro, '</p></header>',
-               '<nav class="gallery-index" aria-label="', pick("Gallery sections", "相册分类"), '">',
-               paste(contents, collapse = " · "), '</nav>')
+    categories <- c(pick("All", "全部"), heading)
+    filters <- vapply(seq_along(categories), function(j) {
+      id <- paste0("filter-", j - 1L)
+      ht('<input type="radio" name="group" id="', id, '"', if (j == 1L) " checked",
+         '><label for="', id, '">', categories[j], '</label>')
+    }, "")
+    thumbs <- vapply(seq_along(charts), function(i) {
+      ht('<a class="thumb group-', groups[i], '" href="#', charts[i], '">',
+         '<img loading="lazy" src="', prefix, 'figures/', charts[i], '.png" alt=""><span>',
+         esc(name[i]), '</span><small>', esc(pick(rows$language[i], zh.lang[i])), '</small></a>')
+    }, "")
+    quick <- ht('<fieldset class="gallery-index" id="browse"><legend>',
+                pick("Browse by topic", "按主题浏览"), '</legend>', ht(filters),
+                '<div class="thumbs">', ht(thumbs), '</div></fieldset>')
+    intro <- pick(sprintf("%d examples with R scripts and PNG, SVG and PDF downloads.", length(charts)),
+                  sprintf("%d 个图例，均提供 R 脚本及 PNG、SVG 和 PDF 文件。", length(charts)))
+    body <- ht('<header><h1>', title, '</h1><p>', intro, '</p></header>', quick)
     for (g in seq_along(tags)) {
       cards <- vapply(which(groups == g), function(i) {
         id <- charts[i]
@@ -138,8 +161,12 @@ build_gallery <- function(site, examples, release.rows) {
            '<a href="', path, 'png"><img loading="lazy" style="display:block;max-width:100%;height:auto" width="',
            round(144 * rows$width_in[i]), '" height="', round(144 * rows$height_in[i]),
            '" src="', path, 'png" alt="', htmltools::htmlEscape(text[i], attribute = TRUE), '"></a>',
-           '<p class="gallery-meta">', esc(caption), '</p><p class="gallery-downloads">', paste(links, collapse = " · "), '</p>',
-           '<details><summary>', pick("View R code", "查看 R 代码"), '</summary><pre><code>', esc(code), '</code></pre></details>',
+           '<p class="gallery-meta">', esc(caption), ' · ',
+           esc(paste(unique(sub('^library\\(([^)]+)\\).*', '\\1',
+             grep('^library\\(', strsplit(code, "\\n")[[1]], value = TRUE))), collapse = ", ")), '</p><p class="gallery-downloads">', paste(links, collapse = " · "), '</p>',
+           '<a class="back" href="#browse">↑ ', pick("Back to examples", "返回图例目录"), '</a>',
+           '<details><summary>', pick("View R code", "查看 R 代码"), '</summary>', copy.button,
+           '<pre><code>', esc(code), '</code></pre></details>',
            '<details><summary>', pick("Reproduce all three exports", "查看三种格式的导出代码"),
            '</summary><pre><code>', esc(exports), '</code></pre></details></article>')
       }, "")

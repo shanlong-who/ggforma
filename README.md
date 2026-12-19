@@ -6,25 +6,28 @@ Add multilingual text and equations to ggplot2 charts, then align them with Base
 
 ![Three ggforma examples: a signed residual Mosaic, a donut showing frequencies, and styled text with a vector equation.](man/figures/overview.png)
 
-## Install in R 4.3 or later
+## Installation
 
-Use the [0.2.2 release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2) to reproduce the examples.
+Use R 4.3.0 or later. The layout reports in these examples require
+ggforma 0.3.0. Install the current source from GitHub.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("shanlong-who/ggforma@v0.2.2", upgrade = "never")
+remotes::install_github("shanlong-who/ggforma@main", upgrade = "never")
+packageVersion("ggforma")
 ```
 
-<details>
-<summary>Install a local source archive</summary>
-
-If the package dependencies are already installed, run this from the directory containing the 0.2.2 source archive:
+For the mixed graphics and export examples, also install the optional
+packages used for Base R capture, Lattice, PNG and SVG.
 
 ```r
-install.packages("ggforma_0.2.2.tar.gz", repos = NULL, type = "source")
+install.packages(c("gridGraphics", "lattice", "ragg", "svglite"))
 ```
 
-</details>
+If you already have the source archive and its dependencies, run
+`install.packages("ggforma_0.3.0.tar.gz", repos = NULL, type = "source")`
+from the download directory. The [0.2.2 release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2)
+remains available for earlier projects.
 
 ## Start with an ordinary ggplot
 
@@ -83,6 +86,35 @@ base <- as_forma(~ hist(mtcars$mpg, main = "Fuel economy"))
 Use `align_forma()` to match the actual data-panel edges of supported single-panel plots. Choose the target size and device before measuring. The [composition vignette](https://shanlong-who.github.io/ggforma/articles/composition.html) shows the full workflow, including bilingual titles, a formula, subplot tags and a rich-text footnote.
 
 [Composition guide](https://shanlong-who.github.io/ggforma/articles/composition.html) · [中文指南](https://shanlong-who.github.io/ggforma/zh/articles/composition.html)
+
+## Inspect a layout before publication
+
+Inspect a plan without redrawing it, then check
+the positions on a PDF page. Dimensions and edge positions are in millimetres.
+
+```r
+scatter <- ggplot(mtcars, aes(wt, mpg)) + geom_point()
+plan <- align_forma(scatter, scatter + labs(title = "Fuel economy"),
+                    slot = c(90, 65), axis = "y")
+forma_layout(plan, stage = "original")
+forma_layout(plan)
+figure <- plan$plots[[1]] | plan$plots[[2]]
+report <- check_forma(figure, width = 210, height = 90, details = TRUE)
+forma_layout(report)
+report$solver
+save_forma(tempfile(fileext = ".pdf"), figure, width = 210, height = 90)
+```
+
+Plans use the lower left of each slot. Reports use the lower left of
+the page. A native plot beside an aligned group stays outside the report.
+Use `details = TRUE` in `save_forma()` to get the report from the export
+itself. A separate check is optional. The default protects existing files.
+
+Fixed panel widths and heights must fit the actual cells. Increase the
+page size or remove a fixed dimension if space runs out. A successful
+check covers managed panel geometry. Inspect the exported text and marks
+for clipping and font coverage. Rebuild older layouts from their original
+graphics to enable full reporting and avoid reusing session-bound recordings.
 
 ## Mosaic and Pie
 

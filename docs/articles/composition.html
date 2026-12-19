@@ -1,5 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compose and align plots with ggplus() · ggforma</title><link rel="alternate" hreflang="en" href="../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../zh/articles/composition.html"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../forma-site.css"><link rel="stylesheet" href="../forma-title.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="../index.html">ggforma</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html">Gallery</a><a href="../articles/index.html" aria-current="page">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/articles/composition.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>Compose and align plots with ggplus()</h1><img class="forma-title-logo" src="../logo.png" width="104" height="104" alt=""></div>
-<section id="composition-alignment"><h2>Align a 2 × 2 grid with ggplus()</h2><p>Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions.</p><figure class="feature-figure"><img src="../gallery/figures/composition-alignment.png" alt="Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions."><figcaption><a href="../gallery/figures/composition-alignment.png">PNG</a> · <a href="../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">Open in the gallery</a></figcaption></figure><p>Install gridGraphics for Base R capture. Pass the four original plots to ggplus(). With nrow = 2, ggplus() works out the number of columns. Set gap = c(x = 4, y = 6) for 4 mm between columns and 6 mm between rows.</p><pre><code>library(ggforma)
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compose and align plots with ggplus() · ggforma</title><link rel="alternate" hreflang="en" href="../articles/composition.html"><link rel="alternate" hreflang="zh-CN" href="../zh/articles/composition.html"><link rel="icon" href="../favicon.ico"><link rel="stylesheet" href="../forma-site.css"><link rel="stylesheet" href="../forma-title.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="mast-inner"><a class="brand" href="../index.html"><img width="52" height="52" alt="" src="../logo.png">ggforma</a><a class="version" href="../news/index.html">0.3.0 · GitHub</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html">Gallery</a><a href="../articles/index.html" aria-current="page">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/articles/composition.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><main id="main" class="reading"><div class="forma-title-row"><h1>Compose and align plots with ggplus()</h1></div>
+<p><a href="#checked-export">Jump to layout checks and export</a></p>
+<section id="composition-alignment"><h2>Align a 2 × 2 grid with ggplus()</h2><p>Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions.</p><figure class="feature-figure"><a href="../gallery/figures/composition-alignment.png"><img src="../gallery/figures/composition-alignment.png" alt="Base R, Lattice and two ggplot2 styles show the same height and weight data. Set nrow to 2 and use gap to add 4 mm between columns and 6 mm between rows. The data panels align in both directions."></a><figcaption><a href="../gallery/figures/composition-alignment.png">Open full-size PNG</a> · <a href="../gallery/figures/composition-alignment.svg">SVG</a> · <a href="../gallery/figures/composition-alignment.pdf">PDF</a> · <a href="../gallery/index.html#composition-alignment">Open in the gallery</a></figcaption></figure><p>Install gridGraphics for Base R capture. Pass the four original plots to ggplus(). With nrow = 2, ggplus() works out the number of columns. Set gap = c(x = 4, y = 6) for 4 mm between columns and 6 mm between rows.</p><pre><code>library(ggforma)
 library(ggplot2)
 library(lattice)
 library(patchwork)
@@ -14,36 +15,54 @@ figure &lt;- ggplus(p1, p2, p3, p4, nrow = 2, align = &quot;panel&quot;,
 
 # Enter figure in the R console to preview it.
 
-render_example &lt;- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 190, height = 150, units = &quot;mm&quot;,
-         device = device, dpi = 144, bg = &quot;white&quot;)
+render_example &lt;- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 190, height = 150,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file &lt;- file.path(tempdir(), &quot;composition-alignment.png&quot;)
-render_example(png.file)
-png.file</code></pre><p><a href="../gallery/code/composition-alignment.R">Download R script</a></p><p>Base R drawings start with compact margins. Any par() settings in your drawing code take precedence. A panel narrower or shorter than 15 mm triggers a warning with its size and the limiting plots.</p><h2>Preview and export the same figure</h2>
-<p>Enter this line in the R console. The panels are measured again when the Plots pane changes size.</p>
-<pre><code class="language-r">figure
+png.file &lt;- tempfile(&quot;composition-alignment-&quot;, fileext = &quot;.png&quot;)
+report &lt;- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 4L)
+png.file</code></pre><p><a href="../gallery/code/composition-alignment.R" download>Download R script</a></p><p>Base R drawings start with compact margins. Any par() settings in your drawing code take precedence. A panel narrower or shorter than 15 mm triggers a warning with its size and the limiting plots.</p><div id="checked-export"><h2>Check a layout at its final size</h2>
+<p>Run the four-plot example above. Enter <code>figure</code> in the R console to preview it. The panel grid measures again when you resize the Plots pane. Try <a href="../reference/save_forma.html">check_forma()</a> to test a 190 × 150 mm PDF page without keeping a file.</p>
+<pre><code class="language-r">check &lt;- check_forma(figure, width = 190, height = 150,
+                     device = grDevices::cairo_pdf, details = TRUE)
+positions &lt;- forma_layout(check)
+positions[c(&quot;occurrence_id&quot;, &quot;engine&quot;, &quot;row&quot;, &quot;col&quot;, &quot;width_mm&quot;, &quot;height_mm&quot;)]
+check$diagnostics
 </code></pre>
-<p>Export the same object with the overall figure dimensions. No per-panel slot is needed.</p>
-<pre><code class="language-r">ggsave(&quot;women-aligned.png&quot;, figure, width = 190, height = 150,
-       units = &quot;mm&quot;, dpi = 144, device = ragg::agg_png)
-ggsave(&quot;women-aligned.svg&quot;, figure, width = 190, height = 150,
-       units = &quot;mm&quot;, device = svglite::svglite)
-ggsave(&quot;women-aligned.pdf&quot;, figure, width = 190, height = 150,
-       units = &quot;mm&quot;, device = grDevices::cairo_pdf)
+<p>Read <a href="../reference/forma_layout.html">forma_layout()</a> in millimetres from the lower left of the page. Each managed placement has its own <code>occurrence_id</code>. Use that ID to join the device and solver tables within this report. Captured panels use projected edges. Ordinary plots outside the managed grid can draw without appearing in the table.</p>
+<h2>Save the figure</h2>
+<p><a href="../reference/save_forma.html">save_forma()</a> checks the drawing during export, so a separate check is optional. The PDF example uses the same device as the check. PNG uses ragg and SVG uses svglite.</p>
+<pre><code class="language-r">saved &lt;- save_forma(&quot;women-aligned.pdf&quot;, figure, width = 190, height = 150,
+                    device = grDevices::cairo_pdf, details = TRUE)
+saved$summary
+saved$devices
+save_forma(&quot;women-aligned.png&quot;, figure, width = 190, height = 150, dpi = 144)
+save_forma(&quot;women-aligned.svg&quot;, figure, width = 190, height = 150)
 </code></pre>
-<h2>Keep a fixed size or use patchwork operators</h2>
-<p>Use <code>align_forma()</code> when each child needs a fixed physical width and height or when you want to inspect the measured edges. Use <code>|</code> for a row, <code>/</code> for a stack and <code>+</code> to add an annotation. You can also combine an entire <code>ggplus()</code> grid with another plot.</p>
+<p>Choose new filenames when repeating this example. Set <code>overwrite = TRUE</code> only if you intend to replace a file. Open each export and check the labels, glyphs and any clipping.</p>
+<h2>Give each plot a fixed slot</h2>
+<p>Use <a href="../reference/align_forma.html">align_forma()</a> for fixed physical dimensions. Its original and planned edges start at each slot’s lower left. Leave room for the outer title and margins. Use the same device for measurement and export. This example uses the default PDF device for both.</p>
 <pre><code class="language-r">plan &lt;- align_forma(p1, p2, p3, p4, axis = &quot;both&quot;, slot = c(80, 65))
+forma_layout(plan, &quot;original&quot;)
+forma_layout(plan, &quot;planned&quot;)
 p &lt;- plan$plots
 fixed &lt;- ((p[[1]] | p[[2]]) / (p[[3]] | p[[4]])) +
   plot_annotation(title = &quot;Height and weight&quot;)
-ggsave(&quot;women-fixed.pdf&quot;, fixed, width = 174, height = 148,
-       units = &quot;mm&quot;, device = grDevices::pdf)
+save_forma(&quot;women-fixed.pdf&quot;, fixed, width = 220, height = 200)
 </code></pre>
-</section>
-<section id="composition-radar-base"><h2>Align a radar chart with a Base R scatter plot</h2><p>The radar compares average scores for two clinic networks. The Base R scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom.</p><figure class="feature-figure"><img src="../gallery/figures/composition-radar-base.png" alt="The radar compares average scores for two clinic networks. The Base R scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom."><figcaption><a href="../gallery/figures/composition-radar-base.png">PNG</a> · <a href="../gallery/figures/composition-radar-base.svg">SVG</a> · <a href="../gallery/figures/composition-radar-base.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-base">Open in the gallery</a></figcaption></figure><p>Use a one-sided formula for the Base R scatter plot. Install gridGraphics for Base R capture.</p><pre><code>library(ggforma)
+<h3>Diagnose a page that is too narrow</h3>
+<p>Here the page is too narrow for two 80 mm slots. Catch the size error and compare the requested and available cell widths. Increase the page width or rebuild the plan with smaller slots.</p>
+<pre><code class="language-r">result &lt;- tryCatch(
+  check_forma(fixed, width = 120, height = 200, details = TRUE),
+  ggforma_insufficient_space = function(e) e$report
+)
+result$diagnostics[c(&quot;message&quot;, &quot;required_width_mm&quot;, &quot;available_width_mm&quot;)]
+</code></pre>
+<p>When upgrading from an earlier version, rebuild saved plans and grids from their original inputs. Keep Base recordings in the same R session.</p>
+</div></section>
+<section id="composition-radar-base"><h2>Align a radar chart with a Base R scatter plot</h2><p>The radar compares average scores for two clinic networks. The Base R scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom.</p><figure class="feature-figure"><a href="../gallery/figures/composition-radar-base.png"><img src="../gallery/figures/composition-radar-base.png" alt="The radar compares average scores for two clinic networks. The Base R scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom."></a><figcaption><a href="../gallery/figures/composition-radar-base.png">Open full-size PNG</a> · <a href="../gallery/figures/composition-radar-base.svg">SVG</a> · <a href="../gallery/figures/composition-radar-base.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-base">Open in the gallery</a></figcaption></figure><p>Use a one-sided formula for the Base R scatter plot. Install gridGraphics for Base R capture.</p><pre><code>library(ggforma)
 library(ggplot2)
 
 clinics &lt;- data.frame(
@@ -74,15 +93,16 @@ scatter &lt;- ~{
 figure &lt;- ggplus(radar, scatter, nrow = 1, align = &quot;panel&quot;, gap = 4)
 
 # Enter figure in the R console to preview it.
-render_example &lt;- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 150, height = 110, units = &quot;mm&quot;,
-         device = device, dpi = 144, bg = &quot;white&quot;)
+render_example &lt;- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 150, height = 110,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file &lt;- file.path(tempdir(), &quot;composition-radar-base.png&quot;)
-render_example(png.file)
-png.file</code></pre><p><a href="../gallery/code/composition-radar-base.R">Download R script</a></p><p>Use nrow = 1, align = &quot;panel&quot; and gap = 4. This layout pairs one single-panel fixed-aspect ggplot with one flexible plot. The two plots can swap places. The 4 mm gap adds space between the cells, alongside room for axes and margins.</p></section>
-<section id="composition-radar-lattice"><h2>Align a radar chart with a Lattice scatter plot</h2><p>The radar compares average scores for two clinic networks. The Lattice scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom.</p><figure class="feature-figure"><img src="../gallery/figures/composition-radar-lattice.png" alt="The radar compares average scores for two clinic networks. The Lattice scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom."><figcaption><a href="../gallery/figures/composition-radar-lattice.png">PNG</a> · <a href="../gallery/figures/composition-radar-lattice.svg">SVG</a> · <a href="../gallery/figures/composition-radar-lattice.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-lattice">Open in the gallery</a></figcaption></figure><p>Pass the original xyplot() object and set aspect = &quot;fill&quot; so the scatter panel can adjust its height.</p><pre><code>library(ggforma)
+png.file &lt;- tempfile(&quot;composition-radar-base-&quot;, fileext = &quot;.png&quot;)
+report &lt;- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 2L)
+png.file</code></pre><p><a href="../gallery/code/composition-radar-base.R" download>Download R script</a></p><p>Use nrow = 1, align = &quot;panel&quot; and gap = 4. This layout pairs one single-panel fixed-aspect ggplot with one flexible plot. The two plots can swap places. The 4 mm gap adds space between the cells, alongside room for axes and margins.</p></section>
+<section id="composition-radar-lattice"><h2>Align a radar chart with a Lattice scatter plot</h2><p>The radar compares average scores for two clinic networks. The Lattice scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom.</p><figure class="feature-figure"><a href="../gallery/figures/composition-radar-lattice.png"><img src="../gallery/figures/composition-radar-lattice.png" alt="The radar compares average scores for two clinic networks. The Lattice scatter plot shows scores by clinic. The radar stays circular, and the shaded data panels line up at the top and bottom."></a><figcaption><a href="../gallery/figures/composition-radar-lattice.png">Open full-size PNG</a> · <a href="../gallery/figures/composition-radar-lattice.svg">SVG</a> · <a href="../gallery/figures/composition-radar-lattice.pdf">PDF</a> · <a href="../gallery/index.html#composition-radar-lattice">Open in the gallery</a></figcaption></figure><p>Pass the original xyplot() object and set aspect = &quot;fill&quot; so the scatter panel can adjust its height.</p><pre><code>library(ggforma)
 library(ggplot2)
 library(lattice)
 library(grid)
@@ -112,11 +132,12 @@ scatter &lt;- xyplot(Followup ~ Coverage, data = clinics, aspect = &quot;fill&qu
 figure &lt;- ggplus(radar, scatter, nrow = 1, align = &quot;panel&quot;, gap = 4)
 
 # Enter figure in the R console to preview it.
-render_example &lt;- function(file, device = ragg::agg_png) {
-  ggsave(file, figure, width = 150, height = 110, units = &quot;mm&quot;,
-         device = device, dpi = 144, bg = &quot;white&quot;)
+render_example &lt;- function(file, device = NULL, overwrite = FALSE) {
+  save_forma(file, figure, width = 150, height = 110,
+             device = device, dpi = 144, overwrite = overwrite, details = TRUE)
 }
 
-png.file &lt;- file.path(tempdir(), &quot;composition-radar-lattice.png&quot;)
-render_example(png.file)
-png.file</code></pre><p><a href="../gallery/code/composition-radar-lattice.R">Download R script</a></p><p>Use nrow = 1, align = &quot;panel&quot; and gap = 4. This layout pairs one single-panel fixed-aspect ggplot with one flexible plot. The two plots can swap places. The 4 mm gap adds space between the cells, alongside room for axes and margins.</p></section></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2">0.2.2 GitHub release</a></small></div><nav aria-label="More information"><a href="../technical.html">Technical overview</a><a href="../news/index.html">News</a><a href="../authors.html">Author and citation</a><a href="../LICENSE-text.html">Licence</a></nav></footer></body></html>
+png.file &lt;- tempfile(&quot;composition-radar-lattice-&quot;, fileext = &quot;.png&quot;)
+report &lt;- render_example(png.file)
+stopifnot(report$summary$rendered_panels == 2L)
+png.file</code></pre><p><a href="../gallery/code/composition-radar-lattice.R" download>Download R script</a></p><p>Use nrow = 1, align = &quot;panel&quot; and gap = 4. This layout pairs one single-panel fixed-aspect ggplot with one flexible plot. The two plots can swap places. The 4 mm gap adds space between the cells, alongside room for axes and margins.</p></section></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/tree/main">0.3.0 GitHub source</a></small></div><nav aria-label="More information"><a href="../technical.html">Technical overview</a><a href="../news/index.html">News</a><a href="../authors.html">Author and citation</a><a href="../LICENSE-text.html">Licence</a></nav></footer></body></html>

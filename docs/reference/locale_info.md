@@ -26,8 +26,8 @@ locale_info(
 
   Display language in BCP 47 form. Language, optional script, region,
   variants and extensions are accepted. Use Unicode locale IDs, e.g.
-  `"zh-Hant"` or `"en-Latn-GB"`. Legacy grandfathered, extlang and private-only forms
-  need their modern language equivalent.
+  `"zh-Hant"` or `"en-Latn-GB"`. Legacy grandfathered, extlang and
+  private-only forms need their modern language equivalent.
 
 - region:
 

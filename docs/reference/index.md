@@ -17,6 +17,18 @@
 - [`geom_pie_label()`](geom_pie_label.md) : Label sectors or centres of
   Cartesian pies
 
+## Radar
+
+- [`ggradar()`](ggradar.md) : Draw a radar chart
+- [`geom_radar()`](geom_radar.md) [`stat_radar()`](geom_radar.md)
+  [`geom_radar_label()`](geom_radar.md) : Draw radar profiles, compute
+  their coordinates or label measurements
+- [`geom_radar_grid()`](geom_radar_grid.md) : Add a shared radar grid
+- [`geom_radar_band()`](geom_radar_band.md) : Draw a radar interval band
+  from original-unit bounds
+- [`radar_spec()`](radar_spec.md) : Define a shared specification for
+  radar layers
+
 ## Typography
 
 - [`markup_grob()`](markup_grob.md) : Draw a styled multilingual label
@@ -30,6 +42,22 @@
 - [`element_markup()`](element_markup.md)
   [`element_formula()`](element_markup.md) : Styled text and formula
   theme elements
+
+## Composition
+
+- [`as_forma()`](as_forma.md) : Adapt a graphic for composition
+- [`ggplus()`](ggplus.md) : Combine graphics with optional data-panel
+  alignment
+- [`ggassemble()`](ggassemble.md) : Assemble graphics in a patchwork
+  layout
+- [`align_forma()`](align_forma.md) : Align data panels across graphics
+  systems
+- [`annotation_forma()`](annotation_forma.md) : Annotate a composed
+  figure
+- [`save_forma()`](save_forma.md) [`check_forma()`](save_forma.md) :
+  Check or save a figure at its final size
+- [`forma_layout()`](forma_layout.md) : Inspect the geometry of managed
+  data panels
 
 ## Internationalization
 

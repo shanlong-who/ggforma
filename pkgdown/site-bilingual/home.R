@@ -6,13 +6,20 @@ build_home_pages <- function(site) {
   stopifnot(all(file.copy(file.path(figures, paste0("hair-eye-", c("en", "zh"), ".png")),
                           output, overwrite = TRUE)),
             file.copy("pkgdown/site-bilingual/home-figure.R", output, overwrite = TRUE))
+  demo <- file.path("pkgdown", "site-bilingual", "alignment-demo.R")
+  stopifnot(file.copy(demo, output, overwrite = TRUE))
+  example <- new.env()
+  source(demo, local = example, encoding = "UTF-8")
+  example$draw_comparison(output)
   for (lang in c("en", "zh")) {
     zh <- lang == "zh"
     pick <- function(en, cn) if (zh) cn else en
     root <- pick("", "../")
-    title <- pick("See what a table holds", "读懂一张统计图")
-    heading <- pick("<span>What can a table</span> <span>tell you?</span>", "请回答：")
-    intro <- pick("ggforma turns counts into charts you can read in different languages. Here are 592 students, grouped by hair and eye colour. Which hair-colour group has the highest share of blue eyes?",
+    title <- pick("Statistical graphics and multilingual typography for R", "R 统计图形与多语言排版")
+    heading <- pick("Statistical graphics<br><em>across languages</em>", "统计图形与<br><em>多语言排版</em>")
+    intro <- pick("Align data panels across Base R, lattice and ggplot2. Combine charts, multilingual text and equations in a single publication figure.",
+                  "在 R 中对齐 Base R、lattice 和 ggplot2 的绘图区，把统计图、多语言文字和公式排进同一张图。")
+    question <- pick("Here are 592 students, grouped by hair and eye colour. Which hair-colour group has the highest share of blue eyes?",
                   "图中有 592 名学生，每一列代表一种发色。哪种发色的学生中，蓝眼睛所占的比例最高？")
     explain <- pick("Blond hair. Of 127 blond students, 94 had blue eyes (74%). The height of the blue tile gives the share within that column. The column width tells you how many students had that hair colour.",
                     "金发组。127 名金发学生里，94 人是蓝眼睛，约占 74%。看比例，比较蓝色部分在各列中占多高；看人数，比较各列有多宽。")
@@ -28,23 +35,50 @@ build_home_pages <- function(site) {
       paste0('<a class="example" href="gallery/index.html#', ids[i], '"><img loading="lazy" src="',
              root, 'gallery/figures/', ids[i], '.png" alt=""><h3>', card.titles[i], '</h3><p>', card.text[i], '</p></a>')
     }, "")
-    body <- paste0('<section class="hero"><div><h1>', heading, '</h1><p>', intro,
+    compare <- function(mode, label, alt) {
+      path <- paste0(root, "home-figures/", mode, ".svg")
+      paste0('<input type="radio" name="comparison" id="mode-', mode, '"',
+        if (mode == "panel") ' checked', '><label for="mode-', mode, '">', label, '</label>',
+        '<a class="mode-figure" href="', path, '"><img src="', path, '" width="720" height="336" alt="',
+        alt, '"></a>')
+    }
+    body <- paste0(
+      '<section class="hero"><div class="intro"><span class="kicker">',
+      pick("An R package for ggplot2", "面向 ggplot2 的 R 扩展包"),
+      '</span><h1>', heading, '</h1><p>', intro, '</p>',
+      '<div class="actions"><a href="articles/ggforma.html" class="primary">',
+      pick("Get started", "快速上手"), ' →</a><a class="secondary" href="technical.html#installation">',
+      pick("Install ggforma", "安装 ggforma"), '</a></div></div>',
+      '<figure class="showcase"><div class="show-title"><strong>',
+      pick("Three engines, one scale", "三种绘图系统，同一把标尺"), '</strong></div>',
+      '<fieldset class="comparison"><legend class="sr-only">', pick("Compare the layouts", "比较对齐方式"), '</legend>',
+      compare("cell", pick("Before", "对齐前"), pick("Three plots with uneven panel edges", "三张图的绘图区上下边缘不齐")),
+      compare("panel", pick("Aligned", "对齐后"), pick("Monthly peaks rise from 1958 to 1960. All three panel edges align.",
+                                                   "1958 至 1960 年的月客运量峰值逐年升高，三张图的绘图区上下边缘对齐。")),
+      '</fieldset><div class="engine-labels"><span>Base R</span><span>lattice</span><span>ggplot2</span></div>',
+      '<figcaption>', pick("Monthly air passengers, thousands", "每月航空客运量，单位为千人"),
+      ' · <a href="', root, 'home-figures/alignment-demo.R" download>', pick("R script", "下载代码"),
+      '</a></figcaption></figure></section>',
+      '<nav class="shortcuts"><a href="articles/composition.html">', pick("Align plots", "跨系统拼图"),
+      ' ↗</a><a href="articles/composition.html#checked-export">', pick("Check and export", "检查与导出"),
+      ' ↗</a><a href="gallery/index.html">', pick("Explore the gallery", "浏览图例"),
+      ' ↗</a><a href="reference/index.html">', pick("Find a function", "查找函数"), ' ↗</a></nav>',
+      '<section class="exercise"><div><span class="kicker">', pick("Read a mosaic plot", "读懂马赛克图"),
+      '</span><h2>', pick("What can a table tell you?", "一张表能告诉你什么？"), '</h2><p>', question,
       '</p><details><summary>', pick("Read the answer", "看答案"), '</summary><p>', explain,
-      '</p></details><div class="actions"><a class="primary" href="gallery/index.html">', pick("Explore the gallery", "浏览相册"),
-      '</a><a class="secondary" href="technical.html#installation">', pick("Install ggforma", "安装 ggforma"),
-      ' →</a></div></div><div class="hero-graphic"><img class="forma-title-logo" width="208" height="208" src="',
-      root, 'logo.png" alt=""><figure><img width="896" height="560" src="', root, 'home-figures/hair-eye-', lang,
-      '.png" alt="', pick("Four columns split by eye colour. Blue covers about three quarters of the blond column.",
-      "四列分别展示四种发色。金发组的蓝色方块约占该列四分之三。"), '"><figcaption>', caption,
-      ' <a href="', root, 'home-figures/home-figure.R">', pick("R code", "绘图代码"), '</a></figcaption></figure></div></section>',
+      '</p></details></div><figure><a href="', root, 'home-figures/hair-eye-', lang, '.png">',
+      '<img width="896" height="560" src="', root, 'home-figures/hair-eye-', lang,
+      '.png" alt="', pick("Blue covers about three quarters of the blond column.", "金发组的蓝色方块约占该列四分之三。"),
+      '"></a><figcaption>', caption,
+      ' <a href="', root, 'home-figures/home-figure.R" download>', pick("R code", "绘图代码"), '</a></figcaption></figure></section>',
       '<section class="examples"><h2>', pick("More ways to read a chart", "再看三个例子"), '</h2><div class="examples-grid">',
-      paste(cards, collapse = ""), '</div></section><section class="paths"><h2>', pick("Make your own chart", "绘制自己的统计图"),
-      '</h2><nav><a href="articles/ggforma.html">', pick("Getting started", "从第一个例子开始"),
-      '</a><a href="articles/composition.html">', pick("Align plots", "拼图与绘图区对齐"),
-      '</a><a href="articles/radar-plots.html">', pick("Draw a radar chart", "画雷达图"),
-      '</a><a href="articles/themes-and-palettes.html">',
-      pick("Choose a theme", "选择主题与配色"), '</a><a href="articles/devices.html">', pick("Export a figure", "导出图形"),
-      '</a><a href="languages.html">', pick("Check a writing system", "哪些文字已经测过？"), '</a></nav></section>')
+      paste(cards, collapse = ""), '</div></section>',
+      '<section class="paths"><h2>', pick("Prepare a figure", "制作出版图形"),
+      '</h2><nav><a href="articles/radar-plots.html">', pick("Draw a radar chart", "画雷达图"),
+      '</a><a href="articles/themes-and-palettes.html">', pick("Choose a theme", "选择主题与配色"),
+      '</a><a href="articles/typography.html">', pick("Typeset an equation", "排版数学公式"),
+      '</a><a href="articles/devices.html">', pick("Choose a device", "选择导出设备"),
+      '</a><a href="languages.html">', pick("Check a writing system", "查看文字支持"), '</a></nav></section>')
     write_shell(site, pick("index.html", "zh/index.html"), lang, title, body, "home")
   }
 }

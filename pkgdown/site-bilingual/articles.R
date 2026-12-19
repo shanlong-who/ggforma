@@ -1,3 +1,19 @@
+# Match English and Chinese descriptions to the same reviewed figure files.
+describe_english_figures <- function(site, slug, captions) {
+  path <- file.path(site, "articles", paste0(slug, ".html"))
+  page <- xml2::read_html(path, encoding = "UTF-8", options = "NONET")
+  plots <- xml2::xml_find_all(page, "//img[contains(@src, '/figure-html/')]")
+  files <- basename(xml2::xml_attr(plots, "src"))
+  if (!identical(files, captions$file) || anyNA(captions$alt_en) ||
+      any(!nzchar(trimws(captions$alt_en)))) {
+    stop("English figure descriptions need a source review: ", slug, call. = FALSE)
+  }
+  if (length(plots)) {
+    xml2::xml_set_attr(plots, "alt", captions$alt_en)
+    writeLines(enc2utf8(as.character(page)), path, useBytes = TRUE)
+  }
+}
+
 # Build the Chinese tutorials from the published English Markdown. Code,
 # console output and rendered figures use the same source as the English edition.
 build_articles <- function(site, examples) {
@@ -32,9 +48,11 @@ build_articles <- function(site, examples) {
     }
     images <- xml2::xml_find_all(body, ".//img")
     captions <- figures[figures$slug == slug, ]
-    if (!identical(basename(xml2::xml_attr(images, "src")), captions$file)) {
+    if (!identical(basename(xml2::xml_attr(images, "src")), captions$file) ||
+        anyNA(captions$alt) || any(!nzchar(trimws(captions$alt)))) {
       stop("Chinese image descriptions need a source review: ", slug, call. = FALSE)
     }
+    describe_english_figures(site, slug, captions)
     for (k in seq_along(images)) {
       img <- images[[k]]
       relative <- xml2::xml_attr(img, "src")

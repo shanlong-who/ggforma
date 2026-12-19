@@ -3,7 +3,7 @@
 Aggregate observations or nonnegative magnitudes by category. All
 display labels are applied after aggregation. Each facet computes its
 own totals, including facets added later with
-[`ggplot2::facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html).
+[`ggplot2::facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html).
 
 ## Usage
 
@@ -121,7 +121,7 @@ ggpie(
 - facet:
 
   Optional character vector of columns for
-  [`ggplot2::facet_wrap()`](https://rdrr.io/pkg/ggplot2/man/facet_wrap.html).
+  [`ggplot2::facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html).
   A local dictionary translates strip labels by column name after the
   original IDs have determined panels and their denominators.
 

@@ -34,6 +34,14 @@ build_reference_zh <- function(site) {
       "按毫米测量并对齐 Base R、Lattice 和 ggplot2 的单个绘图区。",
       "输入原图。上下排列选 axis = 'x'，左右并排选 axis = 'y'。slot 指定每个子图的宽和高。导出时采用同一图形设备，并为每张图留足空间。",
       "返回可用 +、| 和 / 组合的图块，以及对齐前后的边界坐标。"),
+    forma_layout = topic(7, "查看绘图区的位置和尺寸",
+      "读取对齐方案或详细绘制报告，不会重新绘图。坐标以毫米为单位。",
+      "给 align_forma() 的结果指定 stage = 'original' 或 'planned'，查看相对各个子图左下角的边界。给 check_forma() 或 save_forma() 的详细报告指定 stage = 'rendered'，查看相对页面左下角的位置。",
+      "返回数据框。同一张图每次出现都单独占一行。用 occurrence_id 在同一份报告中关联设备和求解结果。未由 ggforma 管理的图形可以不占行。"),
+    save_forma = topic(7, "按最终尺寸检查和保存拼图",
+      "check_forma() 试画后不保留文件。save_forma() 导出时会自行检查，无需预先调用 check_forma()。",
+      "宽高用毫米表示。测量和导出时请保持设备和分辨率一致。默认保留已有文件。需要替换时明确写 overwrite = TRUE。试画或保存时加 details = TRUE，可查看绘图区位置、设备和诊断信息。",
+      "默认隐式返回 TRUE 或保存路径。详细模式返回布局报告。若绘制失败，捕获错误后可查看其 report 字段中的诊断信息。"),
     ggplus = topic(7, "拼图并自动对齐绘图区",
       "在同一张拼图中排放 Base R、Lattice 和 ggplot2 图形，预览和导出可以使用同一个对象。",
       "用 nrow 指定行数，或用 ncol 指定列数。gap 以毫米为单位，可分别设列间和行间留白。选 align = 'panel' 后，同一行对齐绘图区的上下边缘，同一列对齐左右边缘。一行两张单面板图时，也可以把固定宽高比的雷达图与普通图对齐。",
@@ -148,7 +156,13 @@ build_reference_zh <- function(site) {
   english <- file.path(site, "reference")
   ids <- names(topics)
   sources <- setdiff(tools::file_path_sans_ext(list.files(english, pattern = "\\.html$")), "index")
-  stopifnot(setequal(sources, ids))
+  if (!setequal(sources, ids) || anyDuplicated(ids)) {
+    describe <- function(x) if (length(x)) paste(x, collapse = ", ") else "none"
+    stop("Chinese reference topics do not match the English pages.\n",
+         "Missing translations: ", describe(setdiff(sources, ids)), "\n",
+         "Obsolete translations: ", describe(setdiff(ids, sources)), "\n",
+         "Duplicate entries: ", describe(ids[duplicated(ids)]), call. = FALSE)
+  }
   entries <- list()
   for (id in ids) {
     t <- topics[[id]]
@@ -158,13 +172,23 @@ build_reference_zh <- function(site) {
     }
     usage <- extract("//h2[@id='ref-usage']/following-sibling::*[1]//pre/code")
     examples <- extract("//h2[@id='ref-examples']/following-sibling::*//span[@class='r-in']")
+    # When pkgdown builds without executing examples, the code has no r-in spans.
+    if (!length(examples)) {
+      examples <- extract("//h2[@id='ref-examples']/following-sibling::*[1]//pre/code")
+    }
     symbols <- sub("\\(.*", "", grep("^[a-zA-Z][a-zA-Z_0-9.]*\\(", unlist(strsplit(usage, "\n")), value = TRUE))
+    if (id == "save_forma" && !all(c("save_forma", "check_forma") %in% symbols)) {
+      stop("The save_forma reference must include both check_forma() and save_forma().")
+    }
     identifier <- if (length(symbols)) paste0(esc(symbols), "()", collapse = " · ") else "ggforma"
     pairs <- xml2::xml_find_all(doc, "//h2[@id='arguments']/following-sibling::dl[1]/dt")
     if (!length(pairs)) pairs <- xml2::xml_find_all(doc, "//h2[@id='arguments']/following-sibling::*//dt")
     params <- xml2::xml_text(pairs, trim = TRUE)
     href <- paste0("../../reference/", id, ".html")
     nav <- paste0('<p><a href="index.html">函数索引</a> / ', group[t$group], '</p>')
+    if (t$group == 7L) {
+      nav <- paste0(nav, '<p><a href="../articles/composition.html#checked-export">按页面尺寸检查布局并导出</a></p>')
+    }
     body <- paste0("<h1>", t$title, "</h1>", nav, "<p><code>", identifier, "</code></p><p>",
                    t$purpose, "</p><h2>怎么用</h2><p>", t$use, "</p><h2>返回结果</h2><p>", t$value, "</p>",
                    if (length(usage)) paste0("<h2>调用方式</h2>", block(paste(usage, collapse = "\n"))) else "",

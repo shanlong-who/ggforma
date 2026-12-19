@@ -4,7 +4,11 @@
 library(xml2)
 
 site_version <- function() read.dcf("DESCRIPTION", fields = "Version")[[1L]]
-release_url <- function() paste0("https://github.com/shanlong-who/ggforma/releases/tag/v", site_version())
+source_url <- function() "https://github.com/shanlong-who/ggforma/tree/main"
+source_install <- function() c('install.packages("remotes")',
+  'remotes::install_github("shanlong-who/ggforma@main", upgrade = "never")',
+  'packageVersion("ggforma")')
+example_install <- function() 'install.packages(c("gridGraphics", "lattice", "ragg", "svglite"))'
 archive_name <- function() paste0("ggforma_", site_version(), ".tar.gz")
 
 html_escape <- function(text) {
@@ -19,7 +23,7 @@ root_prefix <- function(target) {
 other_target <- function(target, lang) {
   if (lang == "zh") sub("^zh/", "", target) else paste0("zh/", target)
 }
-render_shell <- function(site, target, lang, title, body, active = "", candidate = FALSE) {
+site_navigation <- function(target, lang, active, candidate) {
   other <- other_target(target, lang)
   root <- root_prefix(target)
   zh <- lang == "zh"
@@ -30,19 +34,30 @@ render_shell <- function(site, target, lang, title, body, active = "", candidate
   labels <- if (zh) c("首页", "相册", "教程", "函数手册", "语言支持") else c("Home", "Gallery", "Guides", "Reference", "Languages")
   items <- paste0('<a href="', local, pages, '"',
                   ifelse(keys == active, ' aria-current="page"', ''), '>', labels, '</a>', collapse = "")
+  badge <- if (candidate) pick("candidate", "候选版") else "GitHub"
+  paste0('<header class="mast"><div class="mast-inner"><a class="brand" href="', local, 'index.html"><img width="52" height="52" alt="" src="', root, 'logo.png">ggforma</a>',
+    '<a class="version" href="', local, 'news/index.html">', site_version(), ' · ', badge, '</a><nav aria-label="', pick("Site navigation", "网站导航"), '">', items,
+    '</nav><a class="switch" data-language-switch href="', root, other, '" hreflang="', pick("zh-CN", "en"),
+    '" lang="', pick("zh-CN", "en"), '">', pick("简体中文", "English"), '</a></div></header>')
+}
+
+render_shell <- function(site, target, lang, title, body, active = "", candidate = FALSE) {
+  other <- other_target(target, lang)
+  root <- root_prefix(target)
+  zh <- lang == "zh"
+  local <- paste0(root, if (zh) "zh/" else "")
+  pick <- function(en, cn) if (zh) cn else en
   en.url <- paste0(root, sub("^zh/", "", target))
   zh.url <- paste0(root, "zh/", sub("^zh/", "", target))
-  badge.url <- if (candidate) paste0(local, "technical.html#installation") else release_url()
-  badge.label <- if (candidate) pick("local candidate", "本地候选版") else pick("GitHub release", "GitHub 发布版")
+  badge.url <- if (candidate) paste0(local, "technical.html#installation") else source_url()
+  badge.label <- if (candidate) pick("local candidate", "本地候选版") else pick("GitHub source", "GitHub 源码")
   text <- paste0('<!doctype html><html lang="', pick("en", "zh-CN"), '"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>', html_escape(title), ' · ggforma</title>',
     '<link rel="alternate" hreflang="en" href="', en.url, '"><link rel="alternate" hreflang="zh-CN" href="', zh.url, '">',
     '<link rel="icon" href="', root, 'favicon.ico"><link rel="stylesheet" href="', root, 'forma-site.css">',
     if (active == "home") paste0('<link rel="stylesheet" href="', root, 'forma-title.css">'),
     '</head><body><a class="skip" href="#main">', pick("Skip to content", "跳到正文"), '</a>',
-    '<header class="mast"><div class="mast-inner"><a class="brand" href="', local, 'index.html">ggforma</a><nav aria-label="', pick("Site navigation", "网站导航"), '">', items,
-    '</nav><a class="switch" data-language-switch href="', root, other, '" hreflang="', pick("zh-CN", "en"),
-    '" lang="', pick("zh-CN", "en"), '">', pick("简体中文", "English"), '</a></div></header>',
+    site_navigation(target, lang, active, candidate),
     '<main id="main" class="', if (active == "home") "landing" else "reading", '">', paste(body, collapse = "\n"), '</main>',
     '<footer class="sitefoot"><div><strong>ggforma</strong><small><a href="', badge.url, '">',
     paste(site_version(), badge.label),
@@ -63,8 +78,7 @@ brand_page_title <- function(site, page) {
   if (heading < 0L) stop("Page has no title: ", page)
   title <- sub("(?s)^.*?(<h1\\b.*)$", "\\1", regmatches(text, heading), perl = TRUE)
   root <- root_prefix(page)
-  regmatches(text, heading) <- paste0('<div class="forma-title-row">', title,
-    '<img class="forma-title-logo" src="', root, 'logo.png" width="104" height="104" alt=""></div>')
+  regmatches(text, heading) <- paste0('<div class="forma-title-row">', title, '</div>')
   text <- sub("</head>", paste0('<link rel="stylesheet" href="', root,
     'forma-title.css"></head>'), text, fixed = TRUE)
   writeLines(enc2utf8(trimws(text, which = "right")), path, useBytes = TRUE)
@@ -73,24 +87,18 @@ brand_page_title <- function(site, page) {
 add_english_switch <- function(site, page, candidate = FALSE) {
   path <- file.path(site, page)
   text <- paste(readLines(path, encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  badge <- '<small class="nav-text text-muted me-auto"[^>]*>(?:<a [^>]+>)?[0-9.]+(?: local candidate)?(?:</a>)?</small>'
-  badge.url <- if (candidate) paste0(root_prefix(page), "technical.html#installation") else release_url()
-  badge.title <- if (candidate) paste(site_version(), "local candidate") else site_version()
-  text <- sub(badge, paste0('<small class="nav-text text-muted me-auto"><a href="',
-                          badge.url, '">', badge.title, '</a></small>'), text, perl = TRUE)
-  text <- trimws(text, which = "right")
-  if (grepl("data-language-switch", text, fixed = TRUE)) {
-    writeLines(enc2utf8(text), path, useBytes = TRUE)
-    return(invisible())
+  if (grepl("data-language-switch", text, fixed = TRUE)) return(invisible())
+  active <- if (startsWith(page, "articles/")) "articles" else if (startsWith(page, "reference/")) "reference" else ""
+  header <- regexpr('(?s)<nav class="navbar\\b.*?</nav>', text, perl = TRUE)
+  if (header < 0L) stop("Cannot find pkgdown navigation in ", page)
+  regmatches(text, header) <- site_navigation(page, "en", active, candidate)
+  if (page == "technical.html") {
+    text <- gsub('href="vignettes/composition.qmd"', 'href="articles/composition.html"', text, fixed = TRUE)
   }
-  target <- paste0(root_prefix(page), "zh/", page)
-  link <- paste0('<ul class="navbar-nav"><li class="nav-item"><a class="nav-link fw-bold" ',
-                 'data-language-switch lang="zh-CN" hreflang="zh-CN" href="', target, '">简体中文</a></li>')
-  marker <- '<ul class="navbar-nav">'
-  if (!grepl(marker, text, fixed = TRUE)) stop("Cannot find pkgdown navigation in ", page)
-  text <- sub(marker, link, text, fixed = TRUE)
+  root <- root_prefix(page)
   text <- sub("</head>", paste0('<link rel="alternate" hreflang="en" href="', basename(page),
-                               '"><link rel="alternate" hreflang="zh-CN" href="', target, '"></head>'), text, fixed = TRUE)
+      '"><link rel="alternate" hreflang="zh-CN" href="', root, 'zh/', page, '">',
+      '<link rel="stylesheet" href="', root, 'forma-site.css"></head>'), text, fixed = TRUE)
   writeLines(enc2utf8(text), path, useBytes = TRUE)
 }
 build_public_site <- function(site = "review/release-candidate/site", candidate_archive = NULL) {
@@ -104,8 +112,13 @@ build_public_site <- function(site = "review/release-candidate/site", candidate_
   }
   write_shell <- function(...) render_shell(..., candidate = candidate)
   assets <- "pkgdown/site-bilingual"
-  for (file in c("home.R", "support.R", "articles.R", "gallery.R", "reference.R", "features.R", "metadata.R")) {
+  for (file in c("home.R", "support.R", "articles.R", "gallery.R", "reference.R", "features.R", "metadata.R", "discovery.R")) {
     source(file.path(assets, file), local = environment(), encoding = "UTF-8")
+  }
+  evidence <- list.files("docs/language-evidence", full.names = TRUE)
+  if (!dir.exists(file.path(site, "language-evidence"))) {
+    dir.create(file.path(site, "language-evidence"))
+    stopifnot(length(evidence) >= 5L, all(file.copy(evidence, file.path(site, "language-evidence"))))
   }
   old <- readLines(file.path(site, "index.html"), n = 4L, encoding = "UTF-8")
   if (any(grepl("Generated by pkgdown", old, fixed = TRUE))) {
@@ -127,6 +140,7 @@ build_public_site <- function(site = "review/release-candidate/site", candidate_
   stopifnot(file.copy(file.path(assets, "title.css"), file.path(site, "forma-title.css"), overwrite = TRUE))
   pages <- list.files(site, pattern = "[.]html$", recursive = TRUE)
   for (page in setdiff(pages, c("index.html", "zh/index.html"))) brand_page_title(site, page)
+  build_function_finder(site)
   update_site_metadata(site, examples)
 }
 if (sys.nframe() == 0L) {

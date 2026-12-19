@@ -12,7 +12,7 @@
     if ($('#toc').length) {
       $('body').scrollspy({
         target: '#toc',
-        offset: $("nav.navbar").outerHeight() + 1
+        offset: ($("header.mast").outerHeight() || 0) + 1
       });
     }
 
@@ -155,8 +155,10 @@
 
 document.addEventListener('keydown', function (event) {
   // Check if the pressed key is '/'
-  if (event.key === '/') {
+  const finder = document.getElementById('lookup');
+  if (finder && event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      !event.target.isContentEditable && !event.target.matches('input,textarea,select')) {
     event.preventDefault();  // Prevent any default action associated with the '/' key
-    document.getElementById('search-input').focus();  // Set focus to the search input
+    finder.focus();  // Set focus to the search input
   }
 });

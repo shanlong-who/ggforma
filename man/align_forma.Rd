@@ -38,13 +38,14 @@ measure a panel, or four non-negative numbers for a Grid grob or
 gtable with known insets in left, right, bottom, top order (mm).}
 
 \item{tolerance}{Maximum spread between corresponding measured edges,
-in millimetres.}
+in millimetres. This does not relax the physical size of a slot.}
 }
 \value{
 A list containing \code{plots} (wrapped patchwork elements), matrices
 \code{before} and \code{after} (edges in mm relative to each slot's lower-left
 corner), and the requested \code{slot}, \code{axis} and \code{tolerance}. Input names
 are carried through to the list of plots and to the matrices.
+Use \code{\link[=forma_layout]{forma_layout()}} for a table of original or planned panel edges.
 }
 \description{
 Match the physical edges of a single data panel in a Base R drawing,
@@ -54,9 +55,16 @@ Lattice plot, or ggplot. Combine the returned plots using patchwork's
 \details{
 Allocate equal slots along the matched axis and keep their
 origins aligned. The returned figures are sized in physical units.
-The allocated cells must fit the requested slots. Export with enough
+The allocated cells must fit the requested slots. Up to 0.1 mm is
+allowed for device rounding. Data panels must fit inside their own
+slots on both axes, including any axis left unaligned. Choose a larger
+slot or remove fixed panel dimensions if necessary. Export with enough
 space for patchwork margins, tags and annotations. Re-run alignment if
-changing the output device, font settings or slot dimensions.
+changing the output device, font settings or slot dimensions. A change
+in device name or known raster resolution triggers a warning.
+Matching names cannot verify fonts
+or device settings. For nested layouts, use \code{\link[=check_forma]{check_forma()}} to test
+the final size and \code{\link[=save_forma]{save_forma()}} to protect the output file.
 
 The engine measures and lays out each child at its new viewport size.
 Base formulas and callbacks start with compact margins and axis spacing
