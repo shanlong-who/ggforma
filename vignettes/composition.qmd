@@ -246,7 +246,7 @@ If the device fails to open, the report has no measured output dimensions.
 
 ## Add publication annotations
 
-Give the outer patchwork the complete title and subtitle strings. The example chooses a locally available font that covers the Chinese subtitle. If your system lacks those glyphs, the example uses an English subtitle. Use `font_check()` with the actual title and inspect the `path`, `fallback`, and `missing` columns.
+Give the outer patchwork the complete title and subtitle strings. A system can list a font that the shaping backend cannot open. Check the actual text and inspect the file path, fallback and missing glyphs. The example uses an English subtitle if none of the tested families can draw the Chinese one.
 
 Set `format = "mixed"` for a plotmath expression inside dollar delimiters. Use Markdown or supported inline HTML in the footnote. Set `tag_levels = "A"` for letters or `"1"` for numbers. Add the annotation after combining the plots.
 
@@ -254,7 +254,10 @@ Set `format = "mixed"` for a plotmath expression inside dollar delimiters. Use M
 chinese <- "\u8f66\u91cd\u4e0e\u71c3\u6cb9\u7ecf\u6d4e\u6027"
 families <- c("Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "sans")
 covered <- vapply(families, function(family) {
-  !any(font_check(chinese, family = family, warn = FALSE)$missing)
+  tryCatch({
+    face <- font_check(chinese, family = family, warn = FALSE)
+    nrow(face) > 0L && all(face$family_available & !face$missing & !face$fallback)
+  }, error = function(e) FALSE)
 }, logical(1))
 
 paper_figure <- function(plan) {
@@ -305,7 +308,7 @@ Open the files at the intended publication size. Check that the panels share the
 
 For nested figures, both the width and the height of each cell must fit the requested slot. Try `check_forma(figure, width = 286, height = 135, device = device)` to test a size without keeping a file. A regular `print()` or `ggsave()` can return after a drawing warning with only part of the figure visible. Treat an incomplete-output warning as a failed export. `save_forma()` renders once to a temporary file and moves it into place only after a successful draw and device close. Choose a new filename or explicitly set `overwrite = TRUE` to replace an existing file.
 
-Automatic alignment covers one Base panel, one filling Lattice panel, or one unconstrained ggplot panel per slot. Use ordinary composition for facets, fixed-aspect ggplots and multipanel Base pages. Keep Base and Lattice styling in the original drawing and use patchwork for the arrangement and surrounding annotations.
+Automatic alignment covers one Base panel, one filling Lattice panel, or one unconstrained ggplot panel per slot. An adaptive two-plot row also accepts one fixed-aspect panel beside a flexible companion. Use ordinary composition for facets, multipanel Base pages and fixed tables with custom viewports or graphical parameters. Keep Base and Lattice styling in the original drawing and use patchwork for the arrangement and surrounding annotations.
 
 Radar charts use fixed Cartesian coordinates. Combine them with `ggassemble()`
 or native patchwork operators. The [Radar guide](radar-plots.html) shows a

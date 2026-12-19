@@ -27,6 +27,8 @@ jobs:
           extra-packages: any::V8, any::jsonlite
       - name: Check bilingual Pages output against the source topics
         run: Rscript --vanilla validation/layout-0.3.0/site-check.R docs
+      - name: Verify font selection with an unreadable face
+        run: Rscript --vanilla validation/layout-0.3.0/font-probe.R
       - name: Build the current checkout with vignettes
         id: archive
         shell: bash

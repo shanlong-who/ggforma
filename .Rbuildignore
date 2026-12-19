@@ -1,4 +1,6 @@
 ^_pkgdown\.yml$
+^README\.md$
+^man/figures/(logo|overview|readme-graphics)\.png$
 ^pkgdown$
 ^docs$
 ^Rplots\.pdf$

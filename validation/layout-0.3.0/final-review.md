@@ -1,7 +1,7 @@
 # ggforma 0.3.0 pre-release review
 
 The source integrates the README and figure at `7cc9a97e265e50468b68ff4dfed8b0bfa6f9d9f0`.
-This record covers the Windows review before the push to main.
+This record covers the local review and the follow-up to the first hosted checks.
 It supersedes the [local candidate results](hardening.md).
 
 ## Defects reproduced and corrected
@@ -41,7 +41,7 @@ at 300 dpi remains a limitation of this fixture. The experimental facet
 reader compared 96 edges. Facet alignment remains outside the public API.
 
 Local source archive SHA-256
-`05D951FC23936F0A0E918099306159B518F06B23D43C0C8FE9D8A1DD1E6E5380`.
+`650E0EE5679425C4F3A5B53B5880E8C2DCCC0A49EFEC8674D0203A49E7D4798D`.
 Rebuilding the archive can change its metadata.
 
 ## Website checks
@@ -60,6 +60,23 @@ both languages at 390 and 1,280 CSS pixels, including the comparison,
 filtering, function lookup and the manual fallback for copying code.
 The site build emitted a Fontconfig initialization message. The package
 check did not report a warning.
+
+## Hosted follow-up
+
+In the [first run](https://github.com/shanlong-who/ggforma/actions/runs/50441271710)
+Windows and Ubuntu passed with release R. On macOS, FreeType could not
+open a system-reported PingFang face during vignette rebuilding. The
+composition example and homepage download now probe readable glyphs
+before selecting Chinese. The [font selection test](font-probe.R)
+simulates an unreadable face, substitution, missing glyphs and a valid
+font. The fallback uses English when no candidate qualifies.
+
+Ubuntu R 4.3.0 passed all 2,786 expectations but reported a 5.5 MB
+installation. The strict CI gate rejected this size note. The repository
+README and its three figures now stay out of the installed package while
+remaining in the repository and available to the website builder.
+The local source archive decreased from 3,976,766 to 1,980,160 bytes.
+The gate still requires a clean package check and zero skipped tests.
 
 The local checks exclude physical phones, RStudio pane interactions,
 the PDF reference manual, CRAN submission checks and hosted runners.

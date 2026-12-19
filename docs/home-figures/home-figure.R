@@ -17,7 +17,13 @@ fills <- setNames(pal[c(7, 6, 2, 4)], dimnames(counts)$Eye)
 stopifnot(!anyNA(fills))
 available <- system_fonts()$family
 candidate <- intersect(c("Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC"), available)
-if (!length(candidate)) message("Drawing English only. Install a Simplified Chinese font for the second figure.")
+candidate <- Filter(function(family) {
+  tryCatch({
+    face <- font_check(c(terms$label, "眼睛颜色"), family, warn = FALSE)
+    nrow(face) > 0L && all(face$family_available & !face$missing & !face$fallback)
+  }, error = function(e) FALSE)
+}, candidate)
+if (!length(candidate)) message("Drawing English only. Choose a readable Simplified Chinese font for the second figure.")
 base <- ggmosaic(counts, shade = "category", category = "Eye", highlighting_fill = fills,
                  gap = 0, label = NULL, labeling = "none", border = "white", linewidth = .65)
 for (lang in c("en", if (length(candidate)) "zh")) {
