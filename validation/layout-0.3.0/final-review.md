@@ -40,13 +40,25 @@ was below 0.003436 mm. The PNG alignment spread of up to 0.338667 mm
 at 300 dpi remains a limitation of this fixture. The experimental facet
 reader compared 96 edges. Facet alignment remains outside the public API.
 
-Local source archive SHA-256
+Local pre-release build SHA-256
 `650E0EE5679425C4F3A5B53B5880E8C2DCCC0A49EFEC8674D0203A49E7D4798D`.
 Rebuilding the archive can change its metadata.
 
+## Published package
+
+Tag `v0.3.0` points to `e380f39727d1785a4b5a53e190e0f225e20109fe`.
+The [Release](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0)
+uses the shared source package from the [four CI checks](https://github.com/shanlong-who/ggforma/actions/runs/50451678341).
+The SHA-256 of `ggforma_0.3.0.tar.gz` is
+`ff9249d77854631d2f0244b143c3520c1bfa1ca50e405f25e7ed4d1be0618b38`.
+It matches all four check artifacts and the public download.
+The downloaded package installed with nine vignettes. Both the archive
+and tag installations rendered a three-engine SVG with matching edges.
+
 ## Website checks
 
-The site uses installation from main. No 0.3.0 release tag is required.
+The pre-release site used installation from main. The public installation
+guide now uses the [v0.3.0 tag](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0).
 The [website check](site-check.R) validates the generated site with
 `Rscript --vanilla validation/layout-0.3.0/site-check.R docs`.
 It checked 110 pages, 4,621 local references including 862 fragments,

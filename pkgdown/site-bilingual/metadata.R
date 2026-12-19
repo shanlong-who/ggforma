@@ -1,6 +1,6 @@
 update_site_metadata <- function(site, examples) {
   version <- site_version()
-  url <- source_url()
+  url <- release_url()
   archive <- archive_name()
   install <- if (candidate) c("## Installation", "",
     paste0("ggforma ", version, " is a local candidate and requires R 4.3.0 or later."),
@@ -8,10 +8,14 @@ update_site_metadata <- function(site, examples) {
     "Install the dependencies first and run this command in the download folder.", "",
     "```r", paste0('install.packages("', archive, '", repos = NULL, type = "source")'),
     "```", "") else c("## Installation", "",
-    paste0("ggforma ", version, " requires R 4.3.0 or later. Install from [GitHub](", url, ")."),
+    paste0("Use R 4.3.0 or later. Install [ggforma ", version, "](", url, ") from its GitHub tag."),
     "", "```r", source_install(), "```", "",
     "Optional dependencies for composition and export examples", "",
-    "```r", example_install(), "```", "")
+    "```r", example_install(), "```", "",
+    paste0("For the prebuilt vignettes, download [", archive, "](", asset_url(archive), ") ",
+           "and compare its SHA-256 with [SHA256SUMS.txt](", asset_url("SHA256SUMS.txt"), ")."),
+    "With the dependencies installed, run this in the download directory.", "",
+    "```r", archive_install(), "```", "")
   for (name in c("index.md", "llms.txt")) {
     path <- file.path(site, name)
     text <- readLines(path, encoding = "UTF-8", warn = FALSE)

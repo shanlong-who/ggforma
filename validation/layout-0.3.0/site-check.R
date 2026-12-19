@@ -12,10 +12,20 @@ if (length(args) == 2L) {
   copies <- c(archive, file.path(site, "downloads", basename(archive)))
   stopifnot(all(file.exists(copies)), length(unique(tools::md5sum(copies))) == 1L)
 } else {
-  for (path in c("technical.html", "zh/technical.html", "llms.txt", "index.md")) {
-    content <- readLines(file.path(site, path), encoding = "UTF-8", warn = FALSE)
-    stopifnot(any(grepl("shanlong-who/ggforma@main", content, fixed = TRUE)),
-              !any(grepl(paste0("releases/tag/v", version), content, fixed = TRUE)))
+  tag <- paste0("v", version)
+  install <- paste0("shanlong-who/ggforma@", tag)
+  release <- "https://github.com/shanlong-who/ggforma/releases/"
+  download <- paste0(release, "download/", tag, "/")
+  links <- c(paste0(release, "tag/", tag), paste0(download, "ggforma_", version, ".tar.gz"),
+             paste0(download, "SHA256SUMS.txt"))
+  for (path in c("technical.html", "zh/technical.html", "llms.txt", "index.md", "search.json", "README.md")) {
+    file <- if (path == "README.md") path else file.path(site, path)
+    content <- readLines(file, encoding = "UTF-8", warn = FALSE)
+    stopifnot(any(grepl(install, content, fixed = TRUE)),
+              !any(grepl("shanlong-who/ggforma@main", content, fixed = TRUE)))
+    if (path != "search.json") {
+      for (url in links) stopifnot(any(grepl(url, content, fixed = TRUE)))
+    }
   }
 }
 pages <- list.files(site, recursive = TRUE, pattern = "[.]html$")
@@ -49,6 +59,10 @@ for (page in pages) {
             resolve(file.path(dir, xml_attr(switch, "href"))) == resolve(file.path(site, other)),
             length(xml_find_all(d, "//img[not(@alt)]")) == 0L,
             length(xml_find_all(d, "//h1")) == 1L)
+  if (length(args) == 1L) {
+    footer <- xml_find_all(d, "//footer[@class='sitefoot']//small/a")
+    if (length(footer)) stopifnot(identical(xml_attr(footer, "href"), paste0(release, "tag/", tag)))
+  }
   refs <- c(xml_attr(xml_find_all(d, "//a[@href] | //link[@href]"), "href"),
             xml_attr(xml_find_all(d, "//*[@src]"), "src"))
   for (ref in refs[!grepl("^([a-zA-Z]+:|//)", refs)]) {

@@ -19,11 +19,11 @@ frequencies, and styled text with a vector equation.
 
 ## Installation
 
-ggforma 0.3.0 requires R 4.3.0 or later. Install from [GitHub](https://github.com/shanlong-who/ggforma/tree/main).
+Use R 4.3.0 or later. Install [ggforma 0.3.0](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0) from its GitHub tag.
 
 ```r
-install.packages("remotes")
-remotes::install_github("shanlong-who/ggforma@main", upgrade = "never")
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("shanlong-who/ggforma@v0.3.0", upgrade = "never")
 packageVersion("ggforma")
 ```
 
@@ -31,6 +31,13 @@ Optional dependencies for composition and export examples
 
 ```r
 install.packages(c("gridGraphics", "lattice", "ragg", "svglite"))
+```
+
+For the prebuilt vignettes, download [ggforma_0.3.0.tar.gz](https://github.com/shanlong-who/ggforma/releases/download/v0.3.0/ggforma_0.3.0.tar.gz) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/shanlong-who/ggforma/releases/download/v0.3.0/SHA256SUMS.txt).
+With the dependencies installed, run this in the download directory.
+
+```r
+install.packages("ggforma_0.3.0.tar.gz", repos = NULL, type = "source")
 ```
 
 ## Start with an ordinary ggplot

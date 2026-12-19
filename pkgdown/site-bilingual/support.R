@@ -3,7 +3,7 @@ installation_section <- function(lang) {
   pick <- function(en, cn) if (zh) cn else en
   version <- site_version()
   archive <- archive_name()
-  command <- paste0('install.packages("', archive, '", repos = NULL, type = "source")')
+  command <- archive_install()
   if (candidate) {
     path <- paste0(pick("", "../"), "downloads/", archive)
     return(paste0('<div class="section level2"><h2 id="installation">', pick("Installation", "安装"),
@@ -18,13 +18,21 @@ installation_section <- function(lang) {
       pick("Latest public GitHub release", "查看已发布的 GitHub 版本"), '</a></p></div>'))
   }
   paste0('<div class="section level2"><h2 id="installation">', pick("Installation", "安装"),
-    '</h2><p>', pick("Use R 4.3.0 or later. These guides use ggforma ", "需要 R 4.3.0 或更高版本。本站教程使用 ggforma "),
-    version, pick(" from the ", "，请从 "), '<a href="', source_url(), '">',
-    pick("GitHub main branch", "GitHub 主分支"), '</a>', pick(".", " 安装。"),
+    '</h2><p>', pick("Use R 4.3.0 or later. Install ", "需要 R 4.3.0 或更高版本。以下命令安装本站教程使用的 "),
+    '<a href="', release_url(), '">ggforma ', version, '</a>',
+    pick(" from its GitHub tag to reproduce these examples.", " 正式版。"),
     '</p><pre><code>', html_escape(paste(source_install(), collapse = "\n")), '</code></pre><p>',
     pick("For the Base R, lattice, PNG and SVG examples, install these optional packages.",
          "如需运行 Base R、lattice 拼图和 PNG、SVG 导出示例，请安装以下可选依赖包。"),
-    '</p><pre><code>', example_install(), '</code></pre></div>')
+    '</p><pre><code>', example_install(), '</code></pre><h3>',
+    pick("Install from the checked source package", "从已验证的源码包安装"), '</h3><p>',
+    pick("For the prebuilt vignettes, download ", "如需随包附带的完整教程，请下载 "),
+    '<a href="', asset_url(archive), '">', archive, '</a>',
+    pick(" and compare its SHA-256 with ", "，并将文件的 SHA-256 与 "),
+    '<a href="', asset_url("SHA256SUMS.txt"), '">SHA256SUMS.txt</a>',
+    pick(". With the dependencies installed, run this in the download directory.",
+         " 中的值核对。安装好依赖包后，在下载目录中运行以下命令。"),
+    '</p><pre><code>', html_escape(command), '</code></pre></div>')
 }
 
 update_english_support <- function(site) {
@@ -44,7 +52,7 @@ update_english_support <- function(site) {
     stop("Rebuild the English changelog for ggforma ", site_version(), ".", call. = FALSE)
   }
   destination <- "../technical.html#installation"
-  label <- if (candidate) "Install the local candidate" else "Install from GitHub"
+  label <- if (candidate) "Install the local candidate" else paste("Install ggforma", site_version())
   links <- paste0('<p class="release-links"><a href="', destination, '">', label,
                   '</a> · <a href="../articles/composition.html#checked-export">',
                   'Check a layout and export a figure</a></p>')
@@ -116,7 +124,7 @@ build_support_pages <- function(site) {
   write_shell(site, "zh/news/index.html", "zh", "版本动态", paste0('<h1>版本动态</h1><h2>ggforma ', site_version(),
     if (candidate) " 本地候选版", '</h2>',
     '<p><a href="', "../technical.html#installation", '">',
-    if (candidate) "安装本地候选版" else "从 GitHub 安装",
+    if (candidate) "安装本地候选版" else paste("安装 ggforma", site_version()),
     '</a> · <a href="../articles/composition.html#checked-export">检查布局并导出</a></p>',
     '<ul><li>用 <a href="../reference/forma_layout.html">forma_layout()</a> 查看对齐前后的位置，或查看最终页面上各个绘图区的边界和尺寸。</li>',
     '<li><a href="../reference/save_forma.html">check_forma() 和 save_forma()</a> 支持 details = TRUE，可生成包含图形设备、求解结果和诊断信息的报告。绘制失败时可查看已完成部分的测量结果。</li>',

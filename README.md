@@ -8,12 +8,12 @@ Add multilingual text and equations to ggplot2 charts, then align them with Base
 
 ## Installation
 
-Use R 4.3.0 or later. The layout reports in these examples require
-ggforma 0.3.0. Install the current source from GitHub.
+Use R 4.3.0 or later. Install [ggforma 0.3.0](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0)
+from its GitHub tag to reproduce these examples.
 
 ```r
-# install.packages("remotes")
-remotes::install_github("shanlong-who/ggforma@main", upgrade = "never")
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("shanlong-who/ggforma@v0.3.0", upgrade = "never")
 packageVersion("ggforma")
 ```
 
@@ -24,10 +24,13 @@ packages used for Base R capture, Lattice, PNG and SVG.
 install.packages(c("gridGraphics", "lattice", "ragg", "svglite"))
 ```
 
-If you already have the source archive and its dependencies, run
-`install.packages("ggforma_0.3.0.tar.gz", repos = NULL, type = "source")`
-from the download directory. The [0.2.2 release](https://github.com/shanlong-who/ggforma/releases/tag/v0.2.2)
-remains available for earlier projects.
+For the prebuilt vignettes, download the checked [R source package](https://github.com/shanlong-who/ggforma/releases/download/v0.3.0/ggforma_0.3.0.tar.gz)
+and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/shanlong-who/ggforma/releases/download/v0.3.0/SHA256SUMS.txt).
+With the dependencies installed, run this in the download directory.
+
+```r
+install.packages("ggforma_0.3.0.tar.gz", repos = NULL, type = "source")
+```
 
 ## Start with an ordinary ggplot
 

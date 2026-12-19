@@ -4,9 +4,12 @@
 library(xml2)
 
 site_version <- function() read.dcf("DESCRIPTION", fields = "Version")[[1L]]
-source_url <- function() "https://github.com/shanlong-who/ggforma/tree/main"
-source_install <- function() c('install.packages("remotes")',
-  'remotes::install_github("shanlong-who/ggforma@main", upgrade = "never")',
+release_tag <- function() paste0("v", site_version())
+release_url <- function() paste0("https://github.com/shanlong-who/ggforma/releases/tag/", release_tag())
+asset_url <- function(file) paste0("https://github.com/shanlong-who/ggforma/releases/download/", release_tag(), "/", file)
+archive_install <- function() paste0('install.packages("', archive_name(), '", repos = NULL, type = "source")')
+source_install <- function() c('if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")',
+  paste0('remotes::install_github("shanlong-who/ggforma@', release_tag(), '", upgrade = "never")'),
   'packageVersion("ggforma")')
 example_install <- function() 'install.packages(c("gridGraphics", "lattice", "ragg", "svglite"))'
 archive_name <- function() paste0("ggforma_", site_version(), ".tar.gz")
@@ -49,8 +52,8 @@ render_shell <- function(site, target, lang, title, body, active = "", candidate
   pick <- function(en, cn) if (zh) cn else en
   en.url <- paste0(root, sub("^zh/", "", target))
   zh.url <- paste0(root, "zh/", sub("^zh/", "", target))
-  badge.url <- if (candidate) paste0(local, "technical.html#installation") else source_url()
-  badge.label <- if (candidate) pick("local candidate", "本地候选版") else pick("GitHub source", "GitHub 源码")
+  badge.url <- if (candidate) paste0(local, "technical.html#installation") else release_url()
+  badge.label <- if (candidate) pick("local candidate", "本地候选版") else pick("GitHub release", "GitHub 发布版")
   text <- paste0('<!doctype html><html lang="', pick("en", "zh-CN"), '"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>', html_escape(title), ' · ggforma</title>',
     '<link rel="alternate" hreflang="en" href="', en.url, '"><link rel="alternate" hreflang="zh-CN" href="', zh.url, '">',
