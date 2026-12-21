@@ -16,7 +16,9 @@ if (length(args) == 2L) {
   install <- paste0("shanlong-who/ggforma@", tag)
   release <- "https://github.com/shanlong-who/ggforma/releases/"
   download <- paste0(release, "download/", tag, "/")
-  links <- c(paste0(release, "tag/", tag), paste0(download, "ggforma_", version, ".tar.gz"),
+  cran <- "https://CRAN.R-project.org/package=ggforma"
+  command <- 'install.packages("ggforma")'
+  links <- c(cran, paste0(release, "tag/", tag), paste0(download, "ggforma_", version, ".tar.gz"),
              paste0(download, "SHA256SUMS.txt"))
   for (path in c("technical.html", "zh/technical.html", "llms.txt", "index.md", "search.json", "README.md")) {
     file <- if (path == "README.md") path else file.path(site, path)
@@ -24,6 +26,8 @@ if (length(args) == 2L) {
     stopifnot(any(grepl(install, content, fixed = TRUE)),
               !any(grepl("shanlong-who/ggforma@main", content, fixed = TRUE)))
     if (path != "search.json") {
+      stopifnot(any(grepl(command, content, fixed = TRUE)),
+                any(grepl("CRAN 0.1.0", content, fixed = TRUE)))
       for (url in links) stopifnot(any(grepl(url, content, fixed = TRUE)))
     }
   }
@@ -81,6 +85,21 @@ for (page in pages) {
 }
 topics <- sub("[.]Rd$", ".html", list.files("man", pattern = "[.]Rd$"))
 for (prefix in c("", "zh/")) {
+  if (length(args) == 1L) {
+    home <- docs[[paste0(prefix, "index.html")]]
+    pair <- xml_find_all(home, "//div[@class='release-pair']/a")
+    stopifnot(identical(xml_attr(pair, "href"), c(cran, paste0(release, "tag/", tag))))
+    tech <- docs[[paste0(prefix, "technical.html")]]
+    first <- xml_find_first(tech, "//*[@id='cran-install']/following-sibling::pre[1]")
+    second <- xml_find_first(tech, "//*[@id='github-install']/following-sibling::pre[1]")
+    stopifnot(identical(xml_text(first), command), grepl(install, xml_text(second), fixed = TRUE))
+    for (guide in c("composition", "radar-plots")) {
+      page <- docs[[paste0(prefix, "articles/", guide, ".html")]]
+      note <- xml_find_all(page, "//aside[@class='version-note']/a")
+      stopifnot(length(note) == 2L, xml_attr(note[1], "href") == cran,
+                endsWith(xml_attr(note[2], "href"), "technical.html#github-install"))
+    }
+  }
   ref <- paste0(prefix, "reference/")
   stopifnot(setequal(list.files(file.path(site, ref), pattern = "[.]html$"), c(topics, "index.html")))
   finder <- xml_find_all(docs[[paste0(ref, "index.html")]], "//li[@data-key]")

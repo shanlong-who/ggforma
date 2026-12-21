@@ -1,6 +1,10 @@
 # ggforma <img src="man/figures/logo.png" align="right" width="104" alt="The ggforma double-cat hex logo" />
 
-Add multilingual text and equations to ggplot2 charts, then align them with Base R and Lattice graphics.
+[![CRAN 0.1.0](https://img.shields.io/badge/CRAN-0.1.0-087F83)](https://CRAN.R-project.org/package=ggforma)
+[![GitHub 0.3.0](https://img.shields.io/badge/GitHub-0.3.0-27649B)](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0)
+
+Draw mosaic, pie and donut charts with multilingual labels and equations in ggplot2.
+The GitHub release also aligns plots from Base R, lattice and ggplot2.
 
 [Gallery](https://shanlong-who.github.io/ggforma/gallery/index.html) · [中文图廊](https://shanlong-who.github.io/ggforma/zh/gallery/index.html) · [Getting started](https://shanlong-who.github.io/ggforma/articles/ggforma.html) · [Function reference](https://shanlong-who.github.io/ggforma/reference/index.html)
 
@@ -8,8 +12,22 @@ Add multilingual text and equations to ggplot2 charts, then align them with Base
 
 ## Installation
 
-Use R 4.3.0 or later. Install [ggforma 0.3.0](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0)
-from its GitHub tag to reproduce these examples.
+Use R 4.3.0 or later. Choose one version.
+
+### CRAN 0.1.0
+
+Install [ggforma from CRAN](https://CRAN.R-project.org/package=ggforma) for mosaic,
+pie and donut charts, themes, translations and mathematical annotations.
+
+```r
+install.packages("ggforma")
+```
+
+### GitHub 0.3.0
+
+For radar charts, cross-system alignment, layout reports and checked exports,
+install [ggforma 0.3.0](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0).
+The full website and the examples below cover this version.
 
 ```r
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")

@@ -4,6 +4,8 @@
 library(xml2)
 
 site_version <- function() read.dcf("DESCRIPTION", fields = "Version")[[1L]]
+cran_url <- function() "https://CRAN.R-project.org/package=ggforma"
+cran_label <- function() "CRAN 0.1.0"
 release_tag <- function() paste0("v", site_version())
 release_url <- function() paste0("https://github.com/shanlong-who/ggforma/releases/tag/", release_tag())
 asset_url <- function(file) paste0("https://github.com/shanlong-who/ggforma/releases/download/", release_tag(), "/", file)
@@ -38,10 +40,21 @@ site_navigation <- function(target, lang, active, candidate) {
   items <- paste0('<a href="', local, pages, '"',
                   ifelse(keys == active, ' aria-current="page"', ''), '>', labels, '</a>', collapse = "")
   badge <- if (candidate) pick("candidate", "候选版") else "GitHub"
+  page <- sub("^zh/", "", target)
+  github_only <- page %in% c("articles/composition.html", "articles/radar-plots.html",
+    paste0("reference/", c("align_forma", "as_forma", "forma_layout", "geom_radar",
+      "geom_radar_band", "geom_radar_grid", "ggassemble", "ggplus", "ggradar",
+      "radar_spec", "save_forma"), ".html"))
+  notice <- if (!candidate && github_only) paste0(
+    '<aside class="version-note">', pick("Using ", "已安装 "), '<a href="', cran_url(), '">',
+    cran_label(), '</a>', pick("? For this page, ", "？本页功能需要 "),
+    '<a href="', local, 'technical.html#github-install">',
+    pick("install the GitHub release", "安装 GitHub 版"), ' ', site_version(), '</a>',
+    pick(".", "。"), '</aside>')
   paste0('<header class="mast"><div class="mast-inner"><a class="brand" href="', local, 'index.html"><img width="52" height="52" alt="" src="', root, 'logo.png">ggforma</a>',
     '<a class="version" href="', local, 'news/index.html">', site_version(), ' · ', badge, '</a><nav aria-label="', pick("Site navigation", "网站导航"), '">', items,
     '</nav><a class="switch" data-language-switch href="', root, other, '" hreflang="', pick("zh-CN", "en"),
-    '" lang="', pick("zh-CN", "en"), '">', pick("简体中文", "English"), '</a></div></header>')
+    '" lang="', pick("zh-CN", "en"), '">', pick("简体中文", "English"), '</a></div></header>', notice)
 }
 
 render_shell <- function(site, target, lang, title, body, active = "", candidate = FALSE) {

@@ -17,8 +17,8 @@ build_home_pages <- function(site) {
     root <- pick("", "../")
     title <- pick("Statistical graphics and multilingual typography for R", "R 统计图形与多语言排版")
     heading <- pick("Statistical graphics<br><em>across languages</em>", "统计图形与<br><em>多语言排版</em>")
-    intro <- pick("Align data panels across Base R, lattice and ggplot2. Combine charts, multilingual text and equations in a single publication figure.",
-                  "在 R 中对齐 Base R、lattice 和 ggplot2 的绘图区，把统计图、多语言文字和公式排进同一张图。")
+    intro <- pick("Draw mosaic and donut charts with multilingual labels and equations. The GitHub release also aligns plots from Base R, lattice and ggplot2.",
+                  "绘制马赛克图和环形图，排版多语言标签与公式。GitHub 版还可以对齐 Base R、lattice 和 ggplot2 的绘图区。")
     question <- pick("Here are 592 students, grouped by hair and eye colour. Which hair-colour group has the highest share of blue eyes?",
                   "图中有 592 名学生，每一列代表一种发色。哪种发色的学生中，蓝眼睛所占的比例最高？")
     explain <- pick("Blond hair. Of 127 blond students, 94 had blue eyes (74%). The height of the blue tile gives the share within that column. The column width tells you how many students had that hair colour.",
@@ -48,7 +48,10 @@ build_home_pages <- function(site) {
       '</span><h1>', heading, '</h1><p>', intro, '</p>',
       '<div class="actions"><a href="articles/ggforma.html" class="primary">',
       pick("Get started", "快速上手"), ' →</a><a class="secondary" href="technical.html#installation">',
-      pick("Install ggforma", "安装 ggforma"), '</a></div></div>',
+      pick("Install ggforma", "安装 ggforma"), '</a></div>',
+      if (!candidate) paste0('<div class="release-pair"><a href="', cran_url(), '">', cran_label(),
+        ' ↗</a><a href="', release_url(), '">GitHub ', site_version(), ' ↗</a></div>'),
+      '</div>',
       '<figure class="showcase"><div class="show-title"><strong>',
       pick("Three engines, one scale", "三种绘图系统，同一把标尺"), '</strong></div>',
       '<fieldset class="comparison"><legend class="sr-only">', pick("Compare the layouts", "比较对齐方式"), '</legend>',

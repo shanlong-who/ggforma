@@ -1,21 +1,18 @@
 update_site_metadata <- function(site, examples) {
   version <- site_version()
-  url <- release_url()
   archive <- archive_name()
   install <- if (candidate) c("## Installation", "",
     paste0("ggforma ", version, " is a local candidate and requires R 4.3.0 or later."),
     "", paste0("Download the [checked source package](downloads/", archive, ")."),
     "Install the dependencies first and run this command in the download folder.", "",
     "```r", paste0('install.packages("', archive, '", repos = NULL, type = "source")'),
-    "```", "") else c("## Installation", "",
-    paste0("Use R 4.3.0 or later. Install [ggforma ", version, "](", url, ") from its GitHub tag."),
-    "", "```r", source_install(), "```", "",
-    "Optional dependencies for composition and export examples", "",
-    "```r", example_install(), "```", "",
-    paste0("For the prebuilt vignettes, download [", archive, "](", asset_url(archive), ") ",
-           "and compare its SHA-256 with [SHA256SUMS.txt](", asset_url("SHA256SUMS.txt"), ")."),
-    "With the dependencies installed, run this in the download directory.", "",
-    "```r", archive_install(), "```", "")
+    "```", "") else {
+      readme <- readLines("README.md", encoding = "UTF-8")
+      first <- match("## Installation", readme)
+      next_heading <- which(seq_along(readme) > first & startsWith(readme, "## "))[1L]
+      stopifnot(!anyNA(c(first, next_heading)))
+      readme[seq.int(first, next_heading - 1L)]
+    }
   for (name in c("index.md", "llms.txt")) {
     path <- file.path(site, name)
     text <- readLines(path, encoding = "UTF-8", warn = FALSE)
@@ -67,6 +64,10 @@ update_site_metadata <- function(site, examples) {
       ids[[page]] <- xml2::xml_attr(xml2::xml_find_all(doc, "//*[@id]"), "id")
     }
     rows[[i]]$path <- page
+    if (page == "/technical.html" && !candidate) {
+      if (identical(rows[[i]]$what, cran_label())) rows[[i]]$id <- "cran-install"
+      if (identical(rows[[i]]$what, paste("GitHub", version))) rows[[i]]$id <- "github-install"
+    }
     if (!isTRUE(rows[[i]]$id %in% ids[[page]])) rows[[i]]$id <- ""
   }
   jsonlite::write_json(rows, search, auto_unbox = TRUE, na = "null")
