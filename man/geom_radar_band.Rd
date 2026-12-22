@@ -50,7 +50,9 @@ bounds <- data.frame(axis = c("Coverage", "Testing", "Response"),
                      lower = c(50, 40, 62), upper = c(74, 82, 90))
 spec <- radar_spec(bounds$axis, c(0, 100))
 ggplot2::ggplot(bounds, ggplot2::aes(axis = axis, lower = lower, upper = upper, group = 1)) +
-  geom_radar_band(spec = spec) + geom_radar_grid(spec) + ggplot2::coord_fixed()
+  geom_radar_band(spec = spec) + geom_radar_grid(spec) +
+  ggplot2::coord_fixed(xlim = c(-1.5, 1.5), ylim = c(-0.9, 1.35)) +
+  ggplot2::theme_void()
 }
 \seealso{
 \code{\link[=ggradar]{ggradar()}}, \code{\link[=geom_radar_grid]{geom_radar_grid()}}

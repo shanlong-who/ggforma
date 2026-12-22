@@ -52,10 +52,12 @@ stat_mosaic(
 ggplot2::ggplot(d) +
   geom_mosaic(ggplot2::aes(weight = Freq, fill = ggplot2::after_stat(residual)),
               vars = c(Class, Sex, Age)) +
-  ggplot2::facet_wrap(~ Survived) + ggplot2::coord_fixed()
-ggplot2::ggplot(d, ggplot2::aes(weight = Freq)) +
+  ggplot2::facet_wrap(~ Survived) + ggplot2::coord_fixed()</code></pre>
+<a class="plot-link" href="../../reference/geom_mosaic-1.png"><img src="../../reference/geom_mosaic-1.png" width="700" loading="lazy" alt="按生还情况分面的泰坦尼克号乘客马赛克图，颜色表示残差。"></a>
+<pre><code>ggplot2::ggplot(d, ggplot2::aes(weight = Freq)) +
   stat_mosaic(ggplot2::aes(x = ggplot2::after_stat(label_x),
                            y = ggplot2::after_stat(label_y),
                            label = ggplot2::after_stat(observed)),
               vars = c(Class, Sex), geom = "text") +
-  ggplot2::coord_fixed()</code></pre><p><a href="../../reference/geom_mosaic.html">查看完整英文文档</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0">0.3.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>
+  ggplot2::coord_fixed()</code></pre>
+<a class="plot-link" href="../../reference/geom_mosaic-2.png"><img src="../../reference/geom_mosaic-2.png" width="700" loading="lazy" alt="各舱位和性别组合的人数标在对应图块的中心。"></a><p><a href="../../reference/geom_mosaic.html">查看完整英文文档</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0">0.3.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

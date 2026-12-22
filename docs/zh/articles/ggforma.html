@@ -13,7 +13,7 @@ p.cars &lt;- ggplot(cars, aes(wt, mpg, colour = cylinders)) +
   theme_forma(preset = "report", grid = "y")
 p.cars
 </code></pre>
-<p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-1-1.png" alt="汽车重量与每加仑行驶里程的散点图，颜色区分汽缸数。"></p>
+<p><a href="../../articles/ggforma_files/figure-html/unnamed-chunk-1-1.png" class="plot-link"><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-1-1.png" alt="汽车重量与每加仑行驶里程的散点图，颜色区分汽缸数。"></a></p>
 <p>设置 <code>panel = "framed"</code> 可给分面加边框。期刊图可在实际栏宽下试用 <code>preset = "journal"</code>，幻灯片则在最终尺寸下试用 <code>preset = "presentation"</code>。使用深色背景时，主题和颜色标度都选 <code>mode = "dark"</code>。黑白印刷可用 <code>medium = "greyscale"</code>，并搭配不同点形、线型或直接标注，方便读者区分类别。</p>
 <h2>绘制环形图和马赛克图</h2>
 <p>可以把分类代码留给 R，把中文名称留给读者。ggforma 按原始代码分组和计算，再换上标签。即使两个类别恰好同名，人数也会分开计算。</p>
@@ -24,14 +24,14 @@ dict &lt;- data.frame(variable = "site", id = c("N", "S"),
 ggpie(trips, "site", "visits", hole = 0.4, lang = "en", dictionary = dict) +
   labs(title = "Visits by site")
 </code></pre>
-<p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-2-1.png" alt="根据访问次数绘制的环形图，北区占 60%，南区占 40%。"></p>
+<p><a href="../../articles/ggforma_files/figure-html/unnamed-chunk-2-1.png" class="plot-link"><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-2-1.png" alt="根据访问次数绘制的环形图，北区占 60%，南区占 40%。"></a></p>
 <p>有多个分类维度时，可以用矩形划分展示构成。间距为零时，每个矩形的面积占比等于其观测频数占比。下图采用二维独立性模型，Pearson 残差的正负和大小分别表示偏差的方向和程度。</p>
 <pre><code class="language-r">
 eye &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
 ggmosaic(eye, shade = "bands", hierarchy = TRUE) +
   labs(title = "Hair colour and eye colour")
 </code></pre>
-<p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-3-1.png" alt="发色与眼睛颜色的马赛克图，以正负残差色带表示相对独立性模型的偏差。"></p>
+<p><a href="../../articles/ggforma_files/figure-html/unnamed-chunk-3-1.png" class="plot-link"><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-3-1.png" alt="发色与眼睛颜色的马赛克图，以正负残差色带表示相对独立性模型的偏差。"></a></p>
 <p><code>mosaic_layout(eye)$cells</code> 保存所有单元格的统计量，包括空间不足以放置标签的单元格。如果抽样设计中存在不可能出现的组合，应另行声明为结构性零值。对于调查抽样权重，使用描述性模式。</p>
 <p>下例按院系分组，分别比较男女申请者的录取情况。模型假定在同一院系内，录取结果与性别独立。颜色可以提示哪些组合偏离预期。要判断差异是否有统计学意义，还需考虑抽样方式并选择合适的检验。</p>
 <pre><code class="language-r">
@@ -100,7 +100,7 @@ p.label &lt;- p.cars +
   annotate_markup(4.5, 30, "**Mean** $bar(x)$", format = "mixed")
 p.label
 </code></pre>
-<p><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-7-1.png" alt="汽车散点图的标题和图中标注同时显示加粗文字与样本均值公式。"></p>
+<p><a href="../../articles/ggforma_files/figure-html/unnamed-chunk-7-1.png" class="plot-link"><img src="../../articles/ggforma_files/figure-html/unnamed-chunk-7-1.png" alt="汽车散点图的标题和图中标注同时显示加粗文字与样本均值公式。"></a></p>
 <h2>检查字体和图形设备</h2>
 <p>把图上实际要写的文字传给 <a href="../reference/font_check.html"><code>font_check()</code></a>。结果中每行对应一个字形，还列出了字体文件和它在字体集中的位置。如果字形编号是 0，或 <code>missing</code> 为真，请换一种含有该字的字体。同样选 <code>sans</code>，不同电脑也可能用到不同字体；中文和日文还要留意地区字形。</p>
 <pre><code class="language-r">

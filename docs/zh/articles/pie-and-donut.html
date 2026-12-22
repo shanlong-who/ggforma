@@ -7,12 +7,12 @@ orders &lt;- data.frame(kind = c("Walk", "Cycle", "Rail"), trips = c(24, 36, 40)
 colours &lt;- setNames(forma_palette(5)[c(2, 3, 4)], orders$kind)
 ggpie(orders, "kind", "trips", label = "percent", .legend = TRUE, palette = colours)
 </code></pre>
-<p><img src="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-1-1.png" alt="出行方式中步行占 24%，骑车占 36%，铁路占 40%。"></p>
+<p><a href="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-1-1.png" class="plot-link"><img src="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-1-1.png" alt="出行方式中步行占 24%，骑车占 36%，铁路占 40%。"></a></p>
 <pre><code class="language-r">
 ggpie(orders, "kind", "trips", hole = 0.55, center_label = "100 trips",
       label = "percent", .legend = TRUE, palette = colours)
 </code></pre>
-<p><img src="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-1-2.png" alt="同一数据绘制的环形图，中心注明共 100 次出行。"></p>
+<p><a href="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-1-2.png" class="plot-link"><img src="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-1-2.png" alt="同一数据绘制的环形图，中心注明共 100 次出行。"></a></p>
 <h2>在同一面板中绘制多个饼图</h2>
 <p><a href="../reference/geom_pie.html"><code>geom_pie()</code></a> 在每个面板内分别按圆心计算各自的构成。半径使用数据坐标单位，请用 <code>coord_fixed()</code> 让两轴单位具有相同的物理长度。<a href="../reference/geom_pie.html"><code>stat_pie()</code></a> 将同一批扇区统计量提供给其他几何图层。下例的文字图层直接使用统计变换生成的位置和百分比标签。</p>
 <pre><code class="language-r">
@@ -24,5 +24,5 @@ ggplot(travel, aes(slice = kind, weight = trips, x0 = centre)) +
            r0 = 0.25, size = 3) +
   scale_fill_manual(values = colours) + coord_fixed() + theme_void()
 </code></pre>
-<p><img src="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-2-1.png" alt="两个圆心各自计算三种出行方式的构成比，使用相同的类别颜色。"></p>
+<p><a href="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-2-1.png" class="plot-link"><img src="../../articles/pie-and-donut_files/figure-html/unnamed-chunk-2-1.png" alt="两个圆心各自计算三种出行方式的构成比，使用相同的类别颜色。"></a></p>
 <p>零权重扇区的角度为零；每个饼图都需要正的总权重。绘图前请核查缺失类别、负权重以及无穷大和缺失等非有限权重。标签较密时，可改看图例、设置 <code>min_fraction</code>，或使用 <a href="../reference/geom_pie_label.html"><code>geom_pie_label()</code></a> 按图形设备测量处理重叠。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0">0.3.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

@@ -153,6 +153,9 @@ build_reference_zh <- function(site) {
   )
   esc <- function(text) as.character(htmltools::htmlEscape(text))
   block <- function(text) paste0("<pre><code>", esc(text), "</code></pre>")
+  captions <- utils::read.delim("pkgdown/site-bilingual/reference-figures.tsv",
+    fileEncoding = "UTF-8", quote = "", comment.char = "", stringsAsFactors = FALSE)
+  stopifnot(!anyDuplicated(captions$file))
   english <- file.path(site, "reference")
   ids <- names(topics)
   sources <- setdiff(tools::file_path_sans_ext(list.files(english, pattern = "\\.html$")), "index")
@@ -171,10 +174,33 @@ build_reference_zh <- function(site) {
       gsub("\r", "", xml2::xml_text(xml2::xml_find_all(doc, xpath)), fixed = TRUE)
     }
     usage <- extract("//h2[@id='ref-usage']/following-sibling::*[1]//pre/code")
-    examples <- extract("//h2[@id='ref-examples']/following-sibling::*//span[@class='r-in']")
-    # When pkgdown builds without executing examples, the code has no r-in spans.
-    if (!length(examples)) {
-      examples <- extract("//h2[@id='ref-examples']/following-sibling::*[1]//pre/code")
+    # Place each figure immediately after its input, including multi-plot examples.
+    parts <- xml2::xml_find_all(doc, paste0("//h2[@id='ref-examples']/following-sibling::*",
+      "//span[@class='r-in' or contains(@class, 'r-plt')]"))
+    lines <- examples <- character()
+    for (part in parts) {
+      if (xml2::xml_attr(part, "class") == "r-in") {
+        lines <- c(lines, gsub("\r", "", xml2::xml_text(part), fixed = TRUE))
+        next
+      }
+      img <- xml2::xml_find_first(part, ".//img")
+      file <- xml2::xml_attr(img, "src")
+      i <- match(file, captions$file)
+      if (is.na(i)) stop("Missing reference figure description: ", file)
+      xml2::xml_set_attr(img, "alt", captions$en[i])
+      link_plot(img)
+      if (length(lines)) examples <- c(examples, block(paste(lines, collapse = "\n")))
+      lines <- character()
+      src <- paste0("../../reference/", file)
+      examples <- c(examples, paste0('<a class="plot-link" href="', src, '"><img src="',
+        src, '" width="700" loading="lazy" alt="',
+        htmltools::htmlEscape(captions$zh[i], attribute = TRUE), '"></a>'))
+    }
+    # Without evaluated examples pkgdown emits a plain code block.
+    if (!length(parts)) lines <- extract("//h2[@id='ref-examples']/following-sibling::*[1]//pre/code")
+    if (any(nzchar(trimws(lines)))) examples <- c(examples, block(paste(lines, collapse = "\n")))
+    if (length(xml2::xml_find_all(doc, "//span[contains(@class, 'r-plt')]//img"))) {
+      writeLines(enc2utf8(as.character(doc)), file.path(english, paste0(id, ".html")), useBytes = TRUE)
     }
     symbols <- sub("\\(.*", "", grep("^[a-zA-Z][a-zA-Z_0-9.]*\\(", unlist(strsplit(usage, "\n")), value = TRUE))
     if (id == "save_forma" && !all(c("save_forma", "check_forma") %in% symbols)) {
@@ -194,7 +220,7 @@ build_reference_zh <- function(site) {
                    if (length(usage)) paste0("<h2>调用方式</h2>", block(paste(usage, collapse = "\n"))) else "",
                    if (length(params)) paste0('<h2>参数</h2><p><code>', paste(esc(params), collapse = "</code>、<code>"),
                            '</code></p><p><a href="', href, '#arguments">逐项参数说明（英文）</a></p>') else "",
-                   if (length(examples)) paste0("<h2>R 示例</h2>", block(paste(examples, collapse = "\n"))) else "",
+                   if (length(examples)) paste0("<h2>R 示例</h2>", paste(examples, collapse = "\n")) else "",
                    '<p><a href="', href, '">查看完整英文文档</a></p>')
     write_shell(site, paste0("zh/reference/", id, ".html"), "zh", t$title, body, active = "reference")
     entries[[id]] <- paste0('<li><a href="', id, '.html">', t$title, '</a> <code>', identifier, '</code></li>')

@@ -56,8 +56,9 @@ annotate_markup(
 )
 
 annotate_formula(x, y, label, ...)</code></pre><h2>参数</h2><p><code>mapping</code>、<code>data</code>、<code>stat</code>、<code>position</code>、<code>...</code>、<code>format</code>、<code>width</code>、<code>lang</code>、<code>text_direction</code>、<code>na.rm</code>、<code>show.legend</code>、<code>inherit.aes</code>、<code>align</code>、<code>paragraph_spacing</code>、<code>padding</code>、<code>radius</code>、<code>border</code>、<code>x, y</code>、<code>label</code></p><p><a href="../../reference/geom_markup.html#arguments">逐项参数说明（英文）</a></p><h2>R 示例</h2><pre><code>ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
-  ggplot2::geom_point() + annotate_formula(4, 30, "frac(x[i], sigma)")
-labels &lt;- data.frame(x = 1:2, y = 1, site = c("**North**", "**South**"),
+  ggplot2::geom_point() + annotate_formula(4, 30, "frac(x[i], sigma)")</code></pre>
+<a class="plot-link" href="../../reference/geom_markup-1.png"><img src="../../reference/geom_markup-1.png" width="700" loading="lazy" alt="用分式标注车重与每加仑行驶里程的散点图。"></a>
+<pre><code>labels &lt;- data.frame(x = 1:2, y = 1, site = c("**North**", "**South**"),
                      expression = c("x[1]", "x[2]"))
 p &lt;- ggplot2::ggplot(labels, ggplot2::aes(x, y)) +
   geom_markup(ggplot2::aes(label = site)) +

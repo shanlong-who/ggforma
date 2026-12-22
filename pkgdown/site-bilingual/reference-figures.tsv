@@ -1,0 +1,27 @@
+file	en	zh
+as_forma-1.png	A text grob above a scatter plot of fuel economy against vehicle weight.	上方为独立标题，下方为车重与燃油经济性的散点图。
+as_forma-2.png	A Base R histogram of miles per gallon beside the ggplot2 scatter plot.	Base R 绘制的燃油经济性直方图与 ggplot2 散点图并排显示。
+element_markup-1.png	Vehicle weight and fuel economy with the y-axis title written as a fraction.	车重与燃油经济性散点图的纵轴标题用分式表示英里数与加仑数之比。
+forma_palette-1.png	Petal length versus sepal length for three iris species, distinguished by colour.	三种鸢尾花的萼片长度与花瓣长度，颜色区分物种。
+forma_palette-2.png	Three equally high bars represent 50 flowers per species.	三根等高的柱子分别代表每种鸢尾花的 50 个样本。
+geom_markup-1.png	A mathematical fraction annotates the scatter plot of miles per gallon against weight.	用分式标注车重与每加仑行驶里程的散点图。
+geom_mosaic-1.png	Titanic passenger mosaics split by survival, with tiles shaded by residual.	按生还情况分面的泰坦尼克号乘客马赛克图，颜色表示残差。
+geom_mosaic-2.png	Passenger counts placed at the centres of tiles for each class and sex.	各舱位和性别组合的人数标在对应图块的中心。
+geom_pie-1.png	Two pies each contain two equal slices. The first pairs A with B and the second pairs A with C.	两个饼图各分为相等的两半，左图为 A 和 B，右图为 A 和 C。
+geom_pie-2.png	Each of the four slices is labelled 50% of its own pie.	四个扇区都标为各自饼图的 50%。
+geom_pie_label-1.png	Two rings with different compositions each show a total of 20 in the centre.	两个环形图的构成不同，圆心总数均为 20。
+geom_radar-1.png	Faceted radar charts compare detection, laboratory and response scores before and after.	分面雷达图比较前后两个时期的发现、实验室和应对评分。
+geom_radar_band-1.png	A triangular band joins the lower and upper bounds for coverage, testing and response.	三角形色带连接覆盖、检测与应对三个指标各自的上下界。
+ggassemble-1.png	Panel A contains a title and panel B shows fuel economy decreasing as vehicle weight rises.	A 区显示标题，B 区显示燃油经济性随车重增加而下降。
+ggmosaic-1.png	A mosaic of hair colour, eye colour and sex with residuals grouped into colour bands.	按发色、眼睛颜色和性别划分的马赛克图，色阶表示残差区间。
+ggmosaic-2.png	Class and age distributions for Titanic passengers who did and did not survive.	泰坦尼克号乘客中生还者与遇难者的舱位及年龄分布。
+ggmosaic_pairs-1.png	A matrix compares pairs of hair colour, eye colour and sex with marginal bars on the diagonal.	矩阵逐对比较发色、眼睛颜色和性别，对角线展示边际分布。
+ggpie-1.png	Walking accounts for 40% of trips, the bus for 36% and cycling for 24%.	步行占出行次数的 40%，乘公交车占 36%，骑车占 24%。
+ggplus-1.png	Two height and weight scatter plots share the same panel height despite different themes.	两个身高与体重散点图使用不同主题，绘图区高度一致。
+ggradar-1.png	Site A scores higher in detection and response, while site B scores higher in laboratory capacity.	A 站点的发现和应对评分较高，B 站点的实验室评分较高。
+ggradar-2.png	A radar profile shows detection at 84, laboratory at 63 and response at 90 on circular rings.	圆形网格上，发现、实验室和应对评分分别为 84、63 和 90。
+ggradar-3.png	A radar profile with separate scales shows coverage of 80%, 600 tests and a seven-day wait.	雷达图按各自量程显示 80% 的覆盖率、600 次检测和 7 天等待时间。
+ggradar-4.png	The observed radar profile is compared with a dashed reference and a shaded range on each spoke.	沿各辐条比较观测值、虚线参考值和阴影范围。
+locale_forma-1.png	English site labels show North with 40% of visits and South with 60%.	英文站点标签显示北区占访问量的 40%，南区占 60%。
+mosaic_max_test-1.png	Red and blue tiles highlight departures from independence between hair and eye colour.	红色和蓝色图块突出显示发色与眼睛颜色偏离独立模型预期的组合。
+theme_forma-1.png	A light report theme with horizontal grid lines for the vehicle scatter plot.	车重与燃油经济性散点图使用浅色报告主题和水平网格线。

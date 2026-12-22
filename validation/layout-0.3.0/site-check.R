@@ -84,7 +84,27 @@ for (page in pages) {
   }
 }
 topics <- sub("[.]Rd$", ".html", list.files("man", pattern = "[.]Rd$"))
+plot_files <- function(page) {
+  images <- xml_find_all(docs[[page]], "//main//img[contains(@src, '.png')]")
+  files <- xml_attr(images, "src")
+  stopifnot(all(nzchar(trimws(xml_attr(images, "alt")), keepNA = TRUE)),
+            identical(xml_attr(xml_parent(images), "href"), files))
+  vapply(files, function(file) resolve(file.path(site, dirname(page), file)), "", USE.NAMES = FALSE)
+}
+for (page in grep("^(articles|reference)/", english, value = TRUE)) {
+  if (!identical(plot_files(page), plot_files(paste0("zh/", page)))) {
+    stop("English and Chinese examples differ: ", page)
+  }
+}
+for (type in c("articles", "reference")) {
+  pages_in_type <- grep(paste0("^", type, "/"), english, value = TRUE)
+  count <- sum(vapply(pages_in_type, function(page) length(plot_files(page)), 0L))
+  stopifnot(count >= if (type == "articles") 23L else 26L)
+}
 for (prefix in c("", "zh/")) {
+  table <- xml_find_all(docs[[paste0(prefix, "languages.html")]],
+                        "//table[@class='language-table' and @tabindex='0' and @aria-label]")
+  stopifnot(length(table) == 1L, length(xml_find_all(table, ".//thead/tr/th")) == 11L)
   home <- docs[[paste0(prefix, "index.html")]]
   comparison <- xml_find_all(home, "//fieldset[@class='comparison']")
   modes <- xml_find_all(comparison, "./input[@type='radio' and @name='comparison']")
@@ -98,7 +118,12 @@ for (prefix in c("", "zh/")) {
                       c("Base R", "lattice", "ggplot2")))
   if (length(args) == 1L) {
     pair <- xml_find_all(home, "//div[@class='release-pair']/a")
-    stopifnot(identical(xml_attr(pair, "href"), c(cran, paste0(release, "tag/", tag))))
+    badges <- xml_find_all(pair, "./img")
+    stopifnot(identical(xml_attr(pair, "href"), c(cran, paste0(release, "latest"), "https://cranlogs.r-pkg.org/")),
+              length(badges) == 3L, all(nzchar(xml_attr(badges, "alt"))),
+              all(mapply(function(what, src) grepl(what, URLdecode(src), fixed = TRUE),
+                         c("cran/v/ggforma", "github/v/release/shanlong-who/ggforma",
+                           "cranlogs.r-pkg.org/badges/grand-total/ggforma"), xml_attr(badges, "src"))))
     tech <- docs[[paste0(prefix, "technical.html")]]
     first <- xml_find_first(tech, "//*[@id='cran-install']/following-sibling::pre[1]")
     second <- xml_find_first(tech, "//*[@id='github-install']/following-sibling::pre[1]")

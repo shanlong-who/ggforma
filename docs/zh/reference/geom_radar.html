@@ -44,6 +44,9 @@ geom_radar_label(
                 period = rep(c("Before", "After"), each = 3))
 spec &lt;- radar_spec(c("Detection", "Lab", "Response"), c(0, 100))
 p &lt;- ggplot2::ggplot(d, ggplot2::aes(axis = axis, value = score, group = 1))
-p + geom_radar_grid(spec) + geom_radar(spec = spec) +
-  geom_radar_label(spec = spec) +
-  ggplot2::facet_wrap(~ period) + ggplot2::coord_fixed()</code></pre><p><a href="../../reference/geom_radar.html">查看完整英文文档</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0">0.3.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>
+p + geom_radar_grid(spec, show_ticks = FALSE) + geom_radar(spec = spec) +
+  geom_radar_label(spec = spec, size = 3, label_offset = 0.05) +
+  ggplot2::facet_wrap(~ period) +
+  ggplot2::coord_fixed(xlim = c(-1.65, 1.65), ylim = c(-0.9, 1.35)) +
+  ggplot2::theme_void()</code></pre>
+<a class="plot-link" href="../../reference/geom_radar-1.png"><img src="../../reference/geom_radar-1.png" width="700" loading="lazy" alt="分面雷达图比较前后两个时期的发现、实验室和应对评分。"></a><p><a href="../../reference/geom_radar.html">查看完整英文文档</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0">0.3.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

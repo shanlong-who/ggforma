@@ -1,3 +1,13 @@
+# Keep the original resolution available on touch screens and with a keyboard.
+link_plot <- function(img) {
+  if (xml2::xml_name(xml2::xml_parent(img)) == "a") return(invisible())
+  link <- xml2::xml_add_sibling(img, "a", href = xml2::xml_attr(img, "src"),
+                                class = "plot-link", .where = "before")
+  xml2::xml_add_child(link, img)
+  xml2::xml_remove(img)
+  invisible()
+}
+
 # Match English and Chinese descriptions to the same reviewed figure files.
 describe_english_figures <- function(site, slug, captions) {
   path <- file.path(site, "articles", paste0(slug, ".html"))
@@ -10,6 +20,7 @@ describe_english_figures <- function(site, slug, captions) {
   }
   if (length(plots)) {
     xml2::xml_set_attr(plots, "alt", captions$alt_en)
+    for (img in plots) link_plot(img)
     writeLines(enc2utf8(as.character(page)), path, useBytes = TRUE)
   }
 }
@@ -59,6 +70,7 @@ build_articles <- function(site, examples) {
       if (!file.exists(file.path(site, "articles", relative))) stop("Missing image: ", relative)
       xml2::xml_set_attr(img, "src", paste0("../../articles/", relative))
       xml2::xml_set_attr(img, "alt", captions$alt[k])
+      link_plot(img)
     }
     markup <- paste(as.character(xml2::xml_children(body)), collapse = "\n")
     write_shell(site, paste0("zh/articles/", slug, ".html"), "zh", titles[i], markup, "articles")

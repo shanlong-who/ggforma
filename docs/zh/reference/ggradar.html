@@ -19,18 +19,22 @@
 )</code></pre><h2>参数</h2><p><code>data</code>、<code>axis, value</code>、<code>group</code>、<code>vars</code>、<code>limits</code>、<code>order</code>、<code>grid</code>、<code>start</code>、<code>direction</code>、<code>missing</code>、<code>fill</code>、<code>points</code>、<code>facet</code>、<code>label</code>、<code>reference</code>、<code>intervals</code></p><p><a href="../../reference/ggradar.html#arguments">逐项参数说明（英文）</a></p><h2>R 示例</h2><pre><code>scores &lt;- data.frame(site = c("A", "B"), detection = c(84, 66),
                      laboratory = c(63, 83), response = c(90, 62))
 ggradar(scores, vars = c(detection, laboratory, response),
-        group = site, limits = c(0, 100))
-
+        group = site, limits = c(0, 100))</code></pre>
+<a class="plot-link" href="../../reference/ggradar-1.png"><img src="../../reference/ggradar-1.png" width="700" loading="lazy" alt="A 站点的发现和应对评分较高，B 站点的实验室评分较高。"></a>
+<pre><code>
 indicators &lt;- data.frame(axis = c("Detection", "Lab", "Response"),
                          score = c(84, 63, 90))
-ggradar(indicators, axis, score, limits = c(0, 100), grid = "circle")
-
+ggradar(indicators, axis, score, limits = c(0, 100), grid = "circle")</code></pre>
+<a class="plot-link" href="../../reference/ggradar-2.png"><img src="../../reference/ggradar-2.png" width="700" loading="lazy" alt="圆形网格上，发现、实验室和应对评分分别为 84、63 和 90。"></a>
+<pre><code>
 measures &lt;- data.frame(axis = c("Coverage (%)", "Tests", "Wait (days)"),
                        value = c(80, 600, 7))
 ranges &lt;- data.frame(axis = measures$axis, lower = c(0, 0, 2),
                      upper = c(100, 1200, 14))
 ranges$breaks &lt;- list(c(25, 50, 75), c(300, 600, 900), c(5, 8, 11))
-ggradar(measures, axis, value, limits = ranges, label = TRUE)
-band &lt;- data.frame(axis = measures$axis, lower = c(60, 400, 5), upper = c(85, 900, 10))
+ggradar(measures, axis, value, limits = ranges, label = TRUE)</code></pre>
+<a class="plot-link" href="../../reference/ggradar-3.png"><img src="../../reference/ggradar-3.png" width="700" loading="lazy" alt="雷达图按各自量程显示 80% 的覆盖率、600 次检测和 7 天等待时间。"></a>
+<pre><code>band &lt;- data.frame(axis = measures$axis, lower = c(60, 400, 5), upper = c(85, 900, 10))
 ggradar(measures, axis, value, limits = ranges, intervals = band,
-        reference = c("Coverage (%)" = 75, Tests = 800, "Wait (days)" = 8))</code></pre><p><a href="../../reference/ggradar.html">查看完整英文文档</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0">0.3.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>
+        reference = c("Coverage (%)" = 75, Tests = 800, "Wait (days)" = 8))</code></pre>
+<a class="plot-link" href="../../reference/ggradar-4.png"><img src="../../reference/ggradar-4.png" width="700" loading="lazy" alt="沿各辐条比较观测值、虚线参考值和阴影范围。"></a><p><a href="../../reference/ggradar.html">查看完整英文文档</a></p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0">0.3.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

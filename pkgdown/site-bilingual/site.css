@@ -28,7 +28,9 @@ a:hover {color:var(--warm)}
 .mast .version {color:var(--teal); font-size:.78rem; font-weight:600}
 .version-note {padding:.55rem 1.15rem; background:var(--mint); text-align:center; font-size:.94rem}
 .version-note a,.release-pair a {white-space:nowrap; font-weight:600}
-.release-pair {display:flex; gap:.5rem 1.2rem; flex-wrap:wrap; margin-top:1rem; font-size:.94rem}
+.release-pair {display:flex; gap:.25rem .5rem; flex-wrap:wrap; margin-top:1rem; font-size:.9rem}
+.release-pair a {display:inline-flex; align-items:center; min-height:30px}
+.release-pair img {height:21px; width:auto}
 .switch {margin-left:1rem; white-space:nowrap; border:1px solid #90aca6; padding-inline:.85rem; border-radius:24px}
 h1,h2,h3 {line-height:1.17; text-wrap:balance; color:var(--ink)}
 h1,h2 {font-family:var(--serif); font-weight:500; letter-spacing:-.025em}
@@ -42,19 +44,42 @@ summary {color:var(--teal); cursor:pointer; font-weight:600}
 details {margin:.85rem 0}
 details p {margin:.4em 0}
 .reading,body>.container {padding-block:clamp(1.4rem,3vw,2.8rem) 3rem; min-height:62vh}
-body>.container .page-header {margin-top:0; padding-top:0; border-color:var(--line)}
-body>.container pre {background:#edf2ef; border-color:var(--line)}
+body>.container .page-header {margin-top:0; padding-top:0; min-height:0; border-color:var(--line)}
+body>.container pre {background:#edf2ef; border-color:var(--line); margin-inline:0; border-radius:.5rem}
+main .hasCopyButton .btn-copy-ex {right:5px}
+@media (hover:none), (max-width:575px) {
+  main .hasCopyButton .btn-copy-ex {visibility:visible; min-width:40px; min-height:40px}
+  body>.container main .hasCopyButton pre {padding-top:3.2rem}
+}
 body>.container .row {margin-inline:0}
-body>.container .row main {padding-left:0; min-width:0}
-body>.container aside {font-size:1rem}
+body>.container .row main {padding-left:0; min-width:0; margin-top:0}
+body>.container .row aside {font-size:1rem; margin-top:0}
+#toc .nav-link {overflow-wrap:anywhere; hyphens:auto}
 .reading p,.reading li {max-width:84ch}
 .reading img,main img {max-width:100%; height:auto}
 .reading pre {overflow:auto; max-width:100%; padding:1rem; background:#edf2ef; border:1px solid var(--line); border-radius:.5rem}
 .reading code,main code {font-family:"Cascadia Code",Consolas,monospace; font-size:.88em; overflow-wrap:anywhere; color:#174f54}
 pre code {overflow-wrap:normal}
+main pre,main pre code {white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; hyphens:none}
+main pre code {font-size:.88rem; tab-size:2}
+main a.plot-link {display:block; width:fit-content; max-width:100%; cursor:zoom-in; background:white; border-radius:.4rem}
+main a.plot-link img {display:block; max-width:100%; height:auto; margin:0}
+.reading > .plot-link {margin:1rem 0 1.5rem}
+main pre .r-plt img {margin:0}
+main pre .plot-link {display:inline-block; vertical-align:middle}
 .reading table {display:block; max-width:100%; overflow:auto; border-collapse:collapse; background:white}
 .reading th,.reading td {padding:.46rem .7rem; text-align:left; border:1px solid var(--line)}
 .reading th {background:var(--mint)}
+.reading .language-table {border-collapse:separate; border-spacing:0; border:1px solid var(--line); border-radius:.5rem}
+.language-table :is(th,td) {border-width:0 1px 1px 0}
+.language-table :is(th,td):first-child {position:sticky; left:0; background:#f2f7f4; max-width:9rem; min-width:6rem; overflow-wrap:anywhere}
+.language-table th:first-child {background:var(--mint)}
+.table-hint {display:none; color:var(--muted); font-size:.92rem}
+@media(max-width:960px) {
+ .table-hint {display:block}
+ .language-table :is(th,td) {min-width:4rem}
+ .language-table :is(th,td):first-child {min-width:6rem; max-width:6rem}
+}
 .feature-figure {max-width:920px; margin:1.25rem 0}
 .feature-figure img {display:block; width:100%}
 .feature-figure a,.gallery-example a:has(img),.mode-figure,.exercise figure a:has(img) {cursor:zoom-in}
@@ -90,10 +115,20 @@ pre code {overflow-wrap:normal}
 #filter-6:checked ~ .thumbs .thumb:not(.group-6),
 #filter-7:checked ~ .thumbs .thumb:not(.group-7) {display:none}
 .gallery-example {margin:1rem 0 2rem; border-bottom:1px solid var(--line); padding-bottom:1rem}
-.gallery-example img {display:block; max-height:480px; object-fit:contain; background:white}
+.gallery-example img {display:block; width:auto; max-height:540px; object-fit:contain; background:white}
 .gallery-meta {margin-top:.6rem}
-.gallery-downloads {display:flex; gap:.35rem .7rem; align-items:center; flex-wrap:wrap}
-.back {float:right; font-size:.95rem}
+.gallery-downloads {display:flex; gap:.45rem; align-items:center; flex-wrap:wrap}
+.gallery-downloads a {padding:.25rem .65rem; border:1px solid #9dbeb6; border-radius:.5rem; text-decoration:none; font-size:.92rem}
+.gallery-downloads a:hover,.gallery-downloads a:focus-visible {background:var(--mint); text-decoration:underline}
+.back {display:inline-block; font-size:.95rem}
+@media(max-width:767px){
+  body>.container .row main {padding-right:0}
+  body>.container .row aside {padding-inline:1rem; margin-top:1.25rem}
+  .finder {padding:.9rem}
+  .gallery-index label {padding:.4rem .65rem; margin:0 .25rem .45rem 0; font-size:.88rem}
+  .gallery-example summary,.gallery-downloads a,.back {padding-block:.35rem}
+  .reading pre,body>.container pre {padding:.7rem}
+}
 @media(max-width:990px){
   .mast-inner {gap:.38rem .7rem}
   .mast nav {order:3; width:100%; gap:.4rem 1.1rem}
@@ -114,12 +149,20 @@ pre code {overflow-wrap:normal}
   .back {float:none}
   .reading table {font-size:.94rem}
   .reading th,.reading td {padding:.35rem}
-  .reading pre {padding:.7rem}
-  .finder {padding:.8rem}
-  body>.container .row main {padding-right:0}
 }
 .copy-code {margin-top:.75rem; padding:.4rem .8rem; font:inherit; color:white; background:#096561; border:0; border-radius:.4rem; cursor:pointer}
 .copy-code:hover {background:#064846}
+@media(max-width:360px) {
+ .mast-inner {column-gap:.4rem}
+ .mast .version {font-size:.69rem}
+ .brand {font-size:1.18rem}
+ .brand img {width:32px; height:32px}
+ .switch {font-size:.8rem}
+ .mast nav {justify-content:space-between; column-gap:.45rem}
+ .mast nav a {font-size:.81rem}
+ .release-pair {column-gap:.35rem}
+ .release-pair img {height:18px}
+}
 @media print {
  .copy-code {display:none}
  .mast,.sitefoot,.skip,.actions,.shortcuts,.gallery-index,.finder {display:none}

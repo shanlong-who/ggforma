@@ -48,6 +48,9 @@ update_english_support <- function(site) {
   stopifnot(!inherits(old, "xml_missing"))
   new <- xml2::read_html(installation_section("en"), encoding = "UTF-8")
   xml2::xml_replace(old, xml2::xml_find_first(new, "//body/div"))
+  for (img in xml2::xml_find_all(page, "//img[starts-with(@src,'reference/figures/')]")) {
+    link_plot(img)
+  }
   text <- as.character(page)
   writeLines(enc2utf8(text), path, useBytes = TRUE)
 
@@ -100,9 +103,13 @@ build_support_pages <- function(site) {
       for (cell in xml_find_all(table, ".//td[text()='No']")) xml_text(cell) <- "不支持"
     }
     title <- pick("Language support", "文字系统与语言支持")
+    xml_attr(table, "class") <- "language-table"
+    xml_attr(table, "tabindex") <- "0"
+    xml_attr(table, "aria-label") <- title
     body <- paste0('<h1>', title, '</h1><p>',
       pick("These tests cover specific Windows fonts and short samples on R 4.6.2. V indicates verified for the sample, P partial evidence and U unverified. A dash means the feature was outside the sample. Fluent-reader review is pending for every row.",
         "我们在 Windows 上用 R 4.6.2 测试了下表中的短句和字体。V 表示样例通过，P 表示只验证了一部分，U 表示尚未验证，横线表示该样例未涉及这一项。这些样例都还没有经过母语读者校读。"),
+      '</p><p class="table-hint">', pick("Scroll the table sideways to compare columns.", "左右滑动表格可查看更多列。"),
       '</p>', as.character(table), '<h2>', pick("Reading the evidence", "怎样理解这些结果"), '</h2><p>',
       pick("Font fallback, joining, bidirectional order and line breaking are tested separately. For CJK text, choose a regional font and inspect the final export. The five-language terminology dictionary and the ability to draw a writing system have different coverage. The package does not lay out vertical Mongolian.",
            "字体回退、连写、双向顺序和换行分别验证。中日韩文出版物还需选择适合地区的字体，检查最终导出文件。内置术语字典包含五种语言；绘图能呈现哪些文字则取决于本地字体和设备。当前不支持传统蒙古文竖排。"),

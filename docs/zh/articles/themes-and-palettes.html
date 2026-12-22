@@ -8,19 +8,19 @@ p &lt;- ggplot(cars, aes(wt, mpg, colour = cylinders, shape = cylinders)) +
   geom_point(size = 2.5) + labs(x = "Weight (1,000 lb)", y = "Miles per gallon")
 p + scale_colour_forma() + theme_forma(preset = "report")
 </code></pre>
-<p><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-1-1.png" alt="浅色报告主题中的汽车散点图，用颜色和点形表示汽缸数。"></p>
+<p><a href="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-1-1.png" class="plot-link"><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-1-1.png" alt="浅色报告主题中的汽车散点图，用颜色和点形表示汽缸数。"></a></p>
 <pre><code class="language-r">
 p + scale_colour_forma(mode = "dark") +
   theme_forma(preset = "presentation", mode = "dark")
 </code></pre>
-<p><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-1-2.png" alt="相同散点图使用深色演示主题和适合深色背景的配色。"></p>
+<p><a href="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-1-2.png" class="plot-link"><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-1-2.png" alt="相同散点图使用深色演示主题和适合深色背景的配色。"></a></p>
 <h2>印刷与分面图</h2>
 <p>给类别标识设定明确的顺序。多张图展示的子集不同时，固定相同的 <code>limits</code> 可以保留类别与颜色的对应关系。点形或线型可作为第二种辨别线索。浅色背景的灰度印刷色板提供五个灰阶；浅色背景的分类彩色色板有九种颜色，其中黄色在白底上的对比较低。</p>
 <pre><code class="language-r">
 p + scale_colour_forma(limits = levels(cars$cylinders), medium = "greyscale") +
   facet_wrap(vars(am)) + theme_forma(preset = "journal", panel = "framed")
 </code></pre>
-<p><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-2-1.png" alt="按变速器类别分面的期刊风格散点图，带边框的面板使用灰阶和点形区分类别。"></p>
+<p><a href="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-2-1.png" class="plot-link"><img src="../../articles/themes-and-palettes_files/figure-html/unnamed-chunk-2-1.png" alt="按变速器类别分面的期刊风格散点图，带边框的面板使用灰阶和点形区分类别。"></a></p>
 <pre><code class="language-r">
 forma_palette(5, type = "sequential")
 </code></pre>

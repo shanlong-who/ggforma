@@ -12,7 +12,7 @@ english &lt;- base + locale_forma("en", dictionary = words)
 french &lt;- base + locale_forma("fr", dictionary = words)
 french
 </code></pre>
-<p><img src="../../articles/multilingual_files/figure-html/unnamed-chunk-1-1.png" alt="使用法语显示名称和百分比的地区访问构成图，南北两个类别保留原有映射。"></p>
+<p><a href="../../articles/multilingual_files/figure-html/unnamed-chunk-1-1.png" class="plot-link"><img src="../../articles/multilingual_files/figure-html/unnamed-chunk-1-1.png" alt="使用法语显示名称和百分比的地区访问构成图，南北两个类别保留原有映射。"></a></p>
 <pre><code class="language-r">
 fields &lt;- c("slice", "count", "prop", "start", "end", "fill")
 stopifnot(identical(get_layer_data(english, 1)[fields], get_layer_data(french, 1)[fields]))

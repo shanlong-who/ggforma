@@ -163,7 +163,7 @@ build_gallery <- function(site, examples, release.rows) {
            '" src="', path, 'png" alt="', htmltools::htmlEscape(text[i], attribute = TRUE), '"></a>',
            '<p class="gallery-meta">', esc(caption), ' · ',
            esc(paste(unique(sub('^library\\(([^)]+)\\).*', '\\1',
-             grep('^library\\(', strsplit(code, "\\n")[[1]], value = TRUE))), collapse = ", ")), '</p><p class="gallery-downloads">', paste(links, collapse = " · "), '</p>',
+             grep('^library\\(', strsplit(code, "\\n")[[1]], value = TRUE))), collapse = ", ")), '</p><p class="gallery-downloads">', paste(links, collapse = ""), '</p>',
            '<a class="back" href="#browse">↑ ', pick("Back to examples", "返回图例目录"), '</a>',
            '<details><summary>', pick("View R code", "查看 R 代码"), '</summary>', copy.button,
            '<pre><code>', esc(code), '</code></pre></details>',

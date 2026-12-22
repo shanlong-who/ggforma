@@ -1,3 +1,26 @@
+# The CRAN logs service can return "null" before its first daily import.
+home_badges <- function(zh) {
+  pick <- function(en, cn) if (zh) cn else en
+  badge <- function(href, src, label) {
+    paste0('<a href="', href, '" aria-label="', label, '"><img src="',
+           html_escape(paste0("https://img.shields.io/", src)),
+           '" alt="', label, '" referrerpolicy="no-referrer"></a>')
+  }
+  total <- "https://cranlogs.r-pkg.org/badges/grand-total/ggforma"
+  query <- paste0("concat(substring('", pick("pending", "待统计"), "',1,7*contains(/*/@aria-label,'null')),",
+                  "substring-after(/*[not(contains(@aria-label,'null'))]/@aria-label,'downloads '))")
+  encode <- function(x) utils::URLencode(enc2utf8(x), reserved = TRUE)
+  downloads <- paste0("badge/dynamic/xml?url=", encode(total), "&query=", encode(query),
+                      "&label=", encode(pick("downloads", "累计下载")), "&color=27649B")
+  paste0('<div class="release-pair">',
+         badge(cran_url(), "cran/v/ggforma?color=087F83&label=CRAN", cran_label()),
+         badge("https://github.com/shanlong-who/ggforma/releases/latest",
+               "github/v/release/shanlong-who/ggforma?color=475569&label=GitHub",
+               paste("GitHub", site_version())),
+         badge("https://cranlogs.r-pkg.org/", downloads, pick("Total CRAN downloads", "CRAN 累计下载量")),
+         '</div>')
+}
+
 # A chart-led introduction, with a separate entry point for package users.
 build_home_pages <- function(site) {
   figures <- "pkgdown/site-bilingual/figures"
@@ -49,8 +72,7 @@ build_home_pages <- function(site) {
       '<div class="actions"><a href="articles/ggforma.html" class="primary">',
       pick("Get started", "快速上手"), ' →</a><a class="secondary" href="technical.html#installation">',
       pick("Install ggforma", "安装 ggforma"), '</a></div>',
-      if (!candidate) paste0('<div class="release-pair"><a href="', cran_url(), '">', cran_label(),
-        ' ↗</a><a href="', release_url(), '">GitHub ', site_version(), ' ↗</a></div>'),
+      if (!candidate) home_badges(zh),
       '</div>',
       '<figure class="showcase"><fieldset class="comparison"><legend class="sr-only">',
       pick("Compare the layouts", "比较对齐方式"), '</legend>',

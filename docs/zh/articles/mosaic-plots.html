@@ -7,13 +7,13 @@ eyes &lt;- marginSums(HairEyeColor, c("Hair", "Eye"))
 ggmosaic(eyes, gap = 0, labeling = "border", label = NULL) +
   labs(title = "Hair and eye colour in 592 students")
 </code></pre>
-<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-1-1.png" alt="592 名学生的发色与眼睛颜色列联表。各矩形无间距，边缘标签标示分类水平。"></p>
+<p><a href="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-1-1.png" class="plot-link"><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-1-1.png" alt="592 名学生的发色与眼睛颜色列联表。各矩形无间距，边缘标签标示分类水平。"></a></p>
 <h2>模型与残差</h2>
 <p>Pearson 残差等于观测频数减去期望频数，再除以期望频数的平方根。默认独立性模型根据表的边际频数计算期望值。正残差表示观测频数高于模型预期。<code>hcl</code> 色带同时区分正负和大小；固定分界 2 和 4 可用来描述偏差程度。若要在固定边际的零假设下校准色带，请先查看 <a href="../reference/mosaic_max_test.html"><code>mosaic_max_test()</code></a> 的适用条件，显式运行模拟，并将结果传给 <code>shade</code>。</p>
 <pre><code class="language-r">
 ggmosaic(eyes, shade = "hcl", cuts = c(2, 4), labeling = "border", label = NULL)
 </code></pre>
-<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-2-1.png" alt="同一列联表的马赛克图，通过残差的正负及大小分段着色。"></p>
+<p><a href="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-2-1.png" class="plot-link"><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-2-1.png" alt="同一列联表的马赛克图，通过残差的正负及大小分段着色。"></a></p>
 <pre><code class="language-r">
 cells &lt;- mosaic_layout(eyes, gap = 0)$cells
 head(cells[c("observed", "expected", "residual")])
@@ -31,14 +31,14 @@ head(cells[c("observed", "expected", "residual")])
 <pre><code class="language-r">
 ggmosaic(HairEyeColor, labeling = "border", label = NULL)
 </code></pre>
-<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-1.png" alt="发色、眼睛颜色与性别的三维马赛克图。"></p>
+<p><a href="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-1.png" class="plot-link"><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-1.png" alt="发色、眼睛颜色与性别的三维马赛克图。"></a></p>
 <pre><code class="language-r">
 ggmosaic(Admit ~ Gender | Dept, data = UCBAdmissions, labeling = "border",
          label = NULL)
 </code></pre>
-<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-2.png" alt="按院系展示录取结果与性别分布的条件马赛克图。"></p>
+<p><a href="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-2.png" class="plot-link"><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-2.png" alt="按院系展示录取结果与性别分布的条件马赛克图。"></a></p>
 <pre><code class="language-r">
 ggmosaic_pairs(HairEyeColor, upper = "pairwise", lower = "conditional")
 </code></pre>
-<p><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-3.png" alt="发色、眼睛颜色与性别的成对马赛克矩阵，上下三角采用不同比较方式。"></p>
+<p><a href="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-3.png" class="plot-link"><img src="../../articles/mosaic-plots_files/figure-html/unnamed-chunk-3-3.png" alt="发色、眼睛颜色与性别的成对马赛克矩阵，上下三角采用不同比较方式。"></a></p>
 <p>分类变量请使用原始标识。汇总后的数据可把频数列作为权重。复杂抽样权重需要相应的方差估计和抽样模型。结构性零值代表不可能出现的组合；普通零频数也可能只是此次抽样中没有观察到该组合。</p></main><footer class="sitefoot"><div><strong>ggforma</strong><small><a href="https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0">0.3.0 GitHub 发布版</a></small></div><nav aria-label="相关信息"><a href="../../zh/technical.html">技术概览</a><a href="../../zh/news/index.html">版本动态</a><a href="../../zh/authors.html">作者与引用</a><a href="../../zh/LICENSE-text.html">许可证</a></nav></footer></body></html>

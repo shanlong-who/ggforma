@@ -164,9 +164,11 @@ radar_native_layer <- function(mapping, data, stat, geom, position, spec, limits
 #'                 period = rep(c("Before", "After"), each = 3))
 #' spec <- radar_spec(c("Detection", "Lab", "Response"), c(0, 100))
 #' p <- ggplot2::ggplot(d, ggplot2::aes(axis = axis, value = score, group = 1))
-#' p + geom_radar_grid(spec) + geom_radar(spec = spec) +
-#'   geom_radar_label(spec = spec) +
-#'   ggplot2::facet_wrap(~ period) + ggplot2::coord_fixed()
+#' p + geom_radar_grid(spec, show_ticks = FALSE) + geom_radar(spec = spec) +
+#'   geom_radar_label(spec = spec, size = 3, label_offset = 0.05) +
+#'   ggplot2::facet_wrap(~ period) +
+#'   ggplot2::coord_fixed(xlim = c(-1.65, 1.65), ylim = c(-0.9, 1.35)) +
+#'   ggplot2::theme_void()
 #' @export
 geom_radar <- function(mapping = NULL, data = NULL, position = "identity", ...,
                        spec = NULL, limits = NULL, missing = c("error", "gap", "omit_group"),

@@ -123,9 +123,11 @@ d <- data.frame(axis = rep(c("Detection", "Lab", "Response"), 2),
                 period = rep(c("Before", "After"), each = 3))
 spec <- radar_spec(c("Detection", "Lab", "Response"), c(0, 100))
 p <- ggplot2::ggplot(d, ggplot2::aes(axis = axis, value = score, group = 1))
-p + geom_radar_grid(spec) + geom_radar(spec = spec) +
-  geom_radar_label(spec = spec) +
-  ggplot2::facet_wrap(~ period) + ggplot2::coord_fixed()
+p + geom_radar_grid(spec, show_ticks = FALSE) + geom_radar(spec = spec) +
+  geom_radar_label(spec = spec, size = 3, label_offset = 0.05) +
+  ggplot2::facet_wrap(~ period) +
+  ggplot2::coord_fixed(xlim = c(-1.65, 1.65), ylim = c(-0.9, 1.35)) +
+  ggplot2::theme_void()
 }
 \seealso{
 \code{\link[=geom_radar_grid]{geom_radar_grid()}}, \code{\link[=ggradar]{ggradar()}}

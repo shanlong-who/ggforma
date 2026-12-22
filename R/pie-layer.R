@@ -186,8 +186,9 @@ pie_layer <- function(mapping, data, stat, geom, position, settings, resolution,
 #' ggplot2::ggplot(d, ggplot2::aes(x0 = centre, fill = kind)) +
 #'   geom_pie(r = 0.8) + ggplot2::coord_fixed()
 #' ggplot2::ggplot(d, ggplot2::aes(x0 = centre, slice = kind)) +
+#'   geom_pie(ggplot2::aes(fill = kind)) +
 #'   stat_pie(ggplot2::aes(label = ggplot2::after_stat(percent_label)), geom = "text") +
-#'   ggplot2::coord_fixed()
+#'   ggplot2::coord_fixed() + ggplot2::theme_void()
 #' @export
 geom_pie <- function(mapping = NULL, data = NULL, stat = StatFormaPie,
                      position = "identity", ..., x0 = 0, y0 = 0, r = 1, r0 = 0,

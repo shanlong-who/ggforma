@@ -196,7 +196,9 @@ GeomFormaRadarBand <- ggplot2::ggproto("GeomFormaRadarBand", ggplot2::GeomPolygo
 #'                      lower = c(50, 40, 62), upper = c(74, 82, 90))
 #' spec <- radar_spec(bounds$axis, c(0, 100))
 #' ggplot2::ggplot(bounds, ggplot2::aes(axis = axis, lower = lower, upper = upper, group = 1)) +
-#'   geom_radar_band(spec = spec) + geom_radar_grid(spec) + ggplot2::coord_fixed()
+#'   geom_radar_band(spec = spec) + geom_radar_grid(spec) +
+#'   ggplot2::coord_fixed(xlim = c(-1.5, 1.5), ylim = c(-0.9, 1.35)) +
+#'   ggplot2::theme_void()
 #' @export
 geom_radar_band <- function(mapping = NULL, data = NULL, position = "identity", ..., spec,
                              missing = c("error", "gap", "omit_group"), na.rm = FALSE,
