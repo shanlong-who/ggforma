@@ -127,7 +127,8 @@ for (prefix in c("", "zh/")) {
     tech <- docs[[paste0(prefix, "technical.html")]]
     first <- xml_find_first(tech, "//*[@id='cran-install']/following-sibling::pre[1]")
     second <- xml_find_first(tech, "//*[@id='github-install']/following-sibling::pre[1]")
-    stopifnot(identical(xml_text(first), command), grepl(install, xml_text(second), fixed = TRUE))
+    github_command <- paste0('remotes::install_github("', install, '", upgrade = "never")')
+    stopifnot(identical(xml_text(first), command), identical(xml_text(second), github_command))
     for (guide in c("composition", "radar-plots")) {
       page <- docs[[paste0(prefix, "articles/", guide, ".html")]]
       note <- xml_find_all(page, "//aside[@class='version-note']/a")

@@ -32,9 +32,7 @@ directly to avoid a crash on Apple silicon.
 The full website and the examples below cover this version.
 
 ```r
-if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("shanlong-who/ggforma@v0.3.1", upgrade = "never")
-packageVersion("ggforma")
 ```
 
 For the mixed graphics and export examples, also install the optional

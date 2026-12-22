@@ -10,9 +10,9 @@ release_tag <- function() paste0("v", site_version())
 release_url <- function() paste0("https://github.com/shanlong-who/ggforma/releases/tag/", release_tag())
 asset_url <- function(file) paste0("https://github.com/shanlong-who/ggforma/releases/download/", release_tag(), "/", file)
 archive_install <- function() paste0('install.packages("', archive_name(), '", repos = NULL, type = "source")')
-source_install <- function() c('if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")',
-  paste0('remotes::install_github("shanlong-who/ggforma@', release_tag(), '", upgrade = "never")'),
-  'packageVersion("ggforma")')
+source_install <- function() {
+  paste0('remotes::install_github("shanlong-who/ggforma@', release_tag(), '", upgrade = "never")')
+}
 example_install <- function() 'install.packages(c("gridGraphics", "lattice", "ragg", "svglite"))'
 archive_name <- function() paste0("ggforma_", site_version(), ".tar.gz")
 

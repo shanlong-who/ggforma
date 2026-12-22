@@ -27,7 +27,7 @@ installation_section <- function(lang) {
     '<h3 id="github-install"><a href="', release_url(), '">GitHub ', version, '</a></h3><p>',
     pick("This site covers the GitHub release. Use it for radar charts, cross-system alignment, layout reports and checked exports. On macOS, choose this version for date labels to avoid a crash on Apple silicon.",
          "本站文档对应 GitHub 版。要绘制雷达图、跨系统对齐绘图区、查看布局报告或在导出前检查图形，请安装此版本。在 macOS 上使用日期标签时也推荐此版本，可避免 Apple 芯片机型上的日期格式化崩溃。"),
-    '</p><pre><code>', html_escape(paste(source_install(), collapse = "\n")), '</code></pre><p>',
+    '</p><pre><code>', html_escape(source_install()), '</code></pre><p>',
     pick("For the Base R, lattice, PNG and SVG examples, install these optional packages.",
          "如需运行 Base R、lattice 拼图和 PNG、SVG 导出示例，请安装以下可选依赖包。"),
     '</p><pre><code>', example_install(), '</code></pre><h3>',
