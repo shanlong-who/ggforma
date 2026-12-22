@@ -85,8 +85,18 @@ for (page in pages) {
 }
 topics <- sub("[.]Rd$", ".html", list.files("man", pattern = "[.]Rd$"))
 for (prefix in c("", "zh/")) {
+  home <- docs[[paste0(prefix, "index.html")]]
+  comparison <- xml_find_all(home, "//fieldset[@class='comparison']")
+  modes <- xml_find_all(comparison, "./input[@type='radio' and @name='comparison']")
+  figures <- xml_find_all(comparison, "./a[@class='mode-figure']/img")
+  stopifnot(length(comparison) == 1L,
+            length(xml_find_all(comparison, "./*[@class='show-title']")) == 1L,
+            identical(xml_attr(modes, "id"), c("mode-cell", "mode-panel")),
+            identical(xml_attr(modes, "id"), xml_attr(xml_find_all(comparison, "./label"), "for")),
+            identical(basename(xml_attr(figures, "src")), c("cell.svg", "panel.svg")),
+            identical(xml_text(xml_find_all(home, "//div[@class='engine-labels']/span")),
+                      c("Base R", "lattice", "ggplot2")))
   if (length(args) == 1L) {
-    home <- docs[[paste0(prefix, "index.html")]]
     pair <- xml_find_all(home, "//div[@class='release-pair']/a")
     stopifnot(identical(xml_attr(pair, "href"), c(cran, paste0(release, "tag/", tag))))
     tech <- docs[[paste0(prefix, "technical.html")]]
