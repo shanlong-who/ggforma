@@ -23,7 +23,7 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <header class="mast"><div class="mast-inner"><a class="brand" href="../index.html"><img width="52" height="52" alt="" src="../logo.png">ggforma</a><a class="version" href="../news/index.html">0.3.0 · GitHub</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html">Gallery</a><a href="../articles/index.html">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/news/index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><div class="container template-news">
+    <header class="mast"><div class="mast-inner"><a class="brand" href="../index.html"><img width="52" height="52" alt="" src="../logo.png">ggforma</a><a class="version" href="../news/index.html">0.3.1 · GitHub</a><nav aria-label="Site navigation"><a href="../index.html">Home</a><a href="../gallery/index.html">Gallery</a><a href="../articles/index.html">Guides</a><a href="../reference/index.html">Reference</a><a href="../languages.html">Languages</a></nav><a class="switch" data-language-switch href="../zh/news/index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></div></header><div class="container template-news">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <div class="forma-title-row"><h1>Changelog</h1></div>
@@ -31,9 +31,16 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.1" id="ggforma-031">ggforma 0.3.1<a class="anchor" aria-label="anchor" href="#ggforma-031"></a>
+</h2>
+<p class="release-links"><a href="../technical.html#installation">Install ggforma 0.3.1</a> · <a href="../reference/forma_format.html">Format date labels</a></p>
+<ul>
+<li>On macOS, date labels now use the Core Foundation formatter directly. This avoids a preliminary ICU date call that could terminate R on Apple silicon. Other platforms continue to use stringi.</li>
+</ul>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="ggforma-030">ggforma 0.3.0<a class="anchor" aria-label="anchor" href="#ggforma-030"></a>
 </h2>
-<p class="release-links"><a href="../technical.html#installation">Install ggforma 0.3.0</a> · <a href="../articles/composition.html#checked-export">Check a layout and export a figure</a></p>
 <ul>
 <li><p>Fixed tables with their own viewport or graphical parameters require cell layout. Measurement failures preserve the original drawing error even when warnings are errors. Two-element matrix slots retain their shape and report both dimensions on failure.</p></li>
 <li><p>Both fixed and adaptive layouts check that data panels fit their cells in both directions. Increasing the alignment tolerance cannot bypass the slot size check. Fixed-aspect pairs verify the final panel tracks and reject unsupported flexible rows and columns.</p></li>

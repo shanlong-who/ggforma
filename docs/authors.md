@@ -8,11 +8,11 @@
 ## Citation
 
 Ding S (2026). *ggforma: Professional Graphics and Typography for
-'ggplot2'*. R package version 0.3.0.
+'ggplot2'*. R package version 0.3.1.
 
     @Manual{,
       title = {ggforma: Professional Graphics and Typography for 'ggplot2'},
       author = {Shanlong Ding},
       year = {2026},
-      note = {R package version 0.3.0},
+      note = {R package version 0.3.1},
     }

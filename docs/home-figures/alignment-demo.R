@@ -1,5 +1,5 @@
 # Monthly international airline passengers, in thousands.
-# Run draw_comparison() in an empty directory with ggforma 0.3.0 installed.
+# Run draw_comparison() in an empty directory with ggforma 0.3.1 installed.
 library(ggforma)
 library(ggplot2)
 library(lattice)

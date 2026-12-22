@@ -1,5 +1,11 @@
 # Changelog
 
+## ggforma 0.3.1
+
+* On macOS, date labels now use the Core Foundation formatter directly.
+  This avoids a preliminary ICU date call that could terminate R on
+  Apple silicon. Other platforms continue to use stringi.
+
 ## ggforma 0.3.0
 
 * Fixed tables with their own viewport or graphical parameters require

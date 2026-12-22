@@ -3,7 +3,7 @@
 [![CRAN
 0.1.0](https://img.shields.io/badge/CRAN-0.1.0-087F83)](https://CRAN.R-project.org/package=ggforma)
 [![GitHub
-0.3.0](https://img.shields.io/badge/GitHub-0.3.0-27649B)](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0)
+0.3.1](https://img.shields.io/badge/GitHub-0.3.1-27649B)](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.1)
 
 Draw mosaic, pie and donut charts with multilingual labels and equations
 in ggplot2. The GitHub release also aligns plots from Base R, lattice
@@ -36,15 +36,17 @@ pie and donut charts, themes, translations and mathematical annotations.
 install.packages("ggforma")
 ```
 
-### GitHub 0.3.0
+### GitHub 0.3.1
 
 For radar charts, cross-system alignment, layout reports and checked exports,
-install [ggforma 0.3.0](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.0).
+install [ggforma 0.3.1](https://github.com/shanlong-who/ggforma/releases/tag/v0.3.1).
+Choose this version on macOS for date labels. It uses the native formatter
+directly to avoid a crash on Apple silicon.
 The full website and the examples below cover this version.
 
 ```r
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-remotes::install_github("shanlong-who/ggforma@v0.3.0", upgrade = "never")
+remotes::install_github("shanlong-who/ggforma@v0.3.1", upgrade = "never")
 packageVersion("ggforma")
 ```
 
@@ -55,12 +57,12 @@ packages used for Base R capture, Lattice, PNG and SVG.
 install.packages(c("gridGraphics", "lattice", "ragg", "svglite"))
 ```
 
-For the prebuilt vignettes, download the checked [R source package](https://github.com/shanlong-who/ggforma/releases/download/v0.3.0/ggforma_0.3.0.tar.gz)
-and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/shanlong-who/ggforma/releases/download/v0.3.0/SHA256SUMS.txt).
+For the prebuilt vignettes, download the checked [R source package](https://github.com/shanlong-who/ggforma/releases/download/v0.3.1/ggforma_0.3.1.tar.gz)
+and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/shanlong-who/ggforma/releases/download/v0.3.1/SHA256SUMS.txt).
 With the dependencies installed, run this in the download directory.
 
 ```r
-install.packages("ggforma_0.3.0.tar.gz", repos = NULL, type = "source")
+install.packages("ggforma_0.3.1.tar.gz", repos = NULL, type = "source")
 ```
 
 ## Start with an ordinary ggplot

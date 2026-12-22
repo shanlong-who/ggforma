@@ -25,8 +25,8 @@ installation_section <- function(lang) {
          "如需绘制马赛克图、饼图和环形图，设置主题、翻译标签或添加数学公式，可直接从 CRAN 安装。"),
     '</p><pre><code>install.packages("ggforma")</code></pre>',
     '<h3 id="github-install"><a href="', release_url(), '">GitHub ', version, '</a></h3><p>',
-    pick("This site covers the GitHub release. Use it for radar charts, cross-system alignment, layout reports and checked exports.",
-         "本站文档对应 GitHub 版。要绘制雷达图、跨系统对齐绘图区、查看布局报告或在导出前检查图形，请安装此版本。"),
+    pick("This site covers the GitHub release. Use it for radar charts, cross-system alignment, layout reports and checked exports. On macOS, choose this version for date labels to avoid a crash on Apple silicon.",
+         "本站文档对应 GitHub 版。要绘制雷达图、跨系统对齐绘图区、查看布局报告或在导出前检查图形，请安装此版本。在 macOS 上使用日期标签时也推荐此版本，可避免 Apple 芯片机型上的日期格式化崩溃。"),
     '</p><pre><code>', html_escape(paste(source_install(), collapse = "\n")), '</code></pre><p>',
     pick("For the Base R, lattice, PNG and SVG examples, install these optional packages.",
          "如需运行 Base R、lattice 拼图和 PNG、SVG 导出示例，请安装以下可选依赖包。"),
@@ -63,8 +63,8 @@ update_english_support <- function(site) {
   destination <- "../technical.html#installation"
   label <- if (candidate) "Install the local candidate" else paste("Install ggforma", site_version())
   links <- paste0('<p class="release-links"><a href="', destination, '">', label,
-                  '</a> · <a href="../articles/composition.html#checked-export">',
-                  'Check a layout and export a figure</a></p>')
+                  '</a> · <a href="../reference/forma_format.html">',
+                  'Format date labels</a></p>')
   old <- xml_find_first(page, "//p[@class='release-links']")
   if (!inherits(old, "xml_missing")) xml_remove(old)
   xml_add_sibling(heading, xml_find_first(read_html(links), "//body/p"), .where = "after")
@@ -138,7 +138,9 @@ build_support_pages <- function(site) {
     if (candidate) " 本地候选版", '</h2>',
     '<p><a href="', "../technical.html#installation", '">',
     if (candidate) "安装本地候选版" else paste("安装 ggforma", site_version()),
-    '</a> · <a href="../articles/composition.html#checked-export">检查布局并导出</a></p>',
+    '</a> · <a href="../reference/forma_format.html">日期格式化</a></p>',
+    '<p>在 macOS 上，forma_format() 直接使用系统提供的日期格式化功能，避免预先调用 ICU 日期函数时导致 R 意外退出。其他平台仍使用 stringi。</p>',
+    '<h2>ggforma 0.3.0</h2><p><a href="../articles/composition.html#checked-export">检查布局并导出</a></p>',
     '<ul><li>用 <a href="../reference/forma_layout.html">forma_layout()</a> 查看对齐前后的位置，或查看最终页面上各个绘图区的边界和尺寸。</li>',
     '<li><a href="../reference/save_forma.html">check_forma() 和 save_forma()</a> 支持 details = TRUE，可生成包含图形设备、求解结果和诊断信息的报告。绘制失败时可查看已完成部分的测量结果。</li>',
     '<li>检查绘图区是否能放入指定区域。遇到旧版布局对象时，建议用原始图形重新生成方案。</li></ul>',

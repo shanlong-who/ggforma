@@ -1,4 +1,10 @@
-# Fallback for macOS installations whose ICU date formatter omits numbers.
+# Select the backend before formatting even a probe date. An abort in
+# the ICU date call cannot be handled by an R error handler.
+date_formatter <- function(os = Sys.info()[["sysname"]]) {
+  if (identical(os, "Darwin")) mac_date_format else stringi::stri_datetime_format
+}
+
+# Native macOS date formatting.
 # Use Core Foundation's public formatter, including its locale and calendar
 # rules. CFAbsoluteTime counts seconds from 2001-01-01T00:00:00Z.
 mac_date_format <- function(time, format, tz, locale) {

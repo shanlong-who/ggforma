@@ -1,3 +1,15 @@
+test_that("macOS selects the native formatter without a trial date", {
+  expect_identical(date_formatter("Darwin"), mac_date_format)
+  expect_identical(date_formatter("Windows"), stringi::stri_datetime_format)
+  expect_identical(date_formatter("Linux"), stringi::stri_datetime_format)
+})
+
+test_that("the reported short date and vignette pattern work in sequence", {
+  day <- as.Date("2026-11-26")
+  expect_match(forma_format(day, "date", "en-GB", date_format = "date_short"), "^26/11/")
+  expect_identical(forma_format(day, "date", "en", date_format = "yyyy-MM-dd"), "2026-11-26")
+})
+
 test_that("date labels retain calendar years, requested digits and literal text", {
   day <- as.Date("2024-02-29")
   expect_identical(forma_format(day, "date", "en-US-u-ca-buddhist",
